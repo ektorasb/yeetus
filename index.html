@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Yeetus</title>
-<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, three levels with hidden idols and a best time.">
+<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, the last with an energy ball ability. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, three levels with hidden idols and a best time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -128,6 +128,18 @@ const PHYS = {
   HURT_Y: 185,
   SAFE_TIME: 1.3,
   EVOLVE_TIME: 0.7,       // he flickers between the old and the new form this long
+
+  // --- ability: form 3 can switch it on once; when it runs out he is back in form 2
+  POWER_TIME: 15,         // seconds
+  POWER_SPEED: 1.15,      // running speed while it is on
+  POWER_JUMP: 1.06,       // jump take-off speed while it is on: 3.9 tiles, because 4 would get past puzzles
+  ORB_X: 235,             // energy balls: thrown forward and down, then they hop along the ground
+  ORB_Y: 90,
+  ORB_GRAVITY: 1000,
+  ORB_HOP: 172,           // about one tile high
+  ORB_MAX: 3,             // balls in the air at once
+  ORB_EVERY: 0.16,        // shortest time between two
+  ORB_FAR: 330,           // px from Yeetus where a ball fades
 
   // --- world
   DRUM: 470,              // launch speed of a sky drum: about 8 tiles high
@@ -921,8 +933,8 @@ function newGame(form=1){                 // form: the one Yeetus starts the lev
   const s=BASE.start;
   return{t:0,time:0,tiles:BASE.tiles.slice(),ents:BASE.ents.map(e=>({...e})),
     hero:{x:s.x,y:s.y,w:10,h:24,vx:0,vy:0,dir:1,ground:false,coyote:0,jbuf:0,ybuf:0,cut:false,held:-1,ride:-1,
-      safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,slam:0,slamT:0,slamOk:false,pj:false,py:false,idle:0},
-    cp:{x:s.x,y:s.y},lit:{},crumble:{},plate:{},door:{},shards:0,idols:[0,0,0],yeets:0,coins:0,loot:[],toss:[],
+      safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,slam:0,slamT:0,slamOk:false,pow:0,orbT:0,abuf:0,pa:false,pj:false,py:false,idle:0},
+    orbs:[],cp:{x:s.x,y:s.y},lit:{},crumble:{},plate:{},door:{},shards:0,idols:[0,0,0],yeets:0,coins:0,loot:[],toss:[],
     mode:'play',mt:0,stop:0,shake:0};
 }
 
@@ -980,14 +992,14 @@ function stepGame(G,inp){
   const dt=PHYS.STEP;
   G.shake=Math.max(0,G.shake-dt*14);
   if(G.stop>0){G.stop-=dt;                       // short freeze on big hits; presses are kept
-    if(inp.jump&&!G.hero.pj)G.hero.jbuf=PHYS.JUMP_BUFFER+.05;if(inp.yeet&&!G.hero.py)G.hero.ybuf=PHYS.GRAB_BUFFER+.05;
-    G.hero.pj=inp.jump;G.hero.py=inp.yeet;return;}
+    if(inp.jump&&!G.hero.pj)G.hero.jbuf=PHYS.JUMP_BUFFER+.05;if(inp.yeet&&!G.hero.py)G.hero.ybuf=PHYS.GRAB_BUFFER+.05;if(inp.ability&&!G.hero.pa)G.hero.abuf=.17;
+    G.hero.pj=inp.jump;G.hero.py=inp.yeet;G.hero.pa=!!inp.ability;return;}
   G.t+=dt;G.mt+=dt;
   stepWorld(G,dt);stepPlates(G,dt);
   if(G.mode==='play'){G.time+=dt;stepHero(G,inp,dt);}
   else if(G.mode==='out'&&G.mt>.55)comeBack(G);
   else if(G.mode==='win')stepWin(G,dt);
-  stepThings(G,dt);stepLoot(G,dt);
+  stepThings(G,dt);stepLoot(G,dt);stepOrbs(G,dt);
 }
 
 function stepWorld(G,dt){
@@ -1026,7 +1038,10 @@ function stepHero(G,inp,dt){
   const h=G.hero,P=PHYS;
   const jp=inp.jump&&!h.pj,yp=inp.yeet&&!h.py;h.pj=inp.jump;h.py=inp.yeet;
   h.jbuf=jp?P.JUMP_BUFFER:h.jbuf-dt;h.ybuf=yp?P.GRAB_BUFFER:h.ybuf-dt;
-  for(const k of['evoT','safeT','throwT','landT','jumpT'])h[k]=Math.max(0,h[k]-dt);
+  for(const k of['evoT','safeT','throwT','landT','jumpT','orbT'])h[k]=Math.max(0,h[k]-dt);
+  h.abuf=inp.ability&&!h.pa?.12:h.abuf-dt;h.pa=!!inp.ability;
+  if(h.pow>0&&(h.pow-=dt)<=0){setForm(G,2);sfx('powerEnd');burst(h.x+5,h.y+10,14,[C.aqua,C.teal,C.cream],80,-40);}
+  const fast=h.pow>0?P.POWER_SPEED:1,high=h.pow>0?P.POWER_JUMP:1;
   // --- run
   const stunned=h.safeT>P.SAFE_TIME-.22,want=stunned?0:(inp.r?1:0)-(inp.l?1:0);
   const g=h.ground;
@@ -1051,13 +1066,13 @@ function stepHero(G,inp,dt){
   if(ax){
     h.dir=ax;
     const turn=h.vx*ax<0;
-    h.vx=approach(h.vx,ax*P.RUN_SPEED,dt*(turn?(g?P.RUN_TURN:P.AIR_TURN):(g?P.RUN_ACCEL:P.AIR_ACCEL)));
+    h.vx=approach(h.vx,ax*P.RUN_SPEED*fast,dt*(turn?(g?P.RUN_TURN:P.AIR_TURN):(g?P.RUN_ACCEL:P.AIR_ACCEL)));
     if(g&&turn&&Math.abs(h.vx)>60&&!QUIET&&Math.random()<.3)dust(h.x+h.w/2,h.y+h.h,1);
   }else if(!stunned&&h.lock<=0)h.vx=approach(h.vx,0,dt*(g?P.RUN_STOP:P.AIR_STOP));
   // --- jump
   h.coyote=g?P.COYOTE:h.coyote-dt;
   if(h.jbuf>0&&h.coyote>0){
-    h.vy=-P.JUMP_SPEED;h.jbuf=0;h.coyote=0;h.ground=false;h.cut=true;h.jumpT=.12;
+    h.vy=-P.JUMP_SPEED*high;h.jbuf=0;h.coyote=0;h.ground=false;h.cut=true;h.jumpT=.12;
     dust(h.x+h.w/2,h.y+h.h,4);sfx('jump');
   }
   // --- gravity
@@ -1072,7 +1087,7 @@ function stepHero(G,inp,dt){
       if(G.t-(h.slideT||-1)>.13){h.slideT=G.t;sfx('scrape');dust(h.slide>0?h.x+h.w:h.x,h.y+6,1);}
     }else h.vy=Math.min(P.MAX_FALL,h.vy+gr*dt);}
   // --- move
-  if(moveX(G,h,h.vx*dt,P.LEDGE_NUDGE))h.vx=0;
+  if(moveX(G,h,h.vx*dt,h.pow>0?1:P.LEDGE_NUDGE))h.vx=0;
   const fell=h.vy;let hit=moveY(G,h,h.vy*dt,P.CORNER_NUDGE);
   if(h.slam&&(slamFoes(G)||(hit===1&&slamFloor(G))))hit=0;      // bounced off what it broke
   h.ground=hit===1;
@@ -1102,6 +1117,7 @@ function stepHero(G,inp,dt){
     }
   }
   if(h.held>=0)carry(G,dt);
+  if(h.abuf>0&&!stunned&&!h.slam&&h.form===3)useAbility(G);
   // --- thorns, falling out of the sky
   const y1=h.y+h.h;
   for(let tx=Math.floor((h.x+1)/T);tx<=Math.floor((h.x+h.w-1)/T);tx++){
@@ -1188,7 +1204,7 @@ function yeet(G){
   sfx('yeet');if(foe)sfx('wail');dust(h.x+h.w/2+h.dir*10,h.y+4,3);
 }
 /* ---- the three forms ---- */
-function setForm(G,n){const h=G.hero;h.oldForm=h.form;h.form=n;h.evoT=PHYS.EVOLVE_TIME;}
+function setForm(G,n){const h=G.hero;h.oldForm=h.form;h.form=n;h.evoT=PHYS.EVOLVE_TIME;h.pow=0;}
 /* Call this when he picks up an evolving item. Returns false if he is already in form 3. */
 function evolveHero(G){
   const h=G.hero;if(h.form>=3)return false;
@@ -1197,6 +1213,38 @@ function evolveHero(G){
 }
 /* Damage costs one form. Returns false in form 1, when there is none left to lose. */
 function dropForm(G){if(G.hero.form<=1)return false;setForm(G,G.hero.form-1);return true;}
+/* The form he takes into the next level: a used ability is spent */
+const formAfter=h=>h.pow>0?2:h.form;
+/* ---- the ability of form 3: the first press switches it on, every press after that throws an energy ball ---- */
+function useAbility(G){
+  const h=G.hero,P=PHYS;
+  if(h.pow<=0){
+    h.abuf=0;h.pow=P.POWER_TIME;h.orbT=.12;G.stop=.12;G.shake=3;sfx('power');
+    burst(h.x+5,h.y+10,26,[C.aqua,C.cream,'#b57bff',C.gold],150,-30);return;
+  }
+  if(h.orbT>0||G.orbs.length>=P.ORB_MAX)return;            // the press is remembered for a moment
+  h.abuf=0;h.orbT=P.ORB_EVERY;const d=h.slide?-h.slide:h.dir,o={w:8,h:8,x:h.x+1,y:h.y+7,vx:d*P.ORB_X,vy:P.ORB_Y,t:0,ride:-1};
+  if(boxFree(G,o.x+d*8,o.y,8,8))o.x+=d*8;
+  G.orbs.push(o);if(h.held<0)h.throwT=Math.max(h.throwT,.12);sfx('orb');
+}
+/* Energy balls hop along the ground, knock out enemies and burst on walls. They leave seals, crates and bricks alone. */
+function stepOrbs(G,dt){
+  if(!G.orbs.length)return;const P=PHYS;
+  for(const o of G.orbs){
+    o.t+=dt;o.vy=Math.min(P.MAX_FALL,o.vy+P.ORB_GRAVITY*dt);
+    if(moveX(G,o,o.vx*dt))o.end=true;
+    else{const hit=moveY(G,o,o.vy*dt);if(hit===1)o.vy=-P.ORB_HOP;else if(hit===-1)o.vy=0;}
+    if(!o.end)for(const e of G.ents){
+      if(e.foe&&(e.st==='walk'||e.st==='stun')&&overlap(o,e,2)){shatter(G,e);G.stop=.04;G.shake=2;o.end=true;break;}
+      if(e.k==='ember'&&e.st==='fly'&&overlap(o,e,2)){puff(e);o.end=true;break;}
+      if(e.k==='seal'&&e.st!=='lit'&&overlap(o,e,-2)){o.end=true;break;}
+    }
+    if(o.end){burst(o.x+4,o.y+4,7,[C.aqua,C.cream,'#b57bff'],70,-20);if(Math.abs(o.x-G.hero.x)<260)sfx('orbHit');}
+    else if(o.y>LH*T+20||Math.abs(o.x-G.hero.x)>P.ORB_FAR)o.end=true;
+    else if(!QUIET&&Math.random()<.16)bit(o.x+4,o.y+4,-o.vx*.1,0,.25,Math.random()<.5?C.aqua:'#b57bff',2,0);
+  }
+  if(G.orbs.some(o=>o.end))G.orbs=G.orbs.filter(o=>!o.end);
+}
 function hurt(G,dir){
   const h=G.hero;if(h.safeT>0||G.mode!=='play')return;
   const alive=dropForm(G);h.safeT=PHYS.SAFE_TIME;h.vx=-dir*PHYS.HURT_X;h.vy=-PHYS.HURT_Y;h.cut=false;h.slam=0;h.ground=false;
@@ -1551,10 +1599,15 @@ const Snd=(()=>{
     // --- menus
     tap:()=>tone({type:'thin',f:660,to:760,dur:.05,vol:.2}),
     evolve:()=>{run([293.7,440,587.3,554.4,740,880,1174.7],.065,{vol:.22});run([146.8,220,293.7],.15,{type:'tri',vol:.3});hiss({f:900,to:4200,dur:.4,vol:.2});},
+    // --- ability
+    power:()=>{hiss({kind:'lowpass',f:300,to:3000,dur:.45,vol:.4});tone({type:'tri',f:73.4,to:293.7,dur:.4,vol:.5});run([587.3,740,880,1108.7],.05,{type:'pulse',vol:.16});},
+    powerEnd:()=>{tone({type:'pulse',f:587,to:147,dur:.35,vol:.2});hiss({f:2400,to:300,dur:.3,vol:.25});},
+    orb:()=>{const v=vary();tone({type:'thin',f:1250*v,to:420*v,dur:.09,vol:.2});tone({type:'tri',f:330*v,to:660*v,dur:.08,vol:.3});},
+    orbHit:()=>{hiss({f:2800,to:700,dur:.08,vol:.3});tone({type:'tri',f:520,to:170,dur:.07,vol:.3});},
     start:()=>run([329.6,493.9,659.3,987.8],.06,{vol:.18})
   };
-  const VOLUME={box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67};                          // loudness of each effect, set by measuring them against the music
-  const DUCK={evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25};     // music steps back for these
+  const VOLUME={power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67};                          // loudness of each effect, set by measuring them against the music
+  const DUCK={power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25};     // music steps back for these
   /* iPhones silence web sound when the ringer switch is off. Asking for the "playback"
      kind of sound, plus a silent looping clip for older iOS, makes the game audible. */
   function loud(){
@@ -1803,7 +1856,13 @@ function drawWorld(G){
   }
   for(const e of G.ents)if(see(e))drawThing(G,e,t);
   for(const e of G.loot){const b=Math.round(Math.sin(e.t*4)*1.5)-1,cx=e.x+8;glow(cx,e.y+3+b,14,'#5fd0c0',.22);glow(cx,e.y+3+b,8,C.cream,.2);g.drawImage(SPR.charm,Math.round(e.x)-2,Math.round(e.y)-1+b);}
+  if(G.hero.pow>0&&G.mode==='play'&&(G.hero.pow>3||calm||Math.floor(G.hero.pow*6)%2)){          // the ability glows, and blinks before it runs out
+    const cx=G.hero.x+5,cy=G.hero.y+11;glow(cx,cy,21,'#b57bff',.2);glow(cx,cy,14,C.aqua,.24);
+    for(let i=0;i<4;i++){const a=t*5+i*Math.PI/2;rect(cx-1+Math.cos(a)*15,cy-1+Math.sin(a)*17,2,2,i%2?C.cream:C.aqua);}}
   if(G.mode!=='win'||G.mt<1.5)drawHero(G,t);
+  for(const o of G.orbs){const cx=Math.round(o.x)+4,cy=Math.round(o.y)+4,f=Math.floor(o.t*16)%2;glow(cx,cy,9,C.aqua,.28);
+    rect(cx-2,cy-5,4,10,C.ink);rect(cx-5,cy-2,10,4,C.ink);rect(cx-4,cy-4,8,8,C.ink);rect(cx-2,cy-4,4,8,'#b57bff');rect(cx-4,cy-2,8,4,'#b57bff');rect(cx-3,cy-3,6,6,C.aqua);
+    if(f){rect(cx-1,cy-3,2,6,C.cream);rect(cx-3,cy-1,6,2,C.cream);}else{rect(cx-2,cy-2,4,4,C.cream);}}
   if(G.hero.held>=0)drawThing(G,G.ents[G.hero.held],t,true);
   for(const c of G.toss)if(c.t>0&&c.t<.55)g.drawImage(SPR.coin[Math.floor(c.t*16)%4],Math.round(c.x)-5,Math.round(c.y-150*c.t+250*c.t*c.t)-5);
   for(const p of parts){g.fillStyle=p.col;const s=p.life<p.max*.35?1:p.s;g.fillRect(Math.round(p.x),Math.round(p.y),s,s);}
@@ -1923,7 +1982,7 @@ function disc(r,fill,rim){const key=r+fill+rim;let c=btnCache.get(key);if(c)retu
   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const d=Math.hypot(i,j);if(d<=r+.2){x.fillStyle=d>r-1.6?rim:fill;x.fillRect(i+r,j+r,1,1);}}btnCache.set(key,c);return c;}
 function buttons(){                          // centre points; the touch zones are much larger
   const s=ui.safe,b=VH-Math.round(Math.max(s.b*.6,4));
-  return{left:{x:s.l+27,y:b-29,r:21},right:{x:s.l+75,y:b-29,r:21},jump:{x:VW-s.r-28,y:b-32,r:24},yeet:{x:VW-s.r-78,y:b-24,r:21},
+  return{left:{x:s.l+27,y:b-29,r:21},right:{x:s.l+75,y:b-29,r:21},jump:{x:VW-s.r-28,y:b-32,r:24},yeet:{x:VW-s.r-78,y:b-24,r:21},ability:{x:VW-s.r-66,y:b-78,r:24},
     pause:{x:VW-s.r-17,y:s.t+16,r:10}};
 }
 function drawButtons(G){
@@ -1937,6 +1996,12 @@ function drawButtons(G){
     g.drawImage(textSprite(slam?'SLAM':'JUMP',input.jump?'#fffbe6':slam?C.gold:C.cream),j.x-12,j.y-(slam?6:2)+dy);
     const hot=G.hero.near>=0||G.hero.held>=0;put('yeet',input.yeet,hot);const y=b.yeet;
     g.drawImage(textSprite('THROW',input.yeet?'#fffbe6':hot?C.gold:C.cream),y.x-15,y.y-4+(input.yeet?1:0));
+    if(G.hero.form===3&&G.mode==='play'){                                 // only there in form 3
+      const q=b.ability,on=G.hero.pow>0,dy=input.ability?1:0,y=q.y+dy;put('ability',input.ability,true);
+      if(on){const k=G.hero.pow/PHYS.POWER_TIME;for(let i=0;i<30;i++)if(i<k*30){const a=-Math.PI/2+i*Math.PI/15;rect(q.x-1+Math.cos(a)*(q.r-3),y-1+Math.sin(a)*(q.r-3),3,3,C.gold);}}
+      const c=input.ability?C.ink:C.cream;rect(q.x-2,y-15,4,10,c);rect(q.x-5,y-12,10,4,c);rect(q.x-4,y-14,8,8,c);rect(q.x-2,y-12,2,2,C.aqua);
+      if(on)text(g,String(Math.ceil(G.hero.pow)),q.x,y+1,input.ability?'#fffbe6':C.gold,.5);else text(g,'ABILITY',q.x,y-1,input.ability?'#fffbe6':C.gold,.5);
+    }
     g.globalAlpha=1;
   }
   const p=b.pause;g.globalAlpha=.6;g.drawImage(disc(p.r,C.night,C.s4),p.x-p.r,p.y-p.r);g.globalAlpha=1;rect(p.x-3,p.y-4,2,8,C.cream);rect(p.x+2,p.y-4,2,8,C.cream);
@@ -1944,6 +2009,7 @@ function drawButtons(G){
 function drawStatus(G){
   const s=ui.safe,x=s.l+8,y=s.t+7;
   for(let i=0;i<3;i++)g.drawImage(i<G.hero.form?SPR.feather:SPR.noFeather,x+i*11,y);
+  if(G.hero.pow>0){rect(x-1,y+11,34,4,C.ink);rect(x,y+12,Math.ceil(32*G.hero.pow/PHYS.POWER_TIME),2,G.hero.pow>3||Math.floor(G.hero.pow*6)%2?C.aqua:C.cream);}
   g.drawImage(SPR.shard[0],x+40,y-2);text(g,String(G.shards),x+53,y);
   for(let i=0;i<3;i++)g.drawImage(G.idols[i]?SPR.idol:SPR.idolOff,x+78+i*15,y-4);
   g.drawImage(SPR.coin[0],x+127,y-1);text(g,String(G.coins),x+140,y);
@@ -1959,7 +2025,7 @@ function drawTitle(){
   g.drawImage(logo,Math.round(cx-logo.width/2),y);
   text(g,'GRAB IT. THROW IT. YEET IT.',cx,y+58,C.cream,.5);
   drawRows();
-  text(g,ui.rotated?'TURN YOUR PHONE SIDEWAYS':ui.touch?'CHOOSE A LEVEL':'ARROWS MOVE   SPACE JUMP   X THROW   1 - 3 LEVEL',cx,VH-18,C.cream,.5);
+  text(g,ui.rotated?'TURN YOUR PHONE SIDEWAYS':ui.touch?'CHOOSE A LEVEL':'ARROWS MOVE  SPACE JUMP  X THROW  C ABILITY  1-3 LEVEL',cx,VH-18,C.cream,.5);
 }
 /* Buttons of the menu on screen now: name -> centre, width, label */
 function menuRows(){
@@ -2022,8 +2088,8 @@ function draw(){
    ===================================================================== */
 const cv=document.getElementById('screen');let pg=cv.getContext('2d',{alpha:false});
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const input={left:false,right:false,jump:false,yeet:false};
-const tapped={jump:false,yeet:false};           // a tap shorter than one frame still counts
+const input={left:false,right:false,jump:false,yeet:false,ability:false};
+const tapped={jump:false,yeet:false,ability:false};           // a tap shorter than one frame still counts
 const keys={},used=new Set(),held=new Map();                   // held: finger id -> what it is pressing
 let view={left:0,top:0,scale:1,rot:false};
 
@@ -2052,15 +2118,18 @@ function fit(){
 function toGame(px,py){if(view.rot){const x=py,y=innerWidth-px;return{x:(x-view.left)/view.scale,y:(y-view.top)/view.scale};}return{x:(px-view.left)/view.scale,y:(py-view.top)/view.scale};}
 
 /* Which button is under a finger? Zones reach far past the drawn circles. */
-function zone(p){
-  const b=buttons();
+function zone(p,was,down){
+  const b=buttons(),a=b.ability,near=Math.hypot(p.x-a.x,p.y-a.y)<a.r+4,h=game.hero;
+  // the ability only starts with a fresh tap, never from a thumb that slides over it; a finger resting there keeps doing nothing else
+  if(near&&(was==='ability'||(h.form===3&&(down||h.pow>0))))return'ability';
+  if(near&&h.form===3&&was)return was;
   if(p.x<VW*.44)return p.y>VH*.36?(p.x<(b.left.x+b.right.x)/2?'left':'right'):'';
   if(p.x>VW*.56&&p.y>VH*.32){const d=q=>Math.hypot(p.x-q.x,p.y-q.y)-q.r;return d(b.jump)<=d(b.yeet)?'jump':'yeet';}
   return'';
 }
 function readInput(){
   input.left=!!(keys.ArrowLeft||keys.KeyA);input.right=!!(keys.ArrowRight||keys.KeyD);
-  input.jump=!!(keys.Space||keys.ArrowUp||keys.KeyW||keys.KeyZ);input.yeet=!!(keys.KeyX||keys.KeyJ||keys.ShiftLeft||keys.Enter);
+  input.jump=!!(keys.Space||keys.ArrowUp||keys.KeyW||keys.KeyZ);input.yeet=!!(keys.KeyX||keys.KeyJ||keys.ShiftLeft||keys.Enter);input.ability=!!(keys.KeyC||keys.KeyK);
   for(const f of held.values()){if(f.now)input[f.now]=true;if(f.jump)input.jump=true;}
 }
 /* Menus. Returns true when the tap was used up. */
@@ -2081,9 +2150,9 @@ function touches(ev){
   for(const t of ev.touches){
     live.add(t.identifier);if(used.has(t.identifier))continue;    // that finger pressed a menu
     let f=held.get(t.identifier);if(!f)held.set(t.identifier,f={now:'',jump:false});
-    const z=zone(toGame(t.clientX,t.clientY));
-    if(z!==f.now){if(z==='jump'||z==='yeet')tapped[z]=true;
-      f.jump=(f.now==='jump'||f.jump)&&z==='yeet';     // rolling the thumb from jump to yeet keeps the jump held
+    const z=zone(toGame(t.clientX,t.clientY),f.now,!f.now&&ev.type==='touchstart');
+    if(z!==f.now){if(z in tapped)tapped[z]=true;
+      f.jump=(f.now==='jump'||f.jump)&&(z==='yeet'||z==='ability');     // rolling the thumb from jump to another button keeps the jump held
       f.now=z;}
   }
   for(const id of[...held.keys()])if(!live.has(id))held.delete(id);
@@ -2101,7 +2170,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='KeyP'||e.code==='Escape'){if(screen==='play'&&game.mode!=='win')setScreen('pause');else if(screen==='pause')setScreen('play');return;}
   if(e.code==='KeyM'){Snd.toggle('music');return;}
   if(screen==='title'){const n=go?Math.max(0,upNext()):/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:-1;if(n>=0&&n<LEVELS.length)choose('level'+n);return;}if(go&&screen==='pause'){setScreen('play');return;}if(go&&game.mode==='win'){if(game.mt>2.6)choose(Object.keys(menuRows())[0]);return;}
-  keys[e.code]=true;const was={...input};readInput();for(const k of['jump','yeet'])if(input[k]&&!was[k])tapped[k]=true;
+  keys[e.code]=true;const was={...input};readInput();for(const k of['jump','yeet','ability'])if(input[k]&&!was[k])tapped[k]=true;
 });
 document.addEventListener('keyup',e=>{delete keys[e.code];readInput();});
 function away(){for(const k in keys)delete keys[k];held.clear();readInput();if(screen==='play'&&game.mode!=='win')setScreen('pause');}
@@ -2171,7 +2240,7 @@ let screen='title',game=newGame(),newBest=false,last=0,acc=0;
 function setScreen(s){screen=s;Snd.duck(s==='pause'?.25:1);sfx('tap');last=0;}
 function begin(n=levelNo){
   if(n!==levelNo){loadLevel(n);paintLevel();paintLayers();Art.sky=paintSky(VW,LOOK);Snd.song(n);}
-  shownHint=null;hintT=0;game=newGame(startForm(n));parts.length=0;newBest=false;tapped.jump=tapped.yeet=false;held.clear();readInput();moveCamera(game,0,true);setScreen('play');sfx('start');}
+  shownHint=null;hintT=0;game=newGame(startForm(n));parts.length=0;newBest=false;tapped.jump=tapped.yeet=tapped.ability=false;held.clear();readInput();moveCamera(game,0,true);setScreen('play');sfx('start');}
 
 function frame(now){
   requestAnimationFrame(frame);
@@ -2184,9 +2253,9 @@ function frame(now){
     acc+=dt;
     while(acc>=S-1e-6){
       acc-=S;const was=game.mode;
-      stepGame(game,{l:input.left,r:input.right,jump:input.jump||tapped.jump,yeet:input.yeet||tapped.yeet});
-      tapped.jump=tapped.yeet=false;
-      if(was!=='win'&&game.mode==='win'){newBest=record(levelNo,game.time,game.idols.reduce((m,on,i)=>m|(on?1<<i:0),0));recordForm(levelNo,game.hero.form);}
+      stepGame(game,{l:input.left,r:input.right,jump:input.jump||tapped.jump,yeet:input.yeet||tapped.yeet,ability:input.ability||tapped.ability});
+      tapped.jump=tapped.yeet=tapped.ability=false;
+      if(was!=='win'&&game.mode==='win'){newBest=record(levelNo,game.time,game.idols.reduce((m,on,i)=>m|(on?1<<i:0),0));recordForm(levelNo,formAfter(game.hero));}
       moveCamera(game,S,was==='out'&&game.mode==='play');
       if(game.stop<=0)stepParts(S);
     }
