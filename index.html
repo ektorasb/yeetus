@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Yeetus</title>
-<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, two levels with hidden idols and a best time.">
+<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, three levels with hidden idols and a best time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -151,7 +151,7 @@ const PHYS = {
 /* =====================================================================
    2. LEVEL DATA
    LEVELS holds one entry per level. `look` names its colors and scenery (LOOKS, section 3). A level is a row of parts, joined left to right. `top` is the row of
-   the first text line (row 0 is the top of the world, 20 rows in all).
+   the first text line (row 0 is the top of the world, `rows` is its height).
    Short lines are fine: the rest is sky.
 
      #  island ground (its rocky underside is added automatically)
@@ -370,6 +370,175 @@ const LEVELS = [{
       '    K c i C C   c d       ##################',
       '  ##########################################'] }
   ]
+}, {
+  name: 'THE ROSE CHIMNEYS',
+  rows: 34, look: 'crystalDawn',                  // taller than the others; wall jumps are needed to finish it
+  parts: [
+    { name: 'First grip', width: 40, top: 17,
+      hints: ['HOLD TOWARDS A WALL TO CLING', 'THEN JUMP TO KICK OFF IT'],
+      map: [
+      '                               $$',
+      '',
+      '                @@',
+      '                @@   o',
+      '                @@       s   a    u   c',
+      '                @@ o  @@################',
+      '                @@    @@################',
+      '         $?$    @@  o @@################',
+      '                @@    @@################',
+      '                   o  @@################',
+      '                      @@################',
+      ' s P  i  c    i       @@################',
+      '######################@@################',
+      '######################@@################'] },
+
+    { name: 'Twin chimneys', width: 44, top: 3,
+      hints: [],
+      map: [
+      '                    @@',
+      '                    @@              m',
+      '                    @@            o   o',
+      '                    @@         c      a',
+      '                    @@   o @@###############',
+      '                    @@     @@###############',
+      '                    @@ o   @@',
+      '                    @@     @@',
+      '        I               o  @@',
+      '        @@                 @@',
+      '        @@       c       s @@',
+      '        @@    @@###########@@',
+      '        @@ o  @@###########@@',
+      '        @@    @@',
+      '    $$  @@  o @@',
+      '        @@    @@',
+      '           o  @@',
+      '              @@',
+      '  K   s       @@',
+      '##############@@',
+      '##############@@'] },
+
+    { name: 'Soft landing', width: 40, top: 0,
+      hints: ['HOLD THE WALL TO SLIDE DOWN'],
+      map: [
+      '              @@',
+      '              @@',
+      '    ?         @@',
+      '              @@',
+      '              @@',
+      '              @@',
+      ' s     i      @@',
+      '##########    @@',
+      '######@@@@    @@',
+      '      @@@@  o @@',
+      '      @@@@    @@',
+      '      @@@@    @@',
+      '      @       @@',
+      '      @     o @@',
+      '      @I      @@',
+      '      @@@@    @@          $$',
+      '      @@@@    @@',
+      '      @@@@  o',
+      '      @@@@',
+      '      @@@@        c  C C       t    s',
+      '      @@@@    @@########################',
+      '      @@@@    @@########################',
+      '      @@@@    @@',
+      '      @@@@^^^^@@',
+      '      @@@@####@@'] },
+
+    { name: 'Bridge above', width: 44, top: 8,
+      hints: ['CLIMB WITH EMPTY HANDS', 'THROW A CRATE AT THE SEAL'],
+      map: [
+      '           @@                  S',
+      '           @@                    o o',
+      '           @@       i C C c             s',
+      '           @@ o   @@########----------######',
+      '           @@     @@########          ######',
+      '           @@   o @@',
+      '           @@     @@',
+      '           @@ o   @@',
+      '           @@     @@',
+      '               o  @@',
+      '                  @@',
+      '  K   i C s       @@',
+      '##################@@',
+      '##################@@'] },
+
+    { name: 'Sky pillars', width: 46, top: 0, move: 3,
+      hints: [],
+      map: [
+      '          @@',
+      '          @@',
+      '          @@',
+      '          @@             o',
+      '          @@        s         o   m',
+      '          @@  o @@####',
+      '     ?    @@    @@####  %%%',
+      '          @@ o  @@           %%%',
+      '                @@               M        c',
+      '              o @@                      ######',
+      '  K    c        @@                      ######',
+      '############    @@',
+      '############    @@',
+      '                @@',
+      '                @@',
+      '                @@',
+      '                @@'] },
+
+    { name: 'Down the cliff', width: 40, top: 4,
+      hints: [],
+      map: [
+      '        $$',
+      '',
+      '',
+      '',
+      '  K   a       e',
+      '####################',
+      '####################',
+      '               #####',
+      '               @@@@@  o',
+      '               @   B',
+      '               @   B',
+      '               @ I B  C C  c',
+      '               @#############@',
+      '               @#############@',
+      '                             @',
+      '                             @ o',
+      '                             @',
+      '                             @ o',
+      '                             @',
+      '                             @  s   u',
+      '                             @##########',
+      '                             @##########'] },
+
+    { name: 'The great chimney', width: 44, top: 2,
+      hints: ['ALL THE WAY UP', 'JUMP, THEN THROW AT THE SEAL'],
+      map: [
+      '          @@         $',
+      '          @@                  S',
+      '          @@',
+      '          @@  o',
+      '          @@        i  C C c        G    a',
+      '          @@o   @@##########################',
+      '          @@    @@##########################',
+      '          @@  o @@',
+      '          @@    @@',
+      '          @@    @@',
+      '          @@  %%@@',
+      '          @@    @@',
+      '          @@o   @@',
+      '          @@    @@',
+      '          @@  o @@',
+      '          @@    @@',
+      '          @@==  @@',
+      '     ?    @@    @@',
+      '          @@    @@',
+      '              o @@',
+      '                @@',
+      '  K  c  i       @@',
+      '################@@',
+      '################@@'] }
+  ]
 }];
 
 /* =====================================================================
@@ -405,7 +574,16 @@ const LOOKS={
     far:{rock:'#b496f0',rock2:'#caaef8',lite:'#ffd0ec',stem:'#ead8fc',caps:[['#94c8f4','#b8e2fa'],['#f4a8d8','#fcc8e6']],gem:['#ffc4e4','#fff0f8','#e8a0dc']},
     near:{rock:'#4c78d4',rock2:'#6c9cea',lite:'#ff94cc',stem:'#fff0e0',caps:[['#1cb8bc','#78ecd8'],['#ff8450','#ffbc80'],['#e050a8','#ff94cc']],gem:['#38d4cc','#c4fff0','#1c9cbc']},
     decor:{stem:['#fff2e4','#dcc0e4'],caps:[['#10a8b0','#6ce8d0','#0c7c98'],['#ff7c44','#ffb878','#d84c54'],['#f4589c','#ffa4c8','#c03884']],spore:'#fffac8',
-      gems:[['#ff62ac','#ffcce6','#c43c94'],['#b47cff','#ecdcff','#8450dc'],['#24ccc8','#bcfff0','#168cb0']]}}
+      gems:[['#ff62ac','#ffcce6','#c43c94'],['#b47cff','#ecdcff','#8450dc'],['#24ccc8','#bcfff0','#168cb0']]}},
+  crystalDawn:{scenery:'crystal',                  // chapter 1, level 3: sunrise sky, sea-green earth, violet grass, rose walls
+    sky:['#28b4c4','#46c8cc','#72dcd0','#a4ead0','#d2f2cc','#fff0c4','#ffdcb4','#ffc4b4'],sun:[.5,112,22],
+    ground:['#0e4c5c','#16787c','#2ca89c','#74dcbc','#dcffe4'],moss:['#4c2494','#8044d0','#b47cf8','#eedcff'],
+    wall:['#8c2c60','#cc4c80','#f47ca0','#ffb4bc','#fff0ea'],crack:['#3c5cb0','#7cb4f4','#dcf4ff'],
+    clouds:[['#ffffff','#fff6ec','#ffe2d6'],['#fffdf4','#ffeadc','#ffd0c8']],caps:['#c49cff','#a274ee','#7c54d0','#58a4d8'],mist:['#48c4c4','#2ca0b0','#207c9c'],
+    far:{rock:'#7ccccc',rock2:'#9ce0d8',lite:'#e0c8ff',stem:'#dcf6ec',caps:[['#f8b0b8','#ffd0cc'],['#b8b0f4','#d4ccfc']],gem:['#f4a8c8','#ffdce8','#dc8cb4']},
+    near:{rock:'#2c98a0',rock2:'#4cb8b4',lite:'#bc90fc',stem:'#fff2e0',caps:[['#ff6c80','#ffa8a8'],['#9460ec','#c4a0ff'],['#ff944c','#ffc490']],gem:['#ff78b0','#ffd4e8','#d8508c']},
+    decor:{stem:['#fff2e0','#dcc8d4'],caps:[['#9054ec','#c8a0ff','#6838bc'],['#ff6478','#ffa8a8','#cc3c60'],['#ff8c48','#ffc48c','#d8604c']],spore:'#fffac8',
+      gems:[['#ff70a8','#ffd4e4','#cc4080'],['#a06cff','#e4d4ff','#7444d4'],['#30a8ec','#c8f0ff','#1c78bc']]}}
 };
 let LOOK=LOOKS.crystalDay,GR=LOOK.ground,WL=LOOK.wall;      // colors of the level on screen
 
@@ -1248,6 +1426,14 @@ const SONGS=[{                            // one tune per level
         'F5 2 A5 1 D6 3 C6 1 A5 1|A5 2 G5 1 F5 2 C5 3|E5 1 F5 1 E5 1 D#5 1 E5 2 B4 2|G#5 2 E5 4 - 2').split('|'),
   chords:'A- A- D- E+ A- F+ D- E+ F+ G+ A- A- D- F+ E+ E+'.split(' '),
   bass:[0,-1,7,-1,12,-1,7,6]
+},{
+  bpm:136,                                 // bright and climbing, for the chimneys
+  lead:('G4 1 B4 1 D5 1 G5 2 F5 1 D5 2|C5 2 A4 1 C5 2 F5 3|E5 1 G5 1 E5 1 C5 2 D5 1 E5 2|D5 5 - 1 D5 1 E5 1|'+
+        'G5 2 A5 1 B5 2 A5 1 G5 2|A5 3 F5 1 C5 4|C6 1 B5 1 A5 1 E5 2 G5 1 A5 2|F#5 3 A5 1 D6 4|'+
+        'B5 2 G5 1 E5 2 G5 1 B5 2|D6 3 B5 1 F#5 4|E5 1 G5 1 C6 2 B5 1 G5 1 E5 2|D5 3 G5 1 B5 4|'+
+        'A5 1 C6 1 E6 2 D6 1 C6 1 A5 2|C6 2 A5 1 F5 2 A5 3|D6 1 C6 1 A5 1 F#5 2 E5 1 F#5 2|G5 5 - 3').split('|'),
+  chords:'G+ F+ C+ G+ G+ F+ A- D+ E- B- C+ G+ A- F+ D+ G+'.split(' '),
+  bass:[0,0,-1,7,-1,12,-1,7]
 }];
 let SONG=SONGS[0];
 const Snd=(()=>{
@@ -1572,9 +1758,11 @@ function moveCamera(G,dt,snap){
 function layer(cv,par,y,drift=0){let x=-Math.round(cam.x*par+drift)%cv.width;if(x>0)x-=cv.width;for(;x<VW;x+=cv.width)g.drawImage(cv,x,Math.round(y));}
 const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
 
+/* Camera height for the backdrop: taller levels move it over the same distance as a 20-row one */
+const backY=()=>cam.y*(20*T-VH)/Math.max(1,LH*T-VH);
 function drawBack(){
   g.drawImage(Art.sky,0,0);
-  const v=cam.y*.25-19;
+  const v=backY()*.25-19;
   layer(Art.layers[0],.05,92-v*.3,clock*1.2);
   layer(Art.layers[1],.12,58-v*.5);
   layer(Art.layers[2],.2,128-v*.7,clock*2.4);
@@ -1771,14 +1959,14 @@ function drawTitle(){
   g.drawImage(logo,Math.round(cx-logo.width/2),y);
   text(g,'GRAB IT. THROW IT. YEET IT.',cx,y+58,C.cream,.5);
   drawRows();
-  text(g,ui.rotated?'TURN YOUR PHONE SIDEWAYS':ui.touch?'CHOOSE A LEVEL':'ARROWS MOVE   SPACE JUMP   X THROW   1 / 2 LEVEL',cx,VH-18,C.cream,.5);
+  text(g,ui.rotated?'TURN YOUR PHONE SIDEWAYS':ui.touch?'CHOOSE A LEVEL':'ARROWS MOVE   SPACE JUMP   X THROW   1 - 3 LEVEL',cx,VH-18,C.cream,.5);
 }
 /* Buttons of the menu on screen now: name -> centre, width, label */
 function menuRows(){
   const x=VW/2,col=(y0,rows)=>Object.fromEntries(rows.map(([k,label],i)=>[k,{x,y:y0+i*24,w:116,label}]));
   if(screen==='title'){
-    const rows=Object.fromEntries(LEVELS.map((l,i)=>['level'+i,{x,y:112+i*24,w:264,label:(i+1)+'  '+l.name,side:best[i]?clockText(best[i]):unlocked(i)?'':'LOCKED',off:!unlocked(i),idols:best[i]?idolsOf[i]:-1}]));
-    const y=118+LEVELS.length*24,n=upNext();
+    const rows=Object.fromEntries(LEVELS.map((l,i)=>['level'+i,{x,y:108+i*22,w:264,label:(i+1)+'  '+l.name,side:best[i]?clockText(best[i]):unlocked(i)?'':'LOCKED',off:!unlocked(i),idols:best[i]?idolsOf[i]:-1}]));
+    const y=112+LEVELS.length*22,n=upNext();
     if(n>=0){rows.continue={x:x-51,y,w:162,label:'CONTINUE: LEVEL '+(n+1),hot:1};rows.backup={x:x+84,y,w:96,label:'BACKUP'};}
     else rows.backup={x,y,w:96,label:'BACKUP'};
     return rows;
@@ -1818,7 +2006,7 @@ function wipe(k){                             // closing circle around Yeetus; k
 }
 function draw(){
   drawBack();drawWorld(game);
-  layer(Art.layers[5],.8,194-(cam.y-76)*.6,clock*6);
+  layer(Art.layers[5],.8,194-(backY()-76)*.6,clock*6);
   if(screen==='title')drawTitle();
   else{
     if(game.mode!=='win'){drawStatus(game);drawButtons(game);}

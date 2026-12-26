@@ -14,7 +14,7 @@ for(let i=0;i<rec.length;i++){const v=rec[i];if(v!==prev){await flush();
 await flush();if(prev)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 await p.evaluate(()=>__f(200));await p.screenshot({path:`/tmp/end-${w}-${lv}.png`});
 const r1=await p.evaluate(()=>({mode:game.mode,time:game.time,shards:game.shards,x:game.hero.x/16,rot:view.rot,best,levelNo}));
-await tapRow(lv?'levels':'next');await p.evaluate(()=>__f(5));
+await tapRow(await p.evaluate(()=>levelNo+1<LEVELS.length)?'next':'levels');await p.evaluate(()=>__f(5));
 const r2=await p.evaluate(()=>({screen,levelNo,mode:game.mode,t:game.time}));
 await p.touchscreen.tap(pos.pause.x,pos.pause.y);await p.evaluate(()=>__f(2));const r3=await p.evaluate(()=>screen);await p.screenshot({path:`/tmp/pause-${w}.png`});
 console.log(JSON.stringify([r1,r2,r3]),p.errs);await b.close()})()

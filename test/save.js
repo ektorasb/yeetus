@@ -24,7 +24,7 @@ for(const bad of['','hello',code.slice(0,-1)+(code.endsWith('A')?'B':'A'),code.r
 ok('wrong codes are refused',(await st(n)).best[0]===0);
 await n.fill('#backupCode',' '+code.toLowerCase()+'\n');await n.locator('#backup button[type=submit]').tap();await n.reload();s=await st(n);
 ok('code restores progress on another phone',s.best[0]===50.25&&s.idols[0]===7);
-const all=await n.evaluate(()=>{record(1,1e3,7);return upNext();});ok('nothing left: continue is hidden',all===-1);
+const all=await n.evaluate(()=>{for(let i=1;i<LEVELS.length;i++)record(i,1e3,7);return upNext();});ok('nothing left: continue is hidden',all===-1);
 await n.evaluate(()=>navigator.serviceWorker.ready);await n.waitForTimeout(300);srv.closeAllConnections();await new Promise(r=>srv.close(r));
 await n.reload();s=await st(n);ok('opens with the server gone',s.screen==='title'&&s.best[0]===50.25);
 await tap(n,'level0');ok('and plays offline',(await st(n)).screen==='play');
