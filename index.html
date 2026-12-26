@@ -154,6 +154,9 @@ const PHYS = {
   CRUMBLE_RETURN: 2.6,
 
   // --- boxes
+  BOX_SIDE: 5,            // px: boxes are hit this far to each side of Yeetus, from below and by a slam
+  BOX_HEAD: 8,            // px: from below, the hat hits, not only the head
+  BOX_THROW: 3,           // px: flying crates and enemies hit boxes this far around them
   BOX_COINS: 3,           // coins in a coin box
   CHARM_COINS: 10,        // coins for a mask charm when Yeetus can't evolve any further
   CHARM_RISE: 70,         // the charm hops out of its box...
@@ -1086,10 +1089,11 @@ function stepHero(G,inp,dt){
       h.vy=h.vy>P.WALL_SLIDE?approach(h.vy,P.WALL_SLIDE,P.WALL_BRAKE*dt):Math.min(P.WALL_SLIDE,h.vy+gr*dt);h.cut=false;h.dir=h.slide;h.top=h.y;
       if(G.t-(h.slideT||-1)>.13){h.slideT=G.t;sfx('scrape');dust(h.slide>0?h.x+h.w:h.x,h.y+6,1);}
     }else h.vy=Math.min(P.MAX_FALL,h.vy+gr*dt);}
+  if(h.vy<0)headBox(G);
   // --- move
   if(moveX(G,h,h.vx*dt,h.pow>0?1:P.LEDGE_NUDGE))h.vx=0;
   const fell=h.vy;let hit=moveY(G,h,h.vy*dt,P.CORNER_NUDGE);
-  if(h.slam&&(slamFoes(G)||(hit===1&&slamFloor(G))))hit=0;      // bounced off what it broke
+  if(h.slam&&(slamFoes(G)||slamFloor(G,hit===1)))hit=0;      // bounced off what it broke
   h.ground=hit===1;
   h.top=g?h.y:Math.min(h.top,h.y);              // highest point of this jump, for the landing sound
   if(hit===1){
@@ -1102,7 +1106,7 @@ function stepHero(G,inp,dt){
       const i=ty*LW+tx;
       if(tileAt(G,tx,ty)===3&&!G.crumble[i]&&h.ride<0){G.crumble[i]={t:P.CRUMBLE_DELAY,gone:false};sfx('creak');}
     }
-  }else if(hit===-1){h.vy=0;breakBox(G,Math.floor((h.x+h.w/2)/T),Math.floor((h.y-2)/T));}
+  }else if(hit===-1)h.vy=0;
   const foot=Math.floor(h.runA/28.8);h.runA+=Math.abs(h.vx)*dt;
   if(h.ground&&Math.abs(h.vx)>40&&Math.floor(h.runA/28.8)!==foot)sfx(foot&1?'step':'step2');
   if(g&&ax&&h.vx*ax<-70&&G.t-(h.skidT||0)>.3){h.skidT=G.t;sfx('skid');}
@@ -1145,8 +1149,9 @@ function slamTarget(G,h){
   const q=PHYS.SLAM_REACH,feet=h.y+h.h;let gap=1e9;
   for(const e of G.ents)if(e.foe&&(e.st==='stun'||(e.st==='walk'&&e.k!=='thorn'))&&e.y+4>feet&&e.x<h.x+h.w+q&&e.x+e.w>h.x-q)gap=Math.min(gap,Math.max(0,e.y-feet));
   for(let ty=Math.floor(feet/T);ty<LH&&ty*T-feet<gap;ty++){
+    if(ty*T>=feet-6&&boxNear(G,h,PHYS.BOX_SIDE,ty)>=0)return Math.max(0,ty*T-feet);
     let floor=false;
-    for(let tx=Math.floor(h.x/T);tx<=Math.floor((h.x+h.w-.01)/T);tx++){const t=tileAt(G,tx,ty);if(t===11||t===12)return Math.max(0,ty*T-feet);floor=floor||isSolid(t)||isLedge(G,tx,ty);}
+    for(let tx=Math.floor(h.x/T);tx<=Math.floor((h.x+h.w-.01)/T);tx++)floor=floor||isSolid(tileAt(G,tx,ty))||isLedge(G,tx,ty);
     if(floor)return-1;
   }
   return gap<1e9?gap:-1;
@@ -1157,9 +1162,10 @@ function slamFoes(G){
   for(const e of G.ents)if(e.foe&&(e.st==='stun'||(e.st==='walk'&&e.k!=='thorn'))&&overlap(box,e)){shatter(G,e);hit=true;}
   if(hit)slamHop(G);return hit;
 }
-function slamFloor(G){
-  const h=G.hero,ty=Math.floor((h.y+h.h+1)/T);let hit=false;
-  for(let tx=Math.floor(h.x/T);tx<=Math.floor((h.x+h.w-.01)/T);tx++)if(slamOn(G,tx,ty))hit=true;
+function slamFloor(G,landed){
+  const h=G.hero,feet=h.y+h.h,ty=Math.floor((feet+1)/T),by=Math.ceil((feet-6)/T);let hit=false;
+  if(landed)for(let tx=Math.floor(h.x/T);tx<=Math.floor((h.x+h.w-.01)/T);tx++)if(slamOn(G,tx,ty))hit=true;
+  if(!hit&&by*T<=feet+2)hit=breakBox(G,boxNear(G,h,PHYS.BOX_SIDE,by),by);      // a box beside the feet counts too
   if(hit)slamHop(G);return hit;
 }
 function slamHop(G){const h=G.hero;h.slam=0;h.vy=-PHYS.SLAM_BOUNCE;h.cut=false;h.jbuf=0;h.jumpT=.12;h.ride=-1;G.stop=.07;G.shake=4;}
@@ -1284,6 +1290,23 @@ function breakBox(G,tx,ty){
   else{G.coins+=PHYS.BOX_COINS;tossCoins(G,x,y,PHYS.BOX_COINS);}
   return true;
 }
+/* The box in row ty closest to the middle of b, reaching `side` px past its edges: its column, or -1 */
+function boxNear(G,b,side,ty){
+  let best=-1,bd=1e9;
+  for(let tx=Math.floor((b.x-side)/T);tx<=Math.floor((b.x+b.w+side-.01)/T);tx++){
+    const k=tileAt(G,tx,ty),d=Math.abs(tx*T+8-b.x-b.w/2);
+    if((k===TILE.COINBOX||k===TILE.MYSTERY)&&d<bd){best=tx;bd=d;}
+  }
+  return best;
+}
+/* Jumping into a box from below. Only a box right overhead stops the jump; one clipped at its edge doesn't. */
+function headBox(G){
+  const h=G.hero,ty=Math.floor((h.y-PHYS.BOX_HEAD)/T);
+  if((ty+1)*T>h.y+2||G.t-(h.boxT||-1)<.15)return;                   // beside the box, or one was just hit
+  const tx=boxNear(G,h,PHYS.BOX_SIDE,ty);
+  if(tx<0||isSolid(tileAt(G,tx,ty+1))||!breakBox(G,tx,ty))return;
+  h.boxT=G.t;if(Math.floor((h.x+h.w/2)/T)===tx)h.vy=0;
+}
 /* Coins are counted at once; these only fly up to show it */
 function tossCoins(G,x,y,n){for(let i=0;i<n;i++)G.toss.push({x,y:y-4,vx:(i-(n-1)/2)*Math.min(34,120/n),t:-i*.05});sfx('coin');}
 /* Mask charms float down and wait on the ground until Yeetus picks them up */
@@ -1356,8 +1379,10 @@ function stepCrate(G,e,dt){
   // a crate left far behind goes home, so a puzzle can never run out of crates
   else if(e.st==='idle'&&!(G.t-e.rest<.1)&&Math.hypot(e.x-e.hx,e.y-e.hy)>220&&Math.abs(e.x-G.hero.x)>110)vanish(e);
 }
-/* A flying crate or enemy: hits enemies and sun seals */
+/* A flying crate or enemy: hits boxes, enemies and sun seals */
 function stepThrown(G,e){
+  const q=PHYS.BOX_THROW;
+  for(let ty=Math.floor(e.y/T);ty<=Math.floor((e.y+e.h+q)/T);ty++)if(breakBox(G,boxNear(G,e,q,ty),ty)){shatter(G,e);return;}
   for(const o of G.ents){
     if(o===e)continue;
     if(o.foe&&(o.st==='walk'||o.st==='stun')&&overlap(e,o,2)){
