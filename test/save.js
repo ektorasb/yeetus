@@ -5,7 +5,8 @@ const srv=http.createServer((q,r)=>{const f=q.url.replace(/^\/yeetus\//,'').spli
   if(!q.url.startsWith('/yeetus/')||!fs.existsSync(p)){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':types[f.split('.').pop()]});r.end(fs.readFileSync(p));});
 const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)process.exitCode=1;};
 (async()=>{await new Promise(r=>srv.listen(0,r));const url=`http://localhost:${srv.address().port}/yeetus/`,b=await chromium.launch();
-const phone={viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true},c=await b.newContext({...phone,permissions:['clipboard-read','clipboard-write']}),p=await c.newPage(),errs=[];
+const seen=async c=>{await c.addInitScript(()=>localStorage.setItem('yeetus.villain','TESTER'));return c;};        // the opening story has its own test
+const phone={viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true},c=await seen(await b.newContext({...phone,permissions:['clipboard-read','clipboard-write']})),p=await c.newPage(),errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
 const tap=async(q,k)=>{const o=await q.evaluate(k=>{const m=menuRows()[k],X=m.x*view.scale+view.left,Y=m.y*view.scale+view.top;return view.rot?{x:innerWidth-Y,y:X}:{x:X,y:Y};},k);await q.touchscreen.tap(o.x,o.y);await q.waitForTimeout(80);};
 const st=q=>q.evaluate(()=>({screen,levelNo,best:[...best],idols:[...idolsOf],rows:Object.keys(menuRows()),open:backupBox.classList.contains('on')}));
@@ -19,7 +20,7 @@ await p.reload();await tap(p,'backup');ok('backup window opens',(await st(p)).op
 await p.touchscreen.tap(...Object.values(await p.locator('#backupCopy').evaluate(e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})));await p.waitForTimeout(150);
 const code=await p.evaluate(()=>navigator.clipboard.readText());ok('copy by touch: '+code,/^YEET1-/.test(code));
 await p.locator('#backupClose').tap();ok('backup window closes',!(await st(p)).open);
-const c2=await b.newContext(phone),n=await c2.newPage();await n.goto(url);await tap(n,'backup');
+const c2=await seen(await b.newContext(phone)),n=await c2.newPage();await n.goto(url);await tap(n,'backup');
 for(const bad of['','hello',code.slice(0,-1)+(code.endsWith('A')?'B':'A'),code.replace('-7','-3')]){await n.fill('#backupCode',bad);await n.locator('#backup button[type=submit]').tap();}
 ok('wrong codes are refused',(await st(n)).best[0]===0);
 await n.fill('#backupCode',' '+code.toLowerCase()+'\n');await n.locator('#backup button[type=submit]').tap();await n.reload();s=await st(n);
