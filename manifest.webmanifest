@@ -1,0 +1,16 @@
+{
+  "name": "Yeetus",
+  "short_name": "Yeetus",
+  "description": "An original retro pixel art platformer. Grab it. Throw it. Yeet it.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1a1026",
+  "theme_color": "#1a1026",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-540.png", "sizes": "540x540", "type": "image/png" }
+  ]
+}
