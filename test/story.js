@@ -8,14 +8,14 @@ const key=async k=>{const q=await p.evaluate(k=>{const m=nameKeys().find(q=>q.k=
 const st=()=>p.evaluate(()=>({screen,scene:story&&story.i,naming:!!(story&&SCENES[story.i].naming),levelNo,villain,form:game.hero.form,mode:game.mode,x:game.hero.x|0}));
 // plays by itself up to the name, then to the end
 const play=()=>p.evaluate(()=>{const len={};let bad='';for(let n=0;story&&!SCENES[story.i].naming&&n<9000;n++){len[story.i]=(len[story.i]||0)+1/60;if(game.mode!=='play')bad=game.mode+' in scene '+story.i;const h=game.hero;if(story&&SCENES[story.i].at==='run'&&h.y>17*16)bad='fell in scene '+story.i;__f(1);}return{len,bad};});
-await row('level0');let s=await st();ok('level 1 opens with the story the first time',s.screen==='story');
+await row('play');let s=await st();ok('level 1 opens with the story the first time',s.screen==='story');
 let a=await play();s=await st();ok('it stops to ask for a name',s.naming);
 for(const k of['O','L','D','SPACE','B','O','X','DEL','B'])await key(k);
 ok('letter keys by touch',await p.evaluate(()=>story.typed)==='OLD BOB');await p.screenshot({path:`/tmp/naming-${W}.png`});
 await key('OK');s=await st();ok('OK goes on with the name',s.villain==='OLD BOB'&&s.scene===5);
 let c=await play();s=await st();ok('then level 1 starts in form 1',s.screen==='play'&&s.levelNo===0&&s.form===1&&s.mode==='play');
 ok('nobody falls '+a.bad+c.bad,!a.bad&&!c.bad);console.log('seconds',Object.values(a.len).reduce((q,v)=>q+v,0).toFixed(1),'+',Object.values(c.len).reduce((q,v)=>q+v,0).toFixed(1));
-await p.reload();await p.evaluate(()=>__f(3));await row('level0');s=await st();ok('next time level 1 starts at once',s.screen==='play'&&s.villain==='OLD BOB');
+await p.reload();await p.evaluate(()=>__f(3));await row('play');s=await st();ok('next time level 1 starts at once',s.screen==='play'&&s.villain==='OLD BOB');
 await p.reload();await p.evaluate(()=>__f(3));await row('story');s=await st();ok('STORY replays it',s.screen==='story');
 const skip=async()=>at(...await p.evaluate(()=>{const q=skipAt();return[q.x,q.y];}));
 await p.evaluate(()=>__f(60));await skip();s=await st();ok('SKIP goes back to the title',s.screen==='title'&&s.levelNo===0);
@@ -28,6 +28,6 @@ await p.evaluate(()=>localStorage.clear());await p.reload();await p.evaluate(()=
 ok('backup code brings the name back',await p.evaluate(c=>loadCode(c)&&villain==="O'NEIL-X YZ"&&best[0]===50,code[1]));
 ok('codes without a name still work',await p.evaluate(()=>{const s='YEET1-712J2-0-0';return loadCode(s+'-'+checkOf(s));}));
 // skipping the very first time still asks for the name
-await p.evaluate(()=>localStorage.clear());await p.reload();await p.evaluate(()=>__f(3));await row('level0');await p.evaluate(()=>__f(30));await skip();s=await st();
+await p.evaluate(()=>localStorage.clear());await p.reload();await p.evaluate(()=>__f(3));await row('play');await p.evaluate(()=>__f(30));await skip();s=await st();
 ok('first SKIP asks for the name',s.naming);await key('OK');s=await st();ok('OK alone takes the suggestion ('+s.villain+') and starts level 1',s.screen==='play'&&s.levelNo===0&&!!s.villain);
 ok('no errors '+p.errs.join(' | '),!p.errs.length);await b.close();})();

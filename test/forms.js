@@ -20,8 +20,8 @@ const win=f=>p.evaluate(f=>{game.hero.form=f;const g=game.ents.find(e=>e.k==='ga
 const load=async()=>{await p.reload();await p.evaluate(()=>__f(2))};
 await p.evaluate(()=>{QUIET=false;begin(0);__f(20)});ok('level 1 won',await win(3)==='win');
 await p.evaluate(()=>{choose('next');__f(20)});ok('level 2 begins in form 3',await p.evaluate(()=>levelNo===1&&game.hero.form===3));
-await load();await p.evaluate(()=>{choose('continue');__f(20)});ok('still form 3 after closing the game',await p.evaluate(()=>levelNo===1&&game.hero.form===3));
-await p.screenshot({path:'/tmp/f3.png'});await p.evaluate(()=>{choose('level0')});ok('level 1 begins in form 1',await p.evaluate(()=>game.hero.form===1));
+await load();await p.evaluate(()=>{choose('play');__f(20)});ok('still form 3 after closing the game',await p.evaluate(()=>levelNo===1&&game.hero.form===3));
+await p.screenshot({path:'/tmp/f3.png'});await p.evaluate(()=>{trip.to=0;choose('play')});ok('level 1 begins in form 1',await p.evaluate(()=>game.hero.form===1));
 const code=await p.evaluate(()=>makeCode());const old=await p.evaluate(()=>{const s='YEET1-7'+(50250).toString(36).toUpperCase()+'-0';return s+'-'+checkOf(s)});
 const fresh=async c=>{await p.evaluate(()=>localStorage.clear());await load();return p.evaluate(c=>[loadCode(c),best[0],idolsOf[0],startForm(1)],c)};
 const a=await fresh(code),c=await fresh(old);ok('backup code brings the form along: '+code,a[0]&&a[3]===3,a);ok('older code still works: '+old,c[0]&&c[1]===50.25&&c[2]===7&&c[3]===1,c);

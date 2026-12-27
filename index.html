@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Yeetus</title>
-<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, the last with an energy ball ability, chasing a villain you name yourself after an opening cutscene. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, three levels with hidden idols and a best time.">
+<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, the last with an energy ball ability, chasing a villain you name yourself after an opening cutscene. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, three levels on a drawn treasure map, with hidden idols and a best time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -58,7 +58,8 @@ body{position:fixed;inset:0}
     10. INPUT & SCREEN
     11. SAVED PROGRESS      best times, idols, Yeetus's form, backup code
     12. OPENING STORY       the cutscene and the villain's name
-    13. MAIN LOOP
+    13. LEVEL MAP           the home screen: islands, dotted trail, landmarks
+    14. MAIN LOOP
    ===================================================================== */
 
 /* =====================================================================
@@ -166,7 +167,7 @@ const PHYS = {
 
 /* =====================================================================
    2. LEVEL DATA
-   LEVELS holds one entry per level. `look` names its colors and scenery (LOOKS, section 3). A level is a row of parts, joined left to right. `top` is the row of
+   LEVELS holds one entry per level. `look` names its colors and scenery (LOOKS, section 3). `map` is its island on the home screen (section 13). A level is a row of parts, joined left to right. `top` is the row of
    the first text line (row 0 is the top of the world, `rows` is its height).
    Short lines are fine: the rest is sky.
 
@@ -192,6 +193,7 @@ const PHYS = {
 const LEVELS = [{
   name: 'THE CRYSTAL STAIRS',
   rows: 20, look: 'crystalDay',
+  map: { x: .15, y: 130, marks: [['shroom', -35, -7], ['gem', 38, -5], ['stairs', -29, -4], ['wind', 12, -7], ['gate', 28, -4], ['falls', -22, 6]] },
   parts: [
     { name: 'First steps', width: 36, top: 8,
       hints: ['HOLD JUMP TO GO HIGHER', 'HIT BOXES FROM BELOW'],
@@ -289,6 +291,7 @@ const LEVELS = [{
 }, {
   name: "THE THIEF'S VAULT",
   rows: 20, look: 'crystalDusk',
+  map: { x: .5, y: 106, marks: [['gem', -38, -5], ['vault', 24, -5], ['jar', -18, -6], ['drum', -30, 2], ['falls', 30, 5]] },
   parts: [
     { name: 'Drum steps', width: 40, top: 4,
       hints: ['DRUMS SEND YOU FLYING'],
@@ -388,7 +391,8 @@ const LEVELS = [{
   ]
 }, {
   name: 'THE ROSE CHIMNEYS',
-  rows: 34, look: 'crystalDawn',                  // taller than the others; wall jumps are needed to finish it
+  rows: 34, look: 'crystalDawn',
+  map: { x: .85, y: 136, marks: [['gem', 37, -3], ['cliff', 26, -6], ['chimneys', -25, -4], ['falls', 27, 5]] },     // taller than the others; wall jumps are needed to finish it
   parts: [
     { name: 'First grip', width: 40, top: 17,
       hints: ['HOLD TOWARDS A WALL TO CLING', 'THEN JUMP TO KICK OFF IT'],
@@ -2074,25 +2078,22 @@ function drawStatus(G){
 }
 const clockText=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+Math.floor(s*10%10);
 
-const logo=(()=>{                             // big block letters
-  const s='YEETUS',k=6,c=mk(s.length*6*k+14,7*k+16),x=c2d(c),put=(ox,oy,col)=>[...s].forEach((ch,i)=>GLYPH[ch].forEach((b,cx)=>{for(let y=0;y<7;y++)if(b>>y&1){
+const makeLogo=k=>{                           // big block letters, k: pixels per dot
+  const s='YEETUS',c=mk(s.length*6*k+14,7*k+16),x=c2d(c),put=(ox,oy,col)=>[...s].forEach((ch,i)=>GLYPH[ch].forEach((b,cx)=>{for(let y=0;y<7;y++)if(b>>y&1){
     x.fillStyle=typeof col==='string'?col:col[y];x.fillRect(4+ox+(i*6+cx)*k+Math.round((6-y)*.8),4+oy+y*k+(i%2?2:0),k,k);}}));
-  put(0,4,C.red0);put(0,3,C.red0);put(0,0,[C.cream,C.cream,C.gold,C.gold,C.orange,C.orange,C.coral]);outline(c);outline(c);return c;})();
+  put(0,4,C.red0);put(0,3,C.red0);put(0,0,[C.cream,C.cream,C.gold,C.gold,C.orange,C.orange,C.coral]);outline(c);outline(c);return c;};
+const logo=makeLogo(6),mapLogo=makeLogo(4);
 function drawTitle(){
-  const cx=VW/2,y=Math.max(18,ui.safe.t+14)+Math.round(Math.sin(clock*1.6)*2);
-  g.drawImage(logo,Math.round(cx-logo.width/2),y);
-  text(g,'GRAB IT. THROW IT. YEET IT.',cx,y+58,C.cream,.5);
-  drawRows();
-  text(g,ui.rotated?'TURN YOUR PHONE SIDEWAYS':ui.touch?'CHOOSE A LEVEL':'ARROWS MOVE  SPACE JUMP  X THROW  C ABILITY  1-3 LEVEL',cx,VH-18,C.cream,.5);
+  drawMap();
+  if(ui.rotated||!ui.touch)text(g,ui.rotated?'TURN YOUR PHONE SIDEWAYS':'ARROWS CHOOSE AND MOVE  SPACE JUMP  X THROW  C ABILITY',VW/2,VH-17,C.cream,.5);
 }
-/* Buttons of the menu on screen now: name -> centre, width, label */
+/* Buttons of the menu on screen now: name -> centre, width, label, height if not 20 */
 function menuRows(){
   const x=VW/2,col=(y0,rows)=>Object.fromEntries(rows.map(([k,label],i)=>[k,{x,y:y0+i*24,w:116,label}]));
   if(screen==='title'){
-    const rows=Object.fromEntries(LEVELS.map((l,i)=>['level'+i,{x,y:108+i*22,w:264,label:(i+1)+'  '+l.name,side:best[i]?clockText(best[i]):unlocked(i)?'':'LOCKED',off:!unlocked(i),idols:best[i]?idolsOf[i]:-1}]));
-    const y=112+LEVELS.length*22,n=upNext();
-    if(n>=0)rows.continue={x:x-73,y,w:118,label:'CONTINUE: LEVEL '+(n+1),hot:1};
-    rows.story={x:n>=0?x+24:x-41,y,w:60,label:'STORY'};rows.backup={x:n>=0?x+97:x+33,y,w:70,label:'BACKUP'};
+    const rows={play:{x:x+117,y:VH-30,w:62,h:24,label:'PLAY',hot:1}},r=VW-ui.safe.r-10,y=ui.safe.t+20;
+    rows.backup={x:r-32,y,w:64,label:'BACKUP'};rows.story={x:r-97,y,w:56,label:'STORY'};
+    LEVELS.forEach((l,i)=>{const q=spotAt(i);rows['level'+i]={x:q.x,y:q.y-14,w:80,h:66,spot:1};});
     return rows;
   }
   if(screen==='pause')return col(62,[['resume','RESUME'],['music',Snd.music?'MUSIC: ON':'MUSIC: OFF'],['fx',Snd.fx?'EFFECTS: ON':'EFFECTS: OFF'],['restart','RESTART LEVEL'],['levels','ALL LEVELS']]);
@@ -2100,14 +2101,12 @@ function menuRows(){
     return{[more?'next':'levels']:{x:x-50,y:172,w:94,label:more?'NEXT LEVEL':'ALL LEVELS',hot:1},restart:{x:x+50,y:172,w:94,label:'PLAY AGAIN'}};}
   return{};
 }
-function drawRows(){const m=menuRows();for(const k in m){const q=m[k];panel(q.x-q.w/2,q.y-10,q.w,20);
-  if(q.side!==undefined){const r=q.x+q.w/2;text(g,q.label,q.x-q.w/2+8,q.y-4,q.off?C.s4:C.cream);text(g,q.side,r-(q.off?7:54),q.y-4,q.off?C.s4:C.gold,1);
-    if(q.idols>=0)for(let i=0;i<3;i++)g.drawImage(q.idols>>i&1?SPR.idol:SPR.idolOff,r-49+i*14,q.y-8);}else text(g,q.label,q.x,q.y-4,q.hot?C.gold:C.cream,.5);}}
+function drawRows(){const m=menuRows();for(const k in m){const q=m[k],h=q.h||20;if(q.spot)continue;panel(q.x-q.w/2,q.y-h/2,q.w,h);text(g,q.label,q.x,q.y-4,q.hot?C.gold:C.cream,.5);}}
 function choose(k){
   if(k==='resume')setScreen('play');else if(k==='music'||k==='fx'){Snd.toggle(k);sfx('tap');}
-  else if(k==='levels'){game=newGame(startForm(levelNo));parts.length=0;moveCamera(game,0,true);setScreen('title');}
-  else if(k==='next')begin(levelNo+1);else if(k==='continue')enter(upNext());else if(k==='story')startStory(-1);else if(k==='backup')openBackup();
-  else if(k.startsWith('level')){const n=+k.slice(5);if(unlocked(n))enter(n);else sfx('thud');}else begin(levelNo);
+  else if(k==='levels'){game=newGame(startForm(levelNo));parts.length=0;moveCamera(game,0,true);trip.at=trip.to=levelNo;setScreen('title');}
+  else if(k==='next')begin(levelNo+1);else if(k==='play')enter(trip.to);else if(k==='story')startStory(-1);else if(k==='backup')openBackup();
+  else if(k.startsWith('level'))pickSpot(+k.slice(5));else begin(levelNo);
 }
 function drawPause(){
   g.globalAlpha=.6;rect(0,0,VW,VH,C.ink);g.globalAlpha=1;
@@ -2130,10 +2129,10 @@ function wipe(k){                             // closing circle around Yeetus; k
 }
 function draw(){
   if(screen==='story'){drawStory();return;}
-  drawBack();drawWorld(game);
-  layer(Art.layers[5],.8,194-(backY()-76)*.6,clock*6);
+  drawBack();
   if(screen==='title')drawTitle();
   else{
+    drawWorld(game);layer(Art.layers[5],.8,194-(backY()-76)*.6,clock*6);
     if(game.mode!=='win'){drawStatus(game);drawButtons(game);}
     if(game.mode==='win')drawResults(game);
     if(game.mode==='out')wipe(Math.min(1,game.mt/.45));else if(game.mode==='play'&&game.mt<.35&&(game.t>.5||game.again))wipe(1-game.mt/.35);
@@ -2195,7 +2194,7 @@ function readInput(){
 function menuTap(p){
   if(screen==='story'){storyTap(p);return true;}
   const m=menuRows();
-  for(const k in m)if(Math.abs(p.y-m[k].y)<=12&&Math.abs(p.x-m[k].x)<m[k].w/2+4){choose(k);return true;}
+  for(const k in m)if(Math.abs(p.y-m[k].y)<=(m[k].h||20)/2+2&&Math.abs(p.x-m[k].x)<m[k].w/2+4){choose(k);return true;}
   if(screen!=='play'||game.mode==='win')return true;
   const q=buttons().pause;if(Math.hypot(p.x-q.x,p.y-q.y)<24){setScreen('pause');return true;}
   return false;
@@ -2230,7 +2229,8 @@ document.addEventListener('keydown',e=>{
   if(screen==='story'){storyKey(e,go);return;}
   if(e.code==='KeyP'||e.code==='Escape'){if(screen==='play'&&game.mode!=='win')setScreen('pause');else if(screen==='pause')setScreen('play');return;}
   if(e.code==='KeyM'){Snd.toggle('music');return;}
-  if(screen==='title'){const n=go?Math.max(0,upNext()):/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:-1;if(n>=0&&n<LEVELS.length)choose('level'+n);return;}if(go&&screen==='pause'){setScreen('play');return;}if(go&&game.mode==='win'){if(game.mt>2.6)choose(Object.keys(menuRows())[0]);return;}
+  if(screen==='title'){const n=/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:e.code==='ArrowLeft'||e.code==='ArrowDown'?trip.to-1:e.code==='ArrowRight'||e.code==='ArrowUp'?trip.to+1:-1;
+    if(go)choose('play');else if(n>=0&&n<LEVELS.length&&n!==trip.to)choose('level'+n);return;}if(go&&screen==='pause'){setScreen('play');return;}if(go&&game.mode==='win'){if(game.mt>2.6)choose(Object.keys(menuRows())[0]);return;}
   keys[e.code]=true;const was={...input};readInput();for(const k of['jump','yeet','ability'])if(input[k]&&!was[k])tapped[k]=true;
 });
 document.addEventListener('keyup',e=>{delete keys[e.code];readInput();});
@@ -2254,7 +2254,7 @@ const asForm=q=>q===2||q===3?q:1;           // saves from before the forms exist
 LEVELS.forEach((l,i)=>{best[i]=readSave(bestKey(i));idolsOf[i]=readSave(idolKey(i))&7;formOf[i]=asForm(readSave(formKey(i)));});
 const startForm=n=>n?formOf[n-1]:1;
 const unlocked=n=>!n||best[n-1]>0||best[n]>0;
-/* Where CONTINUE goes: the first unfinished level, then the first with an idol missing. -1: nothing to continue */
+/* Where the map opens: the first unfinished level, then the first with an idol missing. -1: nothing played yet, or nothing left */
 function upNext(){if(!best.some(t=>t>0))return-1;const n=best.findIndex(t=>!t);return n>=0?n:idolsOf.findIndex(m=>m!==7);}
 /* Adds a result to the save and never makes it worse. Returns true for a new best time. */
 function record(n,time,idols){
@@ -2273,7 +2273,7 @@ function loadCode(code){
   if(m[4])nameVillain(m[4].replace(/\d/g,d=>" '-"[d]));
   m[2].slice(1).split('-').forEach((q,i)=>{const t=parseInt(q.slice(1),36)/1000;if(i<LEVELS.length&&t>0)record(i,t,+q[0]);});
   [...(m[3]||'')].forEach((f,i)=>{if(i<LEVELS.length)recordForm(i,Math.max(formOf[i],+f));});
-  return true;
+  openMap();return true;
 }
 const byId=id=>document.getElementById(id),backupBox=byId('backup'),codeBox=byId('backupCode'),say=s=>{byId('backupNote').textContent=s;};
 function openBackup(){
@@ -2766,7 +2766,130 @@ function drawStory(){
 }
 
 /* =====================================================================
-   13. MAIN LOOP
+   13. LEVEL MAP   the home screen, drawn on an old paper map
+   Each level is a small island. In LEVELS, `map` says where: x from 0 (left) to 1 (right), y in pixels, and `marks`, its landmarks:
+   [name in MARKS, across, down], measured from the spot in the middle of the island. Landmarks should show what is in the level.
+   Circle: ready to play. Red X: finished. Islands of locked levels are only sketched, in brown ink.
+   ===================================================================== */
+const PAPER=['#fff4d2','#fde6b4','#f3cd90','#dca86c'],SEPIA=['#7c4c40','#a87450','#cc9c68','#e8c48c','#fbe4b0'];
+const ISLE={w:46,d:13,W:120,H:128,cx:60,cy:86};                  // half width, half depth, picture size, where the spot is in the picture
+/* paint: drawn once. soft: without an ink outline. live: the part that moves, drawn over it every frame. f: pen, L: the level's look, c: canvas */
+const MARKS={
+  gem:{paint(f,x,y,L){const a=L.decor.gems;gem(f,x-3,y,5,15,-.25,a[0]);gem(f,x+4,y,4,11,.3,a[1]);gem(f,x,y+1,5,20,.05,a[2]);}},
+  shroom:{paint(f,x,y,L){const a=L.decor.caps;shroom(f,x,y,8,21,L.decor.stem,a[0],3);shroom(f,x+8,y+2,4,8,L.decor.stem,a[1],2);}},
+  /* the climb through level 1 */
+  stairs:{paint(f,x,y,L){const a=L.ground,m=L.moss;for(let i=2;i>=0;i--){const h=7+i*8,X=x+i*9;f(X,y-h,10,h+(2-i),a[2]);f(X+8,y-h,2,h+(2-i),a[1]);f(X+2,y-h+6,3,2,a[1]);f(X,y-h,10,2,m[3]);f(X,y-h+2,10,2,m[2]);}}},
+  /* rising wind */
+  wind:{soft:1,paint(f,x,y){for(let j=0;j<54;j++)for(let k=-5;k<6;k++)if((1-j/54)*(1-Math.abs(k)/9)>(BAYER[(j&3)*4+(k&3)]+.5)/16)f(x+k,y-j,1,1,Math.abs(k)>3?'#7cc8ec':'#b4e8fa');},
+    live(f,x,y,t){for(let i=0;i<7;i++){const j=(i*8+t*26)%52,q=j>40?3:5;f(x-4+(i*5)%7,y-j-q,2,q,i%2?'#ffffff':'#58b0e0');}}},
+  gate:{paint(f,x,y,L){const a=L.wall;for(let j=0;j<8;j++){const q=Math.round(8*Math.sqrt(1-((8-j)/8.5)**2));f(x-q,y-24+j,q*2,1,a[3]);}f(x-8,y-16,16,17,a[2]);f(x-8,y-16,1,17,a[4]);f(x+6,y-16,2,17,a[1]);
+    f(x-5,y-16,10,17,C.orange);f(x-4,y-18,8,3,C.orange);f(x-3,y-14,6,15,C.gold);f(x-1,y-11,2,12,C.cream);}},
+  /* a fall of light over the front edge, like the ones behind the levels; also right for a level with real water */
+  falls:{soft:1,paint(f,x,y,L){const a=L.decor.gems[0],c=L.far.gem;f(x-6,y-9,11,3,c[1]);f(x-5,y-7,10,8,c[0]);for(let j=0;j<36;j++)for(let k=0;k<10;k++)if(1-(j-18)/18>(BAYER[(j&3)*4+(k&3)]+.5)/16)f(x-5+k,y+j,1,1,k===0||k===9?a[0]:c[0]);},
+    live(f,x,y,t){for(let i=0;i<9;i++){const j=(i*11+t*34)%34;f(x-4+(i*5)%8,y-6+j,1,j>24?2:5,'#ffffff');}}},
+  /* the vault itself, with its round door */
+  vault:{paint(f,x,y,L){const a=L.wall;f(x-16,y-25,32,26,a[2]);f(x+12,y-25,4,26,a[1]);f(x-16,y-25,1,26,a[4]);
+    for(let j=0;j<4;j++)for(let i=0;i<4;i++)f(x-14+i*8+(j%2)*3,y-19+j*5,4,1,a[1]);
+    for(let i=0;i<4;i++)f(x-18+i*10,y-31,6,6,a[3]);f(x-18,y-27,36,4,a[3]);f(x-18,y-27,36,1,a[4]);
+    for(let j=-9;j<=9;j++){const q=Math.round(Math.sqrt(90-j*j));f(x-q,y-9+j,q*2+1,1,j<-3?C.gold:C.orange);}for(let j=-6;j<=6;j++){const q=Math.round(Math.sqrt(42-j*j));f(x-q,y-9+j,q*2+1,1,C.plum);}
+    f(x-4,y-9,9,1,C.gold);f(x,y-13,1,9,C.gold);f(x-1,y-10,3,3,C.cream);}},
+  jar:{paint(f,x,y,L,c){c.drawImage(SPR.jar,x-8,y-15);},live(f,x,y,t){const j=(t*.8)%1.6;if(j<1)f(x-1+j*9,y-16-Math.sin(j*3.1)*13,3,3,j%.2<.1?C.gold:C.orange);}},
+  drum:{paint(f,x,y){f(x-9,y-6,18,6,C.red);f(x-9,y-6,3,6,C.coral);f(x+6,y-6,3,6,C.red0);for(const k of[-6,-1,4])f(x+k,y-6,1,6,C.gold);f(x-10,y-8,20,2,C.cream);f(x-10,y-1,20,2,C.gold);}},
+  /* two tall walls to jump up between */
+  chimneys:{paint(f,x,y,L){const a=L.wall;for(const[X,h,up]of[[-11,58,12],[7,46,0]]){f(x+X,y-up-h,10,h,a[2]);f(x+X,y-up-h,2,h,a[3]);f(x+X+8,y-up-h,2,h,a[1]);
+      for(let j=5;j<h-2;j+=6)f(x+X+(j%4?2:4),y-up-h+j,4,1,a[1]);f(x+X-1,y-up-h,12,3,a[4]);}
+      for(const[X,Y]of[[3,-50],[3,-32],[3,-14]]){f(x+X-1,y+Y-2,3,5,C.gold);f(x+X-2,y+Y,5,1,C.gold);f(x+X,y+Y-1,1,1,C.cream);}}},
+  cliff:{paint(f,x,y,L){const a=L.ground,m=L.moss;f(x-9,y-28,22,30,a[2]);f(x+8,y-28,5,30,a[1]);for(const[i,j]of[[-6,-20],[1,-14],[-4,-8],[3,-22]])f(x+i,y+j,4,2,a[1]);f(x-9,y-28,2,30,a[3]);
+    f(x-10,y-30,24,3,m[2]);f(x-10,y-30,24,1,m[3]);for(const i of[-8,-2,4,10])f(x+i,y-27,2,3,m[1]);shroom(f,x+1,y-30,7,12,L.decor.stem,L.decor.caps[1],3);}}
+};
+const inkBrown='#5c3448';
+/* One island with its landmarks; known: in color, otherwise a sketch */
+function paintIsle(n,known){
+  const cv=mk(ISLE.W,ISLE.H),x=c2d(cv),f=pen(x),L=LOOKS[LEVELS[n].look],a=L.ground,m=L.moss,r=rng(n*77+5),{w,d}=ISLE;x.translate(ISLE.cx,ISLE.cy);
+  for(let i=-w;i<w;i+=2){const e=Math.sqrt(1-(i/w)**2),y0=Math.round(d*e)-3,h=Math.round(4+e*13+r()*8*e);f(i,y0,2,h,a[1]);f(i,y0,2,h*.55,a[2]);if(r()<.2)f(i,y0+h*.4,2,2,a[3]);if(i>w*.45)f(i,y0,2,h,a[1]);}
+  for(let j=-d;j<=d;j++){const q=Math.round(w*Math.sqrt(1-(j/(d+.5))**2));f(-q,j-3,q*2,1,m[2]);if(j>0)f(-q,j-1,q*2,1,m[1]);}
+  for(let j=-d;j<=d;j++){const q=Math.round(w*Math.sqrt(1-(j/(d+.5))**2));f(-q,j-3,q*2,1,j<-d+2?m[3]:m[2]);}
+  for(let i=0;i<34;i++){const j=Math.round((r()*2-1)*(d-3)),q=(w-5)*Math.sqrt(1-(j/d)**2);f((r()*2-1)*q,j-3,2,1,r()<.5?m[3]:m[1]);}
+  const marks=soft=>{for(const[k,i,j]of LEVELS[n].map.marks)if(!MARKS[k].soft===!soft)MARKS[k].paint(f,i,j,L,x);};
+  marks(false);x.setTransform(1,0,0,1,0,0);outline(cv,inkBrown);x.translate(ISLE.cx,ISLE.cy);marks(true);
+  if(!known){const o=x.getImageData(0,0,ISLE.W,ISLE.H),p=o.data;
+    for(let i=0;i<p.length;i+=4)if(p[i+3]){const v=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/256,c=parseInt(SEPIA[v<.27?0:Math.min(4,1+v*4|0)].slice(1),16);p[i]=c>>16;p[i+1]=c>>8&255;p[i+2]=c&255;}
+    x.putImageData(o,0,0);}
+  return cv;
+}
+/* Where level n's spot is on the screen */
+function spotAt(n){const l=ui.safe.l+8,r=VW-ui.safe.r-8,m=LEVELS[n].map;return{x:Math.round(l+(r-l)*m.x),y:m.y};}
+/* A point on the trail; q: 0 is the first level, 1 the second, 1.5 halfway from there to the third */
+function trailAt(q){
+  const n=Math.min(LEVELS.length-1,Math.floor(q)),k=q-n,a=spotAt(n);if(!k)return a;
+  const b=spotAt(n+1),mx=(a.x+b.x)/2,my=Math.max(a.y,b.y)+22,u=1-k;
+  return{x:u*u*a.x+2*u*k*mx+k*k*b.x,y:u*u*a.y+2*u*k*my+k*k*b.y};
+}
+function paintMap(){
+  const cv=mk(VW,VH),x=c2d(cv),f=pen(x),r=rng(12),e=6,edge=[];
+  for(let i=0;i<4;i++){let v=0;edge.push(Array.from({length:Math.max(VW,VH)/3+1|0},()=>v=Math.max(0,Math.min(3,v+(r()*3|0)-1))));}        // torn edges
+  const inside=(i,j)=>i>=e+edge[0][j/3|0]&&i<VW-e-edge[1][j/3|0]&&j>=e+edge[2][i/3|0]&&j<VH-e-edge[3][i/3|0];
+  for(let j=0;j<VH;j++)for(let i=0;i<VW;i++)if(inside(i,j)){
+    const q=Math.min(i-e,VW-e-1-i,(j-e)*1.3,(VH-e-1-j)*1.3),v=Math.max(0,1.9-q/13)+(Math.sin(i*.021+j*.03)+Math.sin(j*.05-i*.013))*.22+.1;
+    f(i,j,1,1,PAPER[Math.max(0,Math.min(3,Math.floor(v+(BAYER[(j&3)*4+(i&3)]+.5)/16)))]);}
+  for(const k of[.33,.67]){const X=Math.round(VW*k);for(let j=12;j<VH-12;j++){if(j%3)f(X,j,1,1,PAPER[2]);f(X+1,j,1,1,PAPER[0]);}}                    // folds
+  const puff=(X,Y,s)=>{for(const[c,o]of[[PAPER[3],1],[PAPER[0],0]])for(const[a,b,R]of[[-9,0,5],[0,-3,8],[9,0,6]])for(let j=-R-o;j<=Math.round(2-b*.6)+o;j++){const q=Math.floor(Math.sqrt(Math.max(0,(R+o)**2-j*j)));f(X+(a-q)*s,Y+Math.round(b*.6+j)*s,(q*2+1)*s,s,c);}};
+  const l=ui.safe.l+8,w=VW-ui.safe.r-8-l;for(const[a,b,s]of[[.32,82,1],[.68,72,1],[.33,166,1],[.7,166,1],[.94,56,1],[.07,70,1]])puff(Math.round(l+w*a),b,s);
+  const X=Math.round(l+w*.5),Y=156;                                    // compass
+  for(let i=0;i<48;i++){const a=i*Math.PI/24;f(X+Math.cos(a)*9,Y+Math.sin(a)*9,1,1,SEPIA[1]);}
+  for(let i=0;i<13;i++){const q=i<10?Math.max(0,(12-i)/4|0):0;for(const[dx,dy]of[[0,-1],[1,0],[0,1],[-1,0]])f(X+dx*i-(dy?q:0),Y+dy*i-(dx?q:0),dy?q*2+1:1,dx?q*2+1:1,dy<0?C.red:SEPIA[0]);}f(X,Y,1,1,PAPER[0]);
+  outline(cv,inkBrown);
+  LEVELS.forEach((v,n)=>{const q=spotAt(n);x.drawImage(paintIsle(n,unlocked(n)),q.x-ISLE.cx,q.y-ISLE.cy);});
+  for(let n=0;n+1<LEVELS.length;n++){                                   // the dotted trail, evenly spaced
+    const open=unlocked(n+1);let last=trailAt(n),go=0;const end=spotAt(n+1);
+    for(let k=1;k<400;k++){const p=trailAt(n+k/400);go+=Math.hypot(p.x-last.x,p.y-last.y);last=p;
+      if(go>=8&&Math.hypot(p.x-spotAt(n).x,p.y-spotAt(n).y)>12&&Math.hypot(p.x-end.x,p.y-end.y)>11){go=0;const i=Math.round(p.x),j=Math.round(p.y);
+        if(open){f(i-2,j-2,5,4,'#fff8e0');f(i-1,j-3,3,6,'#fff8e0');f(i-1,j-2,3,4,C.red0);f(i-2,j-1,5,2,C.red0);f(i-1,j-1,3,2,C.red);}else{f(i-1,j-1,3,2,SEPIA[1]);}}}
+  }
+  return cv;
+}
+const crossMark=(()=>{const c=mk(17,15),f=pen(c2d(c));for(let i=0;i<11;i++){f(2+i,2+i,3,1,C.red);f(12-i,2+i,3,1,C.red);}for(let i=0;i<11;i++)f(2+i,2+i,1,1,C.coral);return outline(outline(c,'#fff8e0'),'#fff8e0');})();
+
+const trip={at:0,to:0,dir:1,note:0,why:''};                            // Yeetus on the map: where he is, where he is going, a short message
+function openMap(){const n=upNext();trip.at=trip.to=n>=0?n:best[0]?LEVELS.length-1:0;trip.note=0;}
+/* A tap on an island: walk there. A second tap plays it. */
+function pickSpot(n){
+  if(!unlocked(n)){sfx('thud');trip.note=2.2;trip.why='FINISH LEVEL '+n+' TO OPEN LEVEL '+(n+1);return;}
+  trip.note=0;if(n===trip.to){enter(n);return;}
+  trip.to=n;sfx('tap');if(calm)trip.at=n;
+}
+function stepMap(dt){
+  trip.note=Math.max(0,trip.note-dt);const d=trip.to-trip.at;if(!d)return;
+  trip.dir=Math.sign(d);trip.at=Math.abs(d)<=dt*1.1?trip.to:trip.at+trip.dir*dt*1.1;
+}
+let mapPic=null,mapKey='';
+function drawMap(){
+  const key=[VW,ui.safe.l,ui.safe.r,...LEVELS.map((l,i)=>+unlocked(i))].join();
+  if(key!==mapKey){mapKey=key;mapPic=paintMap();}
+  g.drawImage(mapPic,0,0);
+  const t=calm?0:clock,n=trip.to,s=ui.safe;
+  LEVELS.forEach((v,i)=>{
+    const q=spotAt(i),open=unlocked(i);
+    if(open)for(const[k,a,b]of v.map.marks)if(MARKS[k].live)MARKS[k].live((x,y,w,h,c)=>rect(q.x+x,q.y+y,w,h,c),a,b,t);
+    if(open&&i===n){const R=11+Math.round(Math.sin(t*4)*1.4);for(let k=0;k<12;k++){const a=k*Math.PI/6+t*.8;rect(q.x+Math.cos(a)*R-1,q.y+Math.sin(a)*R*.7-1,2,2,'#fffdf0');}}
+    if(best[i])g.drawImage(crossMark,q.x-8,q.y-7);
+    else g.drawImage(disc(6,open?C.gold:SEPIA[3],open?C.red0:SEPIA[0]),q.x-6,q.y-6);
+    text(g,String(i+1),q.x+1,q.y+(open?11:9),open?C.cream:SEPIA[4],.5);
+  });
+  const p=trailAt(trip.at),walk=trip.at!==trip.to,ph=walk?Math.floor(clock*14)%8:Math.floor(t*2.2)%2;
+  const cv=heroFrame(walk?'run':'idle',ph,false,walk?1:0,!walk&&t%3.1<.13,walk?ph>>1:Math.floor(t*2.6)%4,startForm(n));
+  g.save();g.translate(Math.round(p.x),Math.round(p.y)-1);if(trip.dir<0)g.scale(-1,1);g.drawImage(cv,-Math.round(HERO_W/2)+1,-HERO_H+1);g.restore();
+  g.drawImage(mapLogo,s.l+10,s.t+9);
+  // the chosen level: name, best time, idols
+  const w=230,x=VW/2-148,y=VH-42;panel(x,y,w,24);
+  if(trip.note>0)text(g,trip.why,x+w/2,y+8,C.gold,.5);
+  else{text(g,(n+1)+'  '+LEVELS[n].name,x+8,y+8,C.cream);
+    if(best[n]){text(g,clockText(best[n]),x+w-53,y+8,C.gold,1);for(let i=0;i<3;i++)g.drawImage(idolsOf[n]>>i&1?SPR.idol:SPR.idolOff,x+w-49+i*14,y+4);}}
+  drawRows();
+}
+
+/* =====================================================================
+   14. MAIN LOOP
    ===================================================================== */
 let screen='title',game=newGame(),newBest=false,last=0,acc=0;
 function dress(){paintLevel();paintLayers();Art.sky=paintSky(VW,LOOK);}       // paints the level that was just loaded
@@ -2794,7 +2917,7 @@ function frame(now){
       if(game.stop<=0)stepParts(S);
     }
   }else if(screen==='story')stepStory(dt);
-  else if(screen==='title'){game.t+=dt;}
+  else if(screen==='title')stepMap(dt);
   draw();
 }
 
@@ -2814,7 +2937,7 @@ function paintLayers(){
     paintClouds(760,170,59,30,6,16,...LOOK.mist)
   ];
 }
-paintLevel();paintLayers();
+paintLevel();paintLayers();openMap();
 fit();requestAnimationFrame(frame);
 
 /* On its own web address the game also works offline: sw.js keeps a copy on the phone */
