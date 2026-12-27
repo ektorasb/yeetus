@@ -2758,10 +2758,12 @@ function hairFront(p,e,s){
   const[lo,mid,hi]=ME.hair,INK=C.ink;
   // short hair and the ponytail show the back of the head, the ear and the ribbon of the mask
   const tight=()=>{
-    const hd=[-54,-42,-86,-42,-90,-18,-86,8,-74,26,-66,42,-54,42];p.fill(hd,ME.skin[2]);p.ring(hd,INK,BOLD);
+    const dark=mix(ME.skin[2],'#2a1630',.45),hd=[-54,-42,-86,-42,-90,-18,-86,2,-78,14,-68,28,-60,46,-50,46,-54,20];p.fill(hd,dark);p.ring(hd,INK,BOLD);      // the nape, in shadow
     const long=ME.girl?14:0,hr=[-50,-44,-88,-44,-93,-18,-90,6+long*.4,-80,18+long,-74,4+long*.5,-70,-8,-58,-10,-52,4,-48,-8];p.fill(hr,mid);p.fill([-88,-44,-93,-18,-90,6+long*.4,-80,18+long,-80,-4,-82,-30],lo);p.line([-76,-36,-74,-14],hi,7,4);p.line([-60,-36,-58,-14],hi,6,3);p.ring(hr,INK,BOLD);
     p.line([-54,-10,-72,-12,-91,-14],HERO_KEY.m,8,8);
-    const ear=[-62,-6,-74,-6,-78,6,-73,20,-64,20,-58,8];p.fill(ear,ME.skin[1]);p.fill([-65,0,-71,1,-72,8,-67,13,-64,8],ME.skin[2]);p.ring(ear,INK,2.8);
+    // a small ear, close to the head, with a sharp upper edge
+    p.fill([-50,-3,-60,-9,-69,-10,-73,-4,-71,4,-66,11,-62,18,-56,17,-52,8],ME.skin[1],0);p.fill([-57,-3,-65,-5,-68,-1,-66,4,-61,10,-59,6,-62,1],ME.skin[3],0);p.fill([-66,11,-62,18,-56,17,-54,12,-60,12],ME.skin[2],0);
+    p.line([-52,-5,-60,-10,-69,-11,-74,-4,-72,5,-67,12,-62,19,-56,18,-54,12],INK,2.8,2.8,0);
   };
   if(ME.girl&&ME.style===1){tight();const b=[-84,-20,-98,-22,-102,-2,-88,6];p.fill(b,C.red);p.line([-88,2,-99,-4],C.red0,3,3);p.ring(b,INK,2.8);return;}
   if(!ME.girl&&ME.style===1){tight();return;}
@@ -2807,12 +2809,12 @@ function hairTop(p,e,s){
   p.fill([L,-24,L-1,-56,L+16,-86,L+44,-100,L+26,-78,L+14,-54,L+11,-24],lo);
   // strands
   if(ME.girl&&ME.style===0){p.line([-81,-28,-76,-60,-46,-90,-4,-95],hi,12,5);p.line([-46,-28,-36,-54,-6,-82],lo,3,3);p.line([10,-92,34,-70,48,-34],hi,7,3);p.line([2,-70,4,-98],lo,3,2);}
-  else if(ME.girl&&ME.style===1){p.line([-72,-28,-52,-66,-14,-92],hi,9,5);p.line([-58,-28,-30,-58,20,-76],lo,3,3);p.line([-70,-54,-40,-80,8,-90],lo,3,2);p.line([-30,-52,4,-68,34,-66],hi,4,3);}
+  else if(ME.girl&&ME.style===1){p.line([-76,-28,-58,-66,-14,-92],hi,9,5);p.line([-58,-28,-30,-58,20,-76],lo,3,3);p.line([-70,-54,-40,-80,8,-90],lo,3,2);p.line([-30,-52,4,-68,34,-66],hi,4,3);}
   else if(ME.girl){p.line([-80,-30,-74,-64,-46,-90,-10,-96],hi,11,5);p.line([-40,-28,-36,-58,-18,-84],lo,3,3);p.line([2,-32,4,-60,0,-86],lo,3,2);p.line([26,-34,22,-64,10,-88],lo,3,2);p.line([14,-90,34,-70,42,-44],hi,6,3);}
   else if(tight){p.line([-76,-28,-66,-64,-36,-84,0,-88],hi,9,4);p.line([-40,-50,-10,-70,24,-80],lo,3,3);p.line([-10,-60,18,-74,46,-90],lo,3,3);p.line([6,-92,20,-106],hi,5,3);p.line([24,-68,46,-86],hi,4,3);}
   else{p.line([-80,-28,-74,-60,-54,-86,-24,-100],hi,11,5);p.line([-56,-34,-46,-60,-22,-80],lo,4,3);p.line([24,-42,10,-62,-12,-82],lo,4,3);p.line([50,-30,36,-62,6,-88],lo,4,3);p.line([-30,-62,-8,-76,18,-60],hi,5,3);p.line([-2,-102,26,-88,46,-60],hi,6,3);}
   p.ring(top,INK,BOLD);
-  if(tight)seam(-91,-57,-80,-72,-36,-16);else if(ME.girl&&ME.style===2)seam(-111,-48,-90,-72,-36,-14);else if(ME.girl)seam(-109,-56,-88,-74,-44,-8);else seam(-107,-55,-88,-73,-36,-14);
+  if(tight)seam(-91,ME.girl?-64:-57,-80,-72,-36,-16);else if(ME.girl&&ME.style===2)seam(-111,-48,-90,-72,-36,-14);else if(ME.girl)seam(-109,-56,-88,-74,-44,-8);else seam(-107,-55,-88,-73,-36,-14);
 }
 /* The full beard, drawn before the mouth, and the mustache, drawn after it. A woman gets a touch of color under the lip */
 function beard(p,e,jaw){
@@ -2830,7 +2832,7 @@ function mustache(p,e){
 /* The mask is a little lighter close up, so the lids and lashes show on it */
 const MASK2='#33264f';
 /* Her face, where it differs from his: chin (across, half width, down), eyes when relaxed (near, far), nose, lips and lashes */
-const HER={chin:[20,5,66],eyes:[[-47,-17,-24,-11,-4,4,-17,9,-35,4],[11,4,25,-11,43,-17,36,4,23,9]],nose:[7,9,12,7,23,26,19,30,9,30],lips:[5,48,13,44,19,46,24,44,30,46,24,55,12,56],lipInk:['#a0143c',.8],lash:1.5};
+const HER={chin:[17,9,62],eyes:[[-41,-10,-24,-13,-6,-1,-13,9,-32,7],[13,-1,24,-13,37,-10,34,7,20,9]],nose:[7,8,12,6,20,25,17,28,10,28],lips:[9,46,15,43,19,44,24,43,27,45,21,50,14,50],lipInk:['#c04058',.5],mouth:[8,46,17,46,27,44],lash:.8};
 const HIS={chin:[15,12,68],eyes:[[-44,-11,-23,-7,-4,4,-18,8,-35,3],[11,4,24,-7,40,-11,35,4,23,8]],nose:[5,8,12,6,24,27,20,32,8,32]};
 const WIDE=[[-43,-8,-24,-15,-5,-4,-13,10,-34,10],[11,-4,24,-15,39,-8,34,10,19,10]];      // both, wide open
 /* Yeetus close up, looking right: his little figure from the game seen from near by, with the same big cap and short face.
