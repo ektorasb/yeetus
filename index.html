@@ -2820,8 +2820,8 @@ function hairTop(p,e,s){
 function beard(p,e,jaw){
   const[lo,mid,hi]=ME.hair;
   if(ME.beard&2){
-    const b=[-58,2,-50,12,-36,30,-14,42,-6,53+jaw*.9,14,59+jaw*.9,31,51+jaw*.7,41,30,45,30+jaw*.4,40,56+jaw,30,78+jaw,8,94+jaw,-2,85+jaw,-14,88+jaw,-26,74+jaw,-46,62+jaw*.6,-60,36];
-    p.fill(b,mid);p.fill([-60,36,-46,62+jaw*.6,-26,74+jaw,-14,88+jaw,-2,85+jaw,8,94+jaw,30,78+jaw,8,80+jaw,-20,66+jaw,-44,46+jaw*.5],lo);
+    const b=[-57,0,-46,12,-32,30,-14,42,-6,53+jaw*.9,14,59+jaw*.9,31,51+jaw*.7,41,30,45,30+jaw*.4,40,56+jaw,30,78+jaw,8,94+jaw,-2,85+jaw,-14,88+jaw,-24,74+jaw,-38,58+jaw*.6,-50,34,-58,12];
+    p.fill(b,mid);p.fill([-58,12,-50,34,-38,58+jaw*.6,-24,74+jaw,-14,88+jaw,-2,85+jaw,8,94+jaw,30,78+jaw,8,80+jaw,-16,66+jaw,-36,46+jaw*.5],lo);
     p.line([-46,26,-34,42+jaw*.4],hi,5,3);p.line([-20,48+jaw*.6,-8,64+jaw],hi,5,3);p.line([14,64+jaw,26,58+jaw],hi,5,3);p.ring(b,C.ink,BOLD);
   }
 }
@@ -2831,6 +2831,9 @@ function mustache(p,e){
 }
 /* The mask is a little lighter close up, so the lids and lashes show on it */
 const MASK2='#33264f';
+/* How long the lower face is: 1 is the length in the numbers below, less is shorter. Draws everything under the cheekbones squeezed */
+const JAW=.8;
+const shorter=p=>{const m=a=>a.map((v,i)=>i%2&&v>12?12+(v-12)*JAW:v);return{fill:(a,...q)=>p.fill(m(a),...q),line:(a,...q)=>p.line(m(a),...q),ring:(a,...q)=>p.ring(m(a),...q)};};
 /* Her face, where it differs from his: chin (across, half width, down), eyes when relaxed (near, far), nose, lips and lashes */
 const HER={chin:[17,9,62],eyes:[[-41,-10,-24,-13,-6,-1,-13,9,-32,7],[13,-1,24,-13,37,-10,34,7,20,9]],nose:[7,8,12,6,20,25,17,28,10,28],lips:[9,46,15,43,19,44,24,43,27,45,21,50,14,50],lipInk:['#c04058',.5],mouth:[8,46,17,46,27,44],lash:.8};
 const HIS={chin:[15,12,68],eyes:[[-44,-11,-23,-7,-4,4,-18,8,-35,3],[11,4,24,-7,40,-11,35,4,23,8]],nose:[5,8,12,6,24,27,20,32,8,32]};
@@ -2863,29 +2866,30 @@ function paintHero(p,e){
   // end of the scarf, flying behind him
   const tl=[-50,52,-84,58+s(0,3),-116,50+s(1,6),-142,58+s(1.8,9),-138,76+s(1.8,9),-114,72+s(1,6),-84,80+s(0,3),-48,78];p.fill(tl,C.red);p.fill([-48,68,-84,70+s(0,3),-114,63+s(1,6),-140,68+s(1.8,9),-138,76+s(1.8,9),-114,72+s(1,6),-84,80+s(0,3),-48,78],C.red0);p.ring(tl,INK,BOLD);
   // face: sharp jaw and cheekbones, the upper half in the shadow of the hat
-  const F=ME.girl?HER:HIS,[cx,cw,c0]=F.chin,cy=c0+jaw,bare=ME.hat?0:-32,[S0,S1,S2,S3]=ME.skin,side=ME.girl?-28:-34;
+  const F=ME.girl?HER:HIS,[cx,cw,c0]=F.chin,cy=c0+jaw,bare=ME.hat?0:-32,[S0,S1,S2,S3]=ME.skin,side=ME.girl?-18:-23;
   p.fill([-60,0,-20,20,20,50,20,84,-60,84],mix(S2,'#2a1630',.45),0);            // neck
-  const face=[-58,-40+bare,38,-40+bare,43,-22,42,8,44,20,ME.girl?36:40,40+jaw*.5,cx+cw+2,cy-7,cx+cw,cy-2,cx-cw,cy,cx-cw-2,cy,side,52+jaw*.6,-55,30,-58,8];
-  p.fill(face,S1);if(ME.hat)p.fill([-58,-40,38,-40,41,-24,-58,-22],S2,0);
-  p.fill([-58,10,-42,14,-34,34,-12,52+jaw*.6,cx-cw,cy-9,cx+cw,cy-10,cx+cw,cy-2,cx-cw-2,cy,side,52+jaw*.6,-55,30],S2,0);
-  p.fill([-34,20,-20,22,-8,44,-22,36],S2,0);p.fill([26,24,41,16,39,24,30,29],S0,0);
-  p.fill([-58,-10,43,-10,43,18,20,34,-10,30,-58,34],S2,0);
-  if(e.gold)p.fill([-20,48+jaw*.6,cx-cw,cy-10,cx+cw,cy-12,38,30,43,24,40,40+jaw*.5,cx+cw,cy-2,cx-cw,cy,side,52+jaw*.6],C.gold,0);
-  p.ring(face,INK,BOLD);
+  const low=shorter(p);
+  const face=[-58,-40+bare,38,-40+bare,43,-22,42,8,44,20,ME.girl?36:40,40+jaw*.5,cx+cw+2,cy-7,cx+cw,cy-2,cx-cw,cy,cx-cw-2,cy,side,52+jaw*.6,-45,31,-55,10,-58,2];
+  low.fill(face,S1);if(ME.hat)low.fill([-58,-40,38,-40,41,-24,-58,-22],S2,0);
+  low.fill([-55,10,-38,14,-28,34,-8,50+jaw*.6,cx-cw,cy-9,cx+cw,cy-10,cx+cw,cy-2,cx-cw-2,cy,side,52+jaw*.6,-45,31,-55,10],S2,0);
+  low.fill([-28,20,-15,22,-4,42,-17,35],S2,0);low.fill([26,24,41,16,39,24,30,29],S0,0);
+  low.fill([-58,-10,43,-10,43,18,20,34,-10,30,-46,27,-55,10],S2,0);
+  if(e.gold)low.fill([-20,48+jaw*.6,cx-cw,cy-10,cx+cw,cy-12,38,30,43,24,40,40+jaw*.5,cx+cw,cy-2,cx-cw,cy,side,52+jaw*.6],C.gold,0);
+  low.ring(face,INK,BOLD);
   // scarf up to his chin
-  const j=jaw*.75+10,sc=[-64,40+j*.3,-34,54+j,4,57+j,34,46+j,47,52+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3];p.fill(sc,C.red);p.fill([-68,62+j*.3,-38,72+j,0,75+j,34,66+j,48,58+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3],C.red0);
+  const j=jaw*.75*JAW+10-56*(1-JAW),sc=[-64,40+j*.3,-34,54+j,4,57+j,34,46+j,47,52+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3];p.fill(sc,C.red);p.fill([-68,62+j*.3,-38,72+j,0,75+j,34,66+j,48,58+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3],C.red0);
   p.line([-52,52+j*.6,-26,63+j,6,65+j],'#ee5a58',3,2);p.line([8,75+j,26,69+j,36,60+j],'#5c1428',3,2);p.ring(sc,INK,BOLD);
-  beard(p,e,jaw);
+  beard(low,e,jaw);
   // mouth
   if(e.mouth==='shout'){
-    const m=[-4,36,12,31,28,32,33,41,27,59,10,65,-4,56,-9,44];p.fill(m,'#4a1626');p.fill([-2,57,12,50,26,54,21,61,10,64],C.red);p.fill([-3,37,12,32,28,33,30,40,12,40,-5,43],'#fffaf0');p.ring(m,INK,BOLD);
-  }else if(e.mouth==='awe'){const m=[10,37,19,35,27,39,27,48,19,53,10,49];p.fill(m,'#4a1626');p.fill([12,49,19,45,26,48,19,52],C.red);p.ring(m,INK,BOLD);
-  }else if(e.mouth==='grit'){const m=[-4,37,14,33,30,32,34,39,30,47,13,51,-3,49];p.fill(m,'#fffaf0');for(const q of[5,14,23])p.line([q,33,q,50],INK,2,2,0);p.line([-3,43,31,40],INK,2,2,0);p.ring(m,INK,BOLD);
+    const m=[-4,36,12,31,28,32,33,41,27,59,10,65,-4,56,-9,44];low.fill(m,'#4a1626');low.fill([-2,57,12,50,26,54,21,61,10,64],C.red);low.fill([-3,37,12,32,28,33,30,40,12,40,-5,43],'#fffaf0');low.ring(m,INK,BOLD);
+  }else if(e.mouth==='awe'){const m=[10,37,19,35,27,39,27,48,19,53,10,49];low.fill(m,'#4a1626');low.fill([12,49,19,45,26,48,19,52],C.red);low.ring(m,INK,BOLD);
+  }else if(e.mouth==='grit'){const m=[-4,37,14,33,30,32,34,39,30,47,13,51,-3,49];low.fill(m,'#fffaf0');for(const q of[5,14,23])low.line([q,33,q,50],INK,2,2,0);low.line([-3,43,31,40],INK,2,2,0);low.ring(m,INK,BOLD);
   }else{                                    // closed and serious
-    if(F.lips)p.fill(F.lips,mix(S1,...F.lipInk));
-    p.line(F.mouth||[3,48,15,48,30,45],INK,F.lips?2.6:3.4,F.lips?2.6:3.4);if(!F.lips)p.line([10,55,21,54],S2,3,3);
+    if(F.lips)low.fill(F.lips,mix(S1,...F.lipInk));
+    low.line(F.mouth||[3,48,15,48,30,45],INK,F.lips?2.6:3.4,F.lips?2.6:3.4);if(!F.lips)low.line([10,55,21,54],S2,3,3);
   }
-  mustache(p,e);
+  mustache(low,e);
   // mask
   const up=wide*5,mk=[-60,-24-up,-34,-27-up,-2,-20-up,24,-26-up,41,-23-up,48,-15-up,41,8+up*.6,30,18+up*.6,16,14+up*.4,10,5,1,5,-6,15+up*.6,-22,22+up*.6,-42,19+up*.6,-60,8+up*.6];
   p.fill(mk,MASK2,0);
@@ -2900,7 +2904,7 @@ function paintHero(p,e){
     if(F.lash){const x=n?q[4]:q[0],y=n?q[5]:q[1];const k=F.lash*(n?.55:1);p.line([x-d*4,y+2,x+d*k*8,y-7*k],INK,5,2,0);}
   });
   p.ring(mk,INK,2.4,0);
-  p.fill(F.nose,S2,0);{const[a,,b,,c,d2,g0,h0,i0,j0]=F.nose;p.fill([i0,j0,g0,h0,c,d2,c-10,d2+1],S3,0);p.line([b+1,F.nose[3]+3,c,d2],S1,3,3,0);}      // nose
+  low.fill(F.nose,S2,0);{const[a,,b,,c,d2,g0,h0,i0,j0]=F.nose;low.fill([i0,j0,g0,h0,c,d2,c-10,d2+1],S3,0);low.line([b+1,F.nose[3]+3,c,d2],S1,3,3,0);}      // nose
   if(F.extra)F.extra(p,jaw);
   // drop of sweat
   if(e.sweat){const b=20+e.sweat*26,d=[-44,b,-44,b,-38,b+13,-44,b+19,-50,b+13];p.fill(d,'#c8f0ff');p.fill([-46,b+10,-42,b+14,-46,b+16],'#ffffff');p.ring(d,INK,2.6);}
