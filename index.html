@@ -1521,7 +1521,36 @@ const SONGS=[{                            // one tune per level
   chords:'G+ F+ C+ G+ G+ F+ A- D+ E- B- C+ G+ A- F+ D+ G+'.split(' '),
   bass:[0,0,-1,7,-1,12,-1,7]
 }];
+/* The villain's theme, for the opening story and for fights. 26 bars: intro (i, played once), riff (a), stare (m), slow (s), riff (a),
+   hero's answer (b). The scenes of the story are cut to these bars, so keep the order and the lengths.
+   duo: second voice, parts: a letter from GROOVES for every bar */
+const BOSS_SONG={
+  bpm:180,intro:2,parts:'ijaaafmmmnssstaaafbbbbbbbf',
+  lead:('G5 .5 - .5 G5 .5 - 1.5 G4 .5 A#4 .5 C#5 .5 E5 .5 G5 .5 A#5 .5 C#6 .5 E6 .5 - 1|F#6 1 - .5 D#6 1 - .5 C6 1 A5 .5 F#5 .5 D#5 .5 C5 .5 A4 .5 C5 .5 D5 .5 F#5 .5|'+
+        'G5 1.5 G5 .5 D5 .5 G5 .5 G#5 1 G5 1.5 F5 .5 D5 1 C#5 1|D5 1.5 D5 .5 G4 .5 D5 .5 F5 1 D5 1.5 C5 .5 A#4 2|D#5 1.5 D#5 .5 A#4 .5 D#5 .5 G5 1 A#5 1.5 G5 .5 F5 1 D#5 1|D5 1.5 F#5 1.5 A5 1 C6 1.5 A5 1.5 F#5 1|'+
+        'G4 1 - 3 G4 .5 A4 .5 A#4 1 - 2|G#4 1 - 3 G#4 .5 A#4 .5 C5 1 - 2|A4 1 - 1 A4 .5 C5 .5 D#5 1 A4 .5 C5 .5 D#5 1 F#5 2|D5 .5 D#5 .5 F#5 .5 A5 .5 D5 .5 D#5 .5 F#5 .5 C6 .5 D5 .5 F#5 .5 A5 .5 D6 .5 F#6 2|'+
+        'G5 4 D#5 2 F5 2|D5 5 - 1 A#4 1 C5 1|A#5 4 G5 2 D#5 2|A4 .5 A#4 .5 C5 .5 C#5 .5 D5 .5 D#5 .5 E5 .5 F5 .5 F#5 .5 G5 .5 G#5 .5 A5 .5 A#5 .5 C6 .5 C#6 .5 D6 .5|'+
+        'G5 1.5 G5 .5 D5 .5 G5 .5 A#5 1 D6 1.5 C6 .5 A#5 1 G5 1|A#5 1.5 A#5 .5 G5 .5 A#5 .5 D#6 1 D6 1.5 A#5 .5 G5 2|C6 1.5 C6 .5 G5 .5 C6 .5 D#6 1 D6 1.5 C6 .5 A#5 1 G#5 1|A5 1.5 C6 1.5 D6 1 F#6 1.5 D6 1.5 A5 1|'+
+        'G5 3 A#5 3 D6 2|C6 3 A5 3 F5 2|G5 3 A#5 3 D#6 2|D6 2 C6 1 A#5 1 A5 2 F#5 2|D#6 3 D6 3 C6 2|D6 3 A#5 3 G5 2|C6 1.5 D#6 1.5 C6 1 G#5 2 G5 1 G#5 1|A5 1 F#5 1 A5 1 C6 1 D6 1 C6 1 F#6 2').split('|'),
+  duo:('- 8|- 8|- 8|- 8|- 8|- 8|- 8|- 8|- 8|- 8|D#5 4 C5 2 D5 2|A#4 5 - 3|G5 4 D#5 2 A#4 2|- 8|'+
+       'D5 1.5 D5 .5 A#4 .5 D5 .5 G5 1 A#5 1.5 A5 .5 G5 1 D5 1|G5 1.5 G5 .5 D#5 .5 G5 .5 A#5 1 A#5 1.5 G5 .5 D#5 2|G5 1.5 G5 .5 D#5 .5 G5 .5 C6 1 A#5 1.5 G5 .5 G5 1 F5 1|F#5 1.5 A5 1.5 A5 1 D6 1.5 A5 1.5 F#5 1|'+
+       'D5 3 G5 3 A#5 2|A5 3 F5 3 C5 2|D#5 3 G5 3 A#5 2|A#5 2 A5 1 G5 1 F#5 2 D5 2|C6 3 A#5 3 G5 2|A#5 3 G5 3 D5 2|G#5 1.5 C6 1.5 G#5 1 D#5 2 D#5 1 D#5 1|F#5 1 D5 1 F#5 1 A5 1 A5 1 A5 1 D6 2').split('|'),
+  chords:'G- F#o G- G- D#+ D+ G- G#+ Ao D+ C- G- D#+ D+ G- D#+ C- D+ G- F+ D#+ D+ C- G- G#+ D+'.split(' ')
+};
+/* What drums, bass and chords do in one bar. Times in eighths; bass: 16 steps above the root, null is a rest; roll: snare from there on, getting louder */
+const _=null,GROOVES={
+  i:{kick:[0,1],stab:[0,1],bass:[0,_,0,_,_,_,_,_,_,_,_,_,_,_,_,_],crash:1},
+  j:{kick:[0,1.5,3],stab:[0,1.5,3],bass:[0,_,_,0,_,_,0,_,_,_,_,_,_,_,_,_],roll:4},
+  a:{kick:[0,1.5,3,4,5.5],snare:[2,6],stab:[0,3],bass:[0,_,0,0,12,_,0,0,0,_,0,12,0,_,12,0],hat:.5},
+  f:{kick:[0,1.5,3,4,5],snare:[2,6,6.5,7,7.5],stab:[0,1.5,3,4,5.5,7],bass:[0,_,0,0,12,_,0,0,0,_,0,12,0,_,12,0],hat:.5},
+  m:{kick:[0,.5,2,2.5,4,4.5,6,6.5],stab:[0,5],bass:[0,_,_,_,0,_,_,_,0,_,_,_,0,_,1,_],tick:1},
+  n:{kick:[0,1,2,3,4,5,6,7],stab:[0,2,4,6,7],bass:[0,_,0,_,0,_,0,_,0,0,0,0,0,0,0,0],roll:4},
+  s:{kick:[0,.5,4,4.5],bass:[0,_,_,_,_,_,_,_,7,_,_,_,_,_,_,_],long:1},
+  t:{kick:[0,2,4,5,6,7],bass:[0,_,0,_,0,_,0,_,0,0,0,0,0,0,0,0],roll:0},
+  b:{kick:[0,2,4,6],snare:[1,3,5,7],stab:[0,3],bass:[0,_,12,_,0,_,12,_,0,_,12,_,0,_,12,7],hat:.5}
+};
 let SONG=SONGS[0];
+const SILENCE={lead:[],chords:[],bass:[]};
 const Snd=(()=>{
   let ac,master,music,fx,noise,pulse,thin,musicOn=true,fxOn=true,timer,keep,tries=0,trim=1,next=0,pos=0,events=null;
   try{const all=localStorage.getItem('yeetus.sound')!=='off',get=k=>{const v=localStorage.getItem(k);return v?v==='on':all;};musicOn=get('yeetus.music');fxOn=get('yeetus.fx');}catch(e){}
@@ -1542,8 +1571,17 @@ const Snd=(()=>{
   }
   function unpack(){                       // the song as one list of timed notes, in eighths
     events=[];
-    SONG.lead.forEach((bar,b)=>{const p=bar.split(' ');let t=b*8;for(let i=0;i<p.length;i+=2){const m=/([A-G]#?)(\d)/.exec(p[i]);if(m)events.push([t,'lead',N[m[1]]+12*(+m[2]+1),+p[i+1]]);t+=+p[i+1];}});
-    SONG.chords.forEach((c,b)=>{const r=N[c[0]],mi=c[1]==='-'?3:4;
+    const voice=(bars,k)=>bars.forEach((bar,b)=>{const p=bar.split(' ');let t=b*8;for(let i=0;i<p.length;i+=2){const m=/([A-G]#?)(\d)/.exec(p[i]);if(m)events.push([t,k,N[m[1]]+12*(+m[2]+1),+p[i+1]]);t+=+p[i+1];}});
+    voice(SONG.lead,'lead');if(SONG.duo)voice(SONG.duo,'duo');
+    if(SONG.parts)SONG.chords.forEach((c,b)=>{        // the villain's theme
+      const[,k,q]=/(.#?)(.)/.exec(c),r=N[k],o=GROOVES[SONG.parts[b]],put=(l,n,...v)=>(l||[]).forEach(t=>events.push([b*8+t,n,...v])),third=q==='+'?4:3,fifth=q==='o'?6:7,top=r>7?48+r:60+r;
+      o.bass.forEach((s,i)=>{if(s!==_)events.push([b*8+i/2,'drive',(r>7?24:36)+r+s,o.long?8:.5]);});
+      put(o.stab,'stab',[top,top+third,top+fifth],.7);put(o.kick,'kick');put(o.snare,'snare');if(o.crash||(b>1&&SONG.parts[b]!==SONG.parts[b-1]&&'amb'.includes(SONG.parts[b])))put([0],'crash');
+      if(o.hat)for(let i=0;i<8;i+=o.hat)events.push([b*8+i,'hat']);if(o.tick)for(let i=1;i<8;i+=2)events.push([b*8+i,'hat']);
+      if(o.roll!==undefined)for(let i=o.roll;i<8;i+=.5)events.push([b*8+i,'snare',.25+.75*(i-o.roll)/(8-o.roll)]);
+      if(o.long)for(let i=0;i<16;i++)events.push([b*8+i/2,'arp',top+[0,third,fifth,12,fifth+12,12,fifth,third][i%8],.5]);
+    });
+    else SONG.chords.forEach((c,b)=>{const r=N[c[0]],mi=c[1]==='-'?3:4;
       SONG.bass.forEach((s,i)=>{if(s>=0)events.push([b*8+i,'bass',36+r+s,1]);});
       for(let i=0;i<16;i++)events.push([b*8+i/2,'arp',60+r+[0,mi,7,12][i%4]-(r>7?12:0),.5]);
       if(SONG.calm)return;                 // the story tunes have no drums
@@ -1556,29 +1594,37 @@ const Snd=(()=>{
     if(o.type==='tri')os.type='triangle';else os.setPeriodicWave(o.type==='thin'?thin:pulse);
     os.frequency.setValueAtTime(o.f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+o.dur);
     if(!o.out)o.vol*=trim;
-    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(o.vol,t+.005);
-    g.gain.setValueAtTime(o.vol,t+o.dur*.55);g.gain.linearRampToValueAtTime(0.0001,t+o.dur);
+    g.gain.setValueAtTime(0.0001,t);
+    if(o.rise)g.gain.exponentialRampToValueAtTime(o.vol,t+o.dur*.93);
+    else{g.gain.linearRampToValueAtTime(o.vol,t+.005);g.gain.setValueAtTime(o.vol,t+o.dur*.55);}
+    g.gain.linearRampToValueAtTime(0.0001,t+o.dur);
     os.connect(g).connect(o.out||fx);os.start(t);os.stop(t+o.dur+.02);
   }
   function hiss(o){                        // filtered noise
     const t=o.t??ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
     s.buffer=noise;s.loop=true;f.type=o.kind||'bandpass';f.frequency.setValueAtTime(o.f,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+o.dur);
     if(!o.out)o.vol*=trim*(o.kind?1:2);                       // band-passed noise is thin, so lift it
-    g.gain.setValueAtTime(o.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+o.dur);
+    if(o.rise){g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(o.vol,t+o.dur*.93);g.gain.linearRampToValueAtTime(.0001,t+o.dur);}                          // swells up instead
+    else{g.gain.setValueAtTime(o.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+o.dur);}
     s.connect(f).connect(g).connect(o.out||fx);s.start(t,Math.random()*.5);s.stop(t+o.dur+.02);
   }
   function note(e,t,q){
-    const d=(e[3]||1)*q;
+    const d=(e[1]==='snare'?1:e[3]||1)*q;
     if(e[1]==='lead'){tone({type:'pulse',f:freq(e[2]),t,dur:d*.92,vol:.2,out:music});tone({type:'thin',f:freq(e[2])*1.004,t:t+q*1.5,dur:d*.7,vol:.045,out:music});}
     else if(e[1]==='arp')tone({type:'thin',f:freq(e[2]),t,dur:d*.8,vol:.05,out:music});
     else if(e[1]==='bass')tone({type:'tri',f:freq(e[2]),t,dur:d*.85,vol:.34,out:music});
     else if(e[1]==='kick')tone({type:'tri',f:150,to:42,t,dur:.12,vol:.5,out:music});
-    else if(e[1]==='snare')hiss({f:1900,t,dur:.11,vol:.3,out:music});
+    else if(e[1]==='snare')hiss({f:1900,t,dur:.11,vol:.3*(e[2]||1),out:music});
+    else if(e[1]==='duo')tone({type:'thin',f:freq(e[2]),t,dur:d*.9,vol:.13,out:music});
+    else if(e[1]==='drive'){tone({type:'tri',f:freq(e[2]),t,dur:d*.9,vol:.34,out:music});tone({type:'pulse',f:freq(e[2]),t,dur:d*.7,vol:.085,out:music});}
+    else if(e[1]==='stab')e[2].forEach(m=>tone({type:'pulse',f:freq(m),t,dur:.7*q,vol:.075,out:music}));
+    else if(e[1]==='crash')hiss({kind:'highpass',f:4200,t,dur:.9,vol:.16,out:music});
     else hiss({kind:'highpass',f:7000,t,dur:.03,vol:.07,out:music});
   }
   function schedule(until){
-    const q=30/SONG.bpm,len=SONG.chords.length*8;
-    for(;;){const e=events[pos%events.length],t=next+(Math.floor(pos/events.length)*len+e[0])*q;if(t>until)break;if(t<ac.currentTime-.15){next+=ac.currentTime-t;continue;}note(e,Math.max(t,ac.currentTime),q);pos++;}
+    const n=events.length;if(!n)return;                // silence
+    const q=30/SONG.bpm,once=(SONG.intro||0)*8,len=SONG.chords.length*8-once,from=once?events.findIndex(e=>e[0]>=once):0;      // the intro is not repeated
+    for(;;){const lap=Math.max(0,Math.floor((pos-from)/(n-from))),e=events[pos-lap*(n-from)],t=next+(lap*len+e[0])*q;if(t>until)break;if(t<ac.currentTime-.15){next+=ac.currentTime-t;continue;}note(e,Math.max(t,ac.currentTime),q);pos++;}
   }
   function tick(){if(ac&&ac.state==='running'&&!document.hidden)schedule(ac.currentTime+.18);}
   const run=(fs,step,o)=>fs.forEach((f,i)=>tone({type:'pulse',dur:step*1.6,vol:.2,...o,f,t:ac.currentTime+i*step}));
@@ -1650,12 +1696,21 @@ const Snd=(()=>{
     burst:()=>{hiss({kind:'lowpass',f:3200,to:120,dur:.9,vol:.7});tone({type:'tri',f:220,to:36,dur:.7,vol:.7});run([293.7,440,587.3,880,1174.7,1480],.05,{vol:.2});},
     eyes:()=>{tone({type:'thin',f:1108.7,dur:.5,vol:.13});tone({type:'thin',f:1174.7,dur:.5,vol:.13});tone({type:'tri',f:55,dur:.6,vol:.5});},
     boom:()=>{hiss({kind:'lowpass',f:900,to:80,dur:.7,vol:.8});tone({type:'tri',f:98,to:34,dur:.8,vol:.8});tone({type:'pulse',f:110,to:103.8,dur:.7,vol:.16});tone({type:'pulse',f:155.6,to:146.8,dur:.7,vol:.14});},
+    drop:()=>FX.boom(),                      // the same hit, but the music doesn't step back for it
     laugh:()=>[523,466,494,415,440,370].forEach((f,i)=>tone({type:'pulse',f:f*1.12,to:f*.86,t:at(i*.1),dur:.075,vol:.2})),
+    shade:()=>{hiss({kind:'lowpass',f:110,to:520,dur:3.7,vol:.9,rise:1});tone({type:'tri',f:49,to:58,dur:3.7,vol:.6,rise:1});tone({type:'pulse',f:98,to:116,dur:3.7,vol:.05,rise:1});tone({type:'pulse',f:104,to:123,dur:3.7,vol:.05,rise:1});},
+    heart:()=>{tone({type:'tri',f:92,to:44,dur:.13,vol:.8});tone({type:'tri',f:80,to:38,t:at(.2),dur:.15,vol:.6});hiss({kind:'lowpass',f:240,dur:.08,vol:.4});},
+    slash:()=>{hiss({kind:'highpass',f:2200,to:9000,dur:.2,vol:.5});tone({type:'thin',f:1480,to:3520,dur:.12,vol:.16});for(const f of[2637,2794])tone({type:'thin',f,t:at(.08),dur:.5,vol:.05});},
+    clasp:()=>{tone({type:'thin',f:1976,dur:.05,vol:.2});tone({type:'tri',f:2960,t:at(.05),dur:.7,vol:.25});tone({type:'tri',f:3951,t:at(.09),dur:.5,vol:.12});},
+    slow:()=>{tone({type:'tri',f:392,to:49,dur:.9,vol:.5});hiss({kind:'lowpass',f:3000,to:110,dur:1,vol:.5});},
+    flutter:()=>{for(let i=0;i<5;i++)hiss({f:600+i*90,to:380,t:at(i*.07),dur:.06,vol:.35});},
+    swish:()=>hiss({f:700,to:5200,dur:.2,vol:.5}),
+    gasp:()=>{for(const f of[622.3,659.3,932.3])tone({type:'pulse',f:f*.98,to:f*1.06,dur:.3,vol:.12});hiss({f:1200,to:3800,dur:.16,vol:.35});},
     rip:()=>{for(let i=0;i<5;i++)hiss({f:1500+i*420,to:900+i*300,t:at(i*.032),dur:.04,vol:.5});tone({type:'thin',f:880,to:330,dur:.18,vol:.12});},
     blip:()=>tone({type:'thin',f:620*vary(),dur:.022,vol:.1}),
     blipLow:()=>tone({type:'tri',f:190*vary(),to:150,dur:.035,vol:.22})
   };
-  const VOLUME={chest:.72,swoop:1.04,burst:.6,eyes:.42,boom:.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67};                          // loudness of each effect, set by measuring them against the music
+  const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:0.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37};                          // loudness of each effect, set by measuring them against the music
   const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25};     // music steps back for these
   /* iPhones silence web sound when the ringer switch is off. Asking for the "playback"
      kind of sound, plus a silent looping clip for older iOS, makes the game audible. */
@@ -1683,7 +1738,11 @@ const Snd=(()=>{
         try{setup(new A());}catch(e){ac=null;return;}next=ac.currentTime+.15;pos=0;if(!timer)timer=setInterval(tick,45);}
       if(ac.state==='running')tries=0;else{const p=ac.resume();if(p)p.catch(()=>{});}
     },
-    song(n){const q=n.chords?n:SONGS[n%SONGS.length];if(q===SONG)return;SONG=q;if(ac){unpack();pos=0;next=ac.currentTime+.25;}},
+    /* n: a level's number, a song, or null for silence. wait: seconds until its first note */
+    song(n,wait=.25){
+      const q=n===null?SILENCE:n.chords?n:SONGS[n%SONGS.length],was=SONG;if(q===SONG)return;SONG=q;
+      if(ac){unpack();pos=0;next=ac.currentTime+wait;if(musicOn&&(q===SILENCE||was===SILENCE)){music.gain.cancelScheduledValues(ac.currentTime);music.gain.setTargetAtTime(q===SILENCE?0:level,ac.currentTime,q===SILENCE?.04:.004);}}
+    },
     sleep(){if(keep)keep.pause();if(ac&&ac.state==='running'){const p=ac.suspend();if(p)p.catch(()=>{});}},
     duck(q){level=MUSIC*q;if(ac&&musicOn){music.gain.cancelScheduledValues(ac.currentTime);music.gain.setTargetAtTime(level,ac.currentTime,.08);}},
     toggle(k){
@@ -1695,7 +1754,7 @@ const Snd=(()=>{
       if(!ac||!fxOn||ac.state!=='running'||!FX[n])return;trim=VOLUME[n]||1;FX[n]();
       if(DUCK[n]&&musicOn){const t=ac.currentTime,g=music.gain;g.cancelScheduledValues(t);g.setTargetAtTime(level*.4,t,.015);g.setTargetAtTime(level,t+DUCK[n],.12);}
     },
-    async testFx(n){const o=new OfflineAudioContext(1,44100*2,44100);setup(o);trim=VOLUME[n]||1;FX[n]();return(await o.startRendering()).getChannelData(0);},
+    async testFx(n,sec=2){const o=new OfflineAudioContext(1,44100*sec,44100);setup(o);trim=VOLUME[n]||1;FX[n]();return(await o.startRendering()).getChannelData(0);},
     async test(sec){const o=new OfflineAudioContext(1,44100*sec,44100);setup(o);next=.05;pos=0;schedule(sec);return(await o.startRendering()).getChannelData(0);}
   };
 })();
@@ -2299,11 +2358,14 @@ backupBox.querySelector('form').addEventListener('submit',e=>{
    12. OPENING STORY
    A short film in SCENES. It runs on two small stages (STAGES) with the game's own drawing and physics.
    Each scene: at    where it plays, a name in STAGES
-               dur   length in seconds
+               dur   length in seconds. From the reveal to the end of the chase the lengths follow the bars of BOSS_SONG (BAR_S)
                shot  camera, [second, x, y, zoom] steps with soft moves between them; or a function
                says  speech, [second, who, text, until, how far left the cloud sits (0 to 1)]. who: y Yeetus, v the villain, n the storyteller. {V} is the villain's name
                cues  [second, what happens]
                go    buttons "pressed" for Yeetus, cast  who else is moved, front / behind  what is drawn over / under him
+               rate  speed of the world, 1 = normal, less = slow motion, bar  height of the black cinema bars
+               over  drawn over the whole picture: close-ups, split screen, speed lines
+               talk  during a close-up: [mouth x, mouth y, cloud x, cloud y] on screen, or nothing
    A tap finishes the bubble, the next tap runs ahead to the next one. It plays before the first level ever started
    and from STORY on the title screen. The player types the villain's name (kept as "yeetus.villain").
    ===================================================================== */
@@ -2329,13 +2391,11 @@ const STAGES={
   ' ##########################                                     d',
   '                                                              =====']}]}
 };
-/* Two short tunes without drums */
+/* A short tune without drums. The villain's music is BOSS_SONG in section 7 */
 const PEAK_SONG={calm:true,bpm:84,
   lead:'B5 3 F#5 1 G5 4|- 2 E5 2 D5 1 E5 3|C6 3 G5 1 A5 4|- 2 F#5 2 D#5 4|E5 2 G5 2 B5 2 D6 2|C#6 3 A5 1 E5 4|G5 2 E5 1 C5 3 E5 2|F#5 6 - 2'.split('|'),
   chords:'E- E- C+ B+ G+ A+ C+ B+'.split(' '),bass:[0,-1,-1,-1,7,-1,12,-1]};
-const SHADOW_SONG={calm:true,bpm:112,
-  lead:'- 8|- 6 D#5 1 E5 1|- 8|- 4 A#4 2 B4 2'.split('|'),
-  chords:'E- E- C- B-'.split(' '),bass:[0,0,-1,0,1,-1,0,-1]};
+const BAR_S=240/BOSS_SONG.bpm;                        // one bar of the villain's music, in seconds
 
 /* ---- the villain's name ---- */
 const NAME_MAX=12,NAME_IDEAS=['GRIMSNATCH','LORD PILFER','VEX MORROW','THE HUSH','SKULKMORE','MISTER NIX','OLD KEVIN'];
@@ -2349,7 +2409,7 @@ let story=null;
 function enter(n){if(villain)begin(n);else startStory(n);}
 /* then: the level to start afterwards, or -1 for the title screen */
 function startStory(then){
-  story={then,from:typeof levelNo==='number'&&levelNo>=0?levelNo:0,i:0,t:0,acc:0,ff:0,said:-1,shown:0,full:false,stage:'',bits:[],vil:null,cloth:null,typed:'',idea:NAME_IDEAS[Math.random()*NAME_IDEAS.length|0],keyT:0,skip:false,out:0,flash:0,view:[0,0,1]};
+  story={then,from:typeof levelNo==='number'&&levelNo>=0?levelNo:0,i:0,t:0,acc:0,ff:0,said:-1,shown:0,full:false,stage:'',bits:[],vil:null,cloth:null,typed:'',idea:NAME_IDEAS[Math.random()*NAME_IDEAS.length|0],keyT:0,skip:false,world:0,flash:0,jolt:0,view:[0,0,1]};
   setScreen('story');goScene(0);
 }
 function goScene(i){
@@ -2357,7 +2417,7 @@ function goScene(i){
   if(A.at&&A.at!==S.stage){
     S.stage=A.at;loadLevel(STAGES[A.at]);dress();game=newGame(1);S.bits=[];S.vil=S.cloth=null;parts.length=0;hintT=0;S.camY=0;
   }
-  Object.assign(S,{i,t:0,ff:0,said:-1,shown:0,full:false,cue:0,head:null});
+  Object.assign(S,{i,t:0,ff:0,said:-1,shown:0,full:false,cue:0,head:null,mouthV:null});
   game.actor=A.actor?t=>A.actor(S.t,t):null;
   game.behind=t=>{if(A.behind)A.behind(S.t,t);};
   game.front=t=>{if(S.cloth)drawCloth(S.cloth,t);if(S.vil)drawVillain(S.vil,t);for(const b of S.bits)drawScrap(b,t);if(A.front)A.front(S.t,t);};
@@ -2383,10 +2443,13 @@ function stepStory(dt){
   while(story===S&&S.acc>=PHYS.STEP-1e-6){
     S.acc-=PHYS.STEP;const A=SCENES[S.i],d=PHYS.STEP;S.t+=d;S.flash=Math.max(0,S.flash-d*2.2);
     while(A.cues&&S.cue<A.cues.length&&S.t>=A.cues[S.cue][0])A.cues[S.cue++][1](S);
-    const on=A.go?A.go(S.t):0;stepGame(game,{l:0,r:0,jump:0,yeet:0,...on});
-    if(A.cast)A.cast(S,S.t,d);
-    for(const b of S.bits)stepScrap(b,d);if(S.bits.some(b=>b.end))S.bits=S.bits.filter(b=>!b.end);
-    if(game.stop<=0)stepParts(d);
+    S.world+=A.rate?A.rate(S.t):1;                    // in slow motion the world skips steps, the film itself doesn't
+    if(S.world>=1){
+      S.world-=1;const on=A.go?A.go(S.t):0;stepGame(game,{l:0,r:0,jump:0,yeet:0,...on});
+      for(const b of S.bits)stepScrap(b,d);if(S.bits.some(b=>b.end))S.bits=S.bits.filter(b=>!b.end);
+      if(game.stop<=0)stepParts(d);
+    }
+    if(A.cast)A.cast(S,S.t,d);S.jolt=Math.max(0,S.jolt-d*13);
     // speech appears letter by letter
     const n=(A.says||[]).findIndex(a=>S.t>=a[0]&&S.t<a[3]);
     if(n!==S.said){S.said=n;S.shown=0;S.full=false;S.sayT=0;}
@@ -2512,10 +2575,10 @@ function drawChest(open,t){
   else{rect(x,y-5,28,8,C.ink);rect(x+1,y-4,26,6,'#9450cc');rect(x+3,y-5,22,1,C.ink);rect(x+2,y-4,24,1,'#cc98f8');for(const q of[3,21])rect(x+q,y-4,4,6,C.gold);}
   rect(x+11,y+2,6,7,C.ink);rect(x+12,y+3,4,5,C.aqua);rect(x+12,y+3,2,2,C.cream);
 }
-/* Yeetus with the whole cloak: more than form 3 will ever be */
-function drawMighty(x,feet,dir,t,k){
+/* Yeetus with the whole cloak: more than form 3 will ever be. pull: 0 to 1, how much the cloak strains towards what he faces */
+function drawMighty(x,feet,dir,t,k,pull=0){
   const y=feet-20;glow(x,y,52,'#b57bff',.1*k);glow(x,y,38,C.aqua,.12*k);glow(x,y,25,C.cream,.13*k);
-  cloth(x-dir*3,feet-17,-dir*.5,.87,34*k,4,20,t,7,false);
+  const aim=1.05+pull*2.2;cloth(x-dir*3,feet-17,-dir*Math.cos(aim),Math.sin(aim),34*k,4,20-6*pull,t*(1+pull*.6),7-3*pull,false);
   poseHero('jump',0,x,feet,dir,3,t,1);
   for(let i=0;i<6;i++){const a=t*2.6+i*Math.PI/3,X=x+Math.cos(a)*34*k,Y=y+Math.sin(a)*12*k+Math.sin(t*2+i)*4;glow(X,Y,8,C.aqua,.28);rect(X-3,Y-3,6,6,C.ink);rect(X-3,Y-2,6,4,'#b57bff');rect(X-2,Y-3,4,6,'#b57bff');rect(X-1,Y-2,3,4,C.cream);}
 }
@@ -2526,32 +2589,293 @@ function drawDusk(k){
   for(let i=0;i<40;i++){g.globalAlpha=Math.max(0,Math.min(.9,(k*1.5-i/40)*1.1));rect(x0+i*8,y0-8,8,VH+16,'#0c0624');}g.globalAlpha=1;
 }
 
+/* ---- close-ups: faces built from smooth shapes, painted at any size without blurry pixels ---- */
+/* Points around a closed shape, softened into a curve. A point given twice stays a sharp corner */
+function curve(p,soft=1){
+  const n=p.length/2,out=[];
+  for(let i=0;i<n;i++){const q=k=>{k=((i+k)%n+n)%n;return[p[k*2],p[k*2+1]];},[a,b,c,d]=[q(-1),q(0),q(1),q(2)];
+    if(!soft||(b[0]===c[0]&&b[1]===c[1])){out.push(b);continue;}
+    for(let s=0;s<6;s++){const t=s/6,h=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t);out.push([h(0),h(1)]);}}
+  return out;
+}
+/* A painter whose (0,0) lies at (ox,oy), z times as large; flip mirrors it, tall stretches it upwards. tint(color) can recolor everything */
+function painter(x,ox,oy,z,flip,tint=c=>c,tall=1){
+  const F=flip?-1:1,W=x.canvas.width,H=x.canvas.height;
+  const spans=(pts,c)=>{                              // fills row by row between the edges
+    const n=pts.length,rows=[];x.fillStyle=c;
+    for(let i=0;i<n;i++){const[a0,b0]=pts[i],[a1,b1]=pts[(i+1)%n],x0=ox+a0*z*F,x1=ox+a1*z*F,y0=oy+b0*z*tall,y1=oy+b1*z*tall;if(y0===y1)continue;
+      const k=(x1-x0)/(y1-y0),hi=Math.min(H,Math.ceil(Math.max(y0,y1)-.5));for(let y=Math.max(0,Math.ceil(Math.min(y0,y1)-.5));y<hi;y++)(rows[y]||(rows[y]=[])).push(x0+(y+.5-y0)*k);}
+    rows.forEach((r,y)=>{r.sort((a,b)=>a-b);for(let i=0;i+1<r.length;i+=2){const l=Math.max(0,Math.round(r[i])),e=Math.min(W,Math.round(r[i+1]));if(e>l)x.fillRect(l,y,e-l,1);}});
+  };
+  const o={
+    fill(p,c,soft=1){spans(curve(p,soft),tint(c));},
+    // every k-th sixteenth of the pixels, for soft shadows
+    dots(p,c,k,soft=1){spans(curve(p,soft),speckle(x,tint(c),k));},
+    // a brush stroke, w0 to w1 wide
+    line(p,c,w0=2,w1=w0,soft=1){x.fillStyle=tint(c);const q=soft?strand(p):pairs(p),m=q.length-1;
+      for(let i=0;i<m;i++){const[a,b]=q[i],[d,e]=q[i+1],n=Math.max(1,Math.ceil(Math.hypot(d-a,e-b)*z));
+        for(let s=0;s<=n;s++){const u=(i+s/n)/m,w=Math.max(1,Math.round((w0+(w1-w0)*u)*z));x.fillRect(Math.round(ox+(a+(d-a)*s/n)*z*F-w/2),Math.round(oy+(b+(e-b)*s/n)*z*tall-w/2),w,w);}}},
+    ring(p,c,w=2,soft=1){const q=curve(p,soft);o.line([...q,q[0]].flat(),c,w,w,0);},
+    oval(a,b,rx,ry,c){x.fillStyle=tint(c);const R=ry*z;for(let j=Math.ceil(-R-.5);j<=R;j++){const k=1-((j+.5)/R)**2;if(k<=0)continue;const q=rx*z*Math.sqrt(k);const l=Math.round(ox+a*z*F-q);x.fillRect(l,Math.round(oy+b*z+j),Math.max(1,Math.round(q*2)),1);}}
+  };
+  return o;
+}
+const speckles=new Map();
+function speckle(x,c,k){const key=c+Math.round(k);let q=speckles.get(key);if(!q){const s=mk(4,4),f=pen(s.getContext('2d'));for(let i=0;i<16;i++)if(BAYER[i]<k)f(i&3,i>>2,1,1,c);speckles.set(key,q=x.createPattern(s,'repeat'));}return q;}
+const pairs=p=>{const o=[];for(let i=0;i<p.length;i+=2)o.push([p[i],p[i+1]]);return o;};
+const strand=p=>{const q=pairs(p),o=[];for(let i=0;i<q.length-1;i++){const a=q[i-1]||q[i],b=q[i],c=q[i+1],d=q[i+2]||c;for(let s=0;s<6;s++){const t=s/6,h=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t);o.push([h(0),h(1)]);}}o.push(q[q.length-1]);return o;};
+const SKIN2='#ffd9ae';
+/* Yeetus close up, looking right; (0,0) lies between his eyes.
+   e: form (1 or 3), lid 0 to 1, fury 0 to 1 (brows), look -1 to 1, eye (size), mouth: smirk, grit, shout or awe, wave (hair and plume), gold: light from below */
+function paintHero(p,e){
+  const f3=e.form===3,K=FORMS[f3?2:0],w=e.wave||0,s=(k,a=2)=>Math.sin(w+k)*a,lid=e.lid||0,fury=e.fury||0,look=e.look||0,open=e.mouth==='shout'?1:e.mouth==='awe'?.4:0;
+  const INK=C.ink,mask='#1d1230',jaw=open*13;
+  // plume of the royal hat
+  if(f3){
+    const pl=[-34,-66,-58,-108+s(0),-98,-136+s(.5,3),-142,-134+s(1,4),-162,-108+s(1.4,5),-150,-86+s(1.6,5),-128,-92+s(1.2,4),-96,-84+s(.6,3),-62,-62];
+    p.fill(pl,C.teal);p.fill([-36,-68,-60,-104+s(0),-98,-130+s(.5,3),-138,-128+s(1,4),-150,-110+s(1.4,5),-118,-106+s(1,3),-80,-88+s(.4)],C.aqua);
+    p.line([-40,-66,-66,-98+s(0),-104,-118+s(.5,3),-148,-108+s(1.4,5)],C.cream,2.4,1.4);
+    for(let i=0;i<6;i++)p.line([-62-i*15,-94-i*4+s(i*.2),-74-i*14,-76-i*3+s(i*.3,3)],'#186a74',2,1);
+    p.ring(pl,INK,2.6);
+  }
+  // hair at the back
+  const back=[-50,-44,-74,-12,-78,30,-92+s(1),66+s(0),-92+s(1),66+s(0),-68,58,-72+s(2),96,-72+s(2),96,-50,76,-40+s(3),98,-40+s(3),98,-22,60,-16,0,-18,-44];
+  p.fill(back,C.hair0);
+  p.fill([-50,-40,-68,-10,-70,28,-78+s(1),56,-78+s(1),56,-58,46,-58+s(2),78,-58+s(2),78,-40,48,-30,10,-28,-40],C.hair1);
+  for(const[a,b]of[[-60,0],[-50,14],[-40,4]])p.line([a,b-30,a-5,b,a-3,b+30+s(a)],C.hair2,1,3);
+  p.ring(back,INK,2.4);
+  // neck, clothes
+  p.fill([-26,40,20,50,28,104,-38,104],C.skin0);
+  if(f3){
+    const l=[-150,150,-128,108,-70,86,-34,112,-12,134,-14,210,-150,210],r=[150,170,122,112,66,82,42,108,16,132,14,210,150,210];
+    p.fill([-30,90,40,90,30,210,-20,210],K.tunic);
+    for(const q of[l,r]){p.fill(q,K.cape);p.ring(q,INK,2.4);}
+    p.dots([-140,150,-120,112,-62,90,-60,120,-70,210,-150,210],K.cape2,8);p.fill([64,94,116,118,140,168,140,210,96,210,90,140],K.cape2);
+    p.line([-70,87,-34,112,-12,134,-14,210],C.gold,6);p.line([66,83,42,108,16,132,14,210],C.gold,6);
+  }else{
+    const b=[-140,170,-112,112,-44,90,0,104,46,92,112,116,140,170,140,210,-140,210];p.fill(b,K.tunic);p.fill([-140,170,-112,112,-70,98,-62,150,-70,210,-140,210],K.vest);p.line([-60,96,20,150,60,210],K.strap,11,11,0);p.ring(b,INK,2.4);
+  }
+  // scarf
+  const sc=[-54,60,-44,72,-20,86,16,91,40,80,50,70,58,84,48,104,18,118,-28,114,-64,92];p.fill(sc,C.red);p.fill([-60,82,-30,100,16,106,54,88,48,104,18,118,-28,114,-64,92],C.red0);
+  p.line([-50,68,-20,90,18,96,48,82],'#ee5a58',2,1);p.line([-46,82,-18,98,8,104],C.red0,2,1);p.line([20,104,38,96,52,86],'#5c1428',2,1);p.ring(sc,INK,2.4);
+  const kn=[-58,72,-42,70,-34,86,-44,100,-62,96,-68,82];p.line([-60,92,-78,112+s(.4),-104,120+s(1,4)],C.red,13,7);p.line([-60,96,-78,117+s(.4),-104,124+s(1,4)],C.red0,5,3);p.fill(kn,C.red);p.fill([-62,90,-48,88,-38,90,-44,100,-62,96],C.red0);p.ring(kn,INK,2.2);
+  // face
+  const face=[-46,-42,42,-42,53,-20,54,4,57,22,51,42+jaw*.4,36,66+jaw,14,76+jaw,-12,68+jaw,-34,44+jaw*.4,-48,8];
+  p.fill(face,C.skin1);
+  p.fill([-48,-10,-34,44+jaw*.4,-12,68+jaw,14,76+jaw,30,70+jaw,8,64+jaw,-16,48,-28,20,-30,-10],C.skin0);
+  p.dots([-30,-10,-28,20,-16,48,8,64+jaw,24,68+jaw,10,54+jaw,-6,38,-16,18],C.skin0,8);
+  p.fill([-46,-42,42,-42,53,-26,-46,-22],C.skin0);
+  p.dots([30,28,48,20,50,34,40,48,28,44],SKIN2,9);
+  if(e.gold){p.dots([-26,34,10,22,52,24,44,54,30,68+jaw,12,72+jaw,-10,62],C.gold,7*e.gold);p.fill([-8,64+jaw,14,69+jaw,34,60+jaw,36,66+jaw,14,76+jaw,-12,68+jaw],C.gold);}
+  p.ring(face,INK,2.4);
+  // nose
+  p.fill([28,0,40,8,50,25,50,25,45,31,31,31,26,18],C.skin1);p.fill([28,24,36,27,48,27,44,32,31,32],C.skin0);p.line([39,6,49,24,50,27,44,32,33,32],'#9c5a40',2);p.fill([36,12,41,14,45,22,39,22],SKIN2);
+  // mouth
+  const lip='#6e2c34';
+  if(e.mouth==='shout'){
+    const m=[2,43,22,38,42,41,45,54,36,70,16,74,2,62];p.fill(m,'#4a1626');p.fill([8,62,22,57,37,62,33,70,18,73],C.rose);p.fill([4,43,22,39,41,42,40,49,22,47,5,51],'#fffaf0');p.ring(m,INK,2.4);
+  }else if(e.mouth==='awe'){
+    const m=[14,45,26,43,34,47,34,56,25,61,15,57];p.fill(m,'#4a1626');p.fill([17,56,25,53,32,56,25,60],C.rose);p.ring(m,INK,2.2);
+  }else if(e.mouth==='grit'){
+    const m=[-2,44,20,40,44,38,47,46,40,54,18,58,0,54];p.fill(m,'#fffaf0');p.line([-1,49,20,49,45,46],lip,1.6);for(let i=0;i<6;i++)p.line([5+i*7,42-i*.6,5+i*7,56-i*.8],lip,1.4);p.ring(m,INK,2.4);
+  }else{p.line([4,50,22,53,38,47,45,39],INK,2.6,2.2);p.line([8,54,22,57,34,53],C.skin0,2);p.line([45,36,48,41],INK,2);}
+  // bandit mask
+  const mk=[-50,-26,-22,-30,8,-28,29,-20,42,-27,55,-24,59,-6,54,12,42,15,31,5,20,17,-4,21,-28,17,-50,8];
+  p.fill(mk,mask);p.dots([-50,-26,-22,-30,8,-28,8,-20,-22,-20,-50,-14],'#45305f',10);p.line([-48,-26,-22,-29,8,-27,29,-19,42,-26,54,-23],'#5d4680',2);p.ring(mk,'#0e0718',2);
+  // eyes: near one, then far one
+  const z=e.eye||1,iris=f3?C.gold:C.aqua,iris2=f3?C.orange:C.teal;
+  for(const[cx,rx,ry,far]of[[2,18,11.5,0],[43,10.5,10.5,1]]){
+    const Y=-4,R=ry*z,top=Y-R+lid*R*1.5;
+    p.fill([cx-rx,Y,cx-rx*.45,Y-R,cx+rx*.5,Y-R,cx+rx,Y,cx+rx*.5,Y+R*.9,cx-rx*.45,Y+R*.9],HERO_KEY.e);
+    const px=cx+look*rx*.42,ir=Math.min(8.4,ry*.78)*(e.tiny?.62:1);p.oval(px,Y,far?ir*.8:ir,ir,iris);p.oval(px,Y+ir*.35,far?ir*.7:ir*.86,ir*.55,iris2);p.oval(px,Y,(far?.42:.5)*ir,ir*.55,INK);p.fill([px-ir*.6,Y-ir*.75,px-ir*.1,Y-ir*.75,px-ir*.1,Y-ir*.2,px-ir*.6,Y-ir*.2],'#ffffff',0);
+    // the lid comes down with the brow; fury tilts it towards the nose
+    const tilt=fury*ry*.75*(far?-1:1),base=top+fury*3;
+    p.fill([cx-rx-3,Y-R-7,cx+rx+3,Y-R-7,cx+rx+3,base+tilt,cx-rx-3,base-tilt],mask,0);p.line([cx-rx-1,base-tilt,cx+rx+1,base+tilt],'#5d4680',1.6,1.6,0);
+    if(lid>.3)p.fill([cx-rx-2,Y+R*(1.02-lid*.4),cx+rx+2,Y+R*(1.02-lid*.4),cx+rx+2,Y+R+3,cx-rx-2,Y+R+3],mask,0);
+  }
+  // hair in front of the ear and over the forehead
+  const lock=[-54,-46,-28,-46,-26,-16,-34+s(1),18,-28+s(2),50,-28+s(2),50,-42,32,-48+s(1),62,-48+s(1),62,-58,30,-62,-10];
+  p.fill(lock,C.hair1);p.fill([-50,-44,-40,-44,-40,-10,-46+s(1),30,-46+s(1),30,-54,8],C.hair2);p.line([-34,-40,-33,-14,-39+s(1),18],C.hair0,2,1);p.ring(lock,INK,2.4);
+  const bang=[-30,-46,18,-46,8,-36,-2,-24+s(2,1),-2,-24+s(2,1),-8,-36,-18,-20+s(1,1),-18,-20+s(1,1),-24,-34];p.fill(bang,C.hair1);p.line([-22,-42,-20,-28],C.hair2,3,1);p.ring(bang,INK,2);
+  // hat
+  if(f3){
+    const cr=[-56,-52,-62,-88,-48,-120,-10,-134,28,-126,50,-100,52,-54];p.fill(cr,'#46227a');p.fill([-10,-130,26,-122,46,-98,50,-74,30,-70,20,-100],'#7c42b8');p.dots([-30,-128,10,-126,22,-100,30,-70,-4,-70,-10,-100],'#7c42b8',6);p.fill([-56,-60,-61,-88,-48,-118,-40,-100,-44,-60],'#2c1552');p.line([-6,-128,-2,-108,8,-94],'#2c1552',3,1);p.ring(cr,INK,2.6);
+    const bd=[-58,-74,0,-66,52,-74,53,-56,0,-48,-57,-56];p.fill(bd,C.gold);p.fill([-57,-62,0,-54,53,-62,53,-56,0,-48,-57,-56],C.orange);p.line([-56,-73,0,-65,50,-73],C.cream,2);p.ring(bd,INK,2.2);
+    const br=[-112,-52,-76,-46,-30,-54,20,-56,66,-54,104,-70,122,-68,122,-68,104,-46,66,-33,20,-30,-30,-29,-78,-31];p.fill(br,'#46227a');p.fill([60,-52,104,-67,117,-66,102,-49,64,-38,20,-36,20,-46],'#7c42b8');p.line([-108,-50,-76,-43,-30,-50,20,-52,66,-50,104,-65],'#9c62d8',2);
+    p.line([-108,-49,-78,-33,-30,-31,20,-32,66,-35,102,-48,118,-66],C.gold,4);p.ring(br,INK,2.4);p.oval(-36,-64,8,8,INK);p.oval(-36,-64,6,6,C.aqua);p.oval(-38,-66,2,2,C.cream);
+  }else{
+    const cp=[-60,-36,-84,-50,-88,-70,-64,-94,-18,-106,34,-98,70,-78,80,-56,64,-44,20,-40,-20,-38];p.fill(cp,'#456a86');p.fill([-14,-103,34,-95,66,-76,75,-58,40,-56,20,-82],'#6f9ab0');p.dots([-50,-92,-14,-103,20,-82,38,-58,4,-54,-16,-76],'#6f9ab0',6);p.fill([-60,-36,-83,-51,-86,-70,-66,-90,-68,-64,-44,-46,0,-44,-20,-38],'#2c4560');
+    p.line([-16,-103,-34,-74,-48,-42],'#2c4560',2);p.line([-16,-103,22,-80,36,-46],'#2c4560',2);p.oval(-16,-105,7,4,INK);p.oval(-16,-105.5,5,2.6,'#8fb8c8');p.ring(cp,INK,2.6);
+    const pa=[-22,-84,4,-88,9,-64,-18,-59];p.fill(pa,C.red,0);p.fill([-20,-72,7,-75,9,-64,-18,-59],C.red0,0);p.ring(pa,'#f0c890',1.6,0);
+    const vi=[-14,-46,24,-50,62,-54,90,-42,96,-30,96,-30,62,-32,24,-29,-20,-31];p.fill(vi,'#2c4560');p.fill([24,-48,60,-51,85,-41,62,-41,26,-39],'#456a86');p.line([24,-48,60,-51,87,-40],'#8fb8c8',2);p.ring(vi,INK,2.4);
+  }
+}
+const V={body:'#2c1a54',lite:'#4a2e86',deep:'#1a0f36',rim:'#8860d8',acid:'#7cf04c',pale:'#dcffb0',hole:'#0c0620'};
+/* The villain close up, looking right; (0,0) lies between the eyes.
+   e: eyes [big, small] 0 to 1 open, look, teeth 0 to 1 (how much of the grin is lit), open 0 to 1 (jaw), edge 0 to 1 (green tips and seams), wave, fear */
+function paintVillain(p,e){
+  const w=e.wave||0,s=(k,a=2)=>Math.sin(w+k)*a,[E1,E2]=e.eyes||[1,1],op=e.open||0,teeth=e.teeth??1,edge=e.edge??1,look=e.look||0,fear=e.fear||0,INK='#0a0518',A=edge>0?V.acid:V.lite;
+  // collar behind the hood
+  for(const[a,b,c]of[[-128,18,-96],[-100,2,-70],[-150,52,-118],[118,14,88],[92,6,66],[146,48,112]]){const d=a<0?1:-1,q=[a+s(a*.02),b,a+s(a*.02),b,a+d*8,b+40,c+d*18,130,c+d*46,130,c+d*12,70];p.fill(q,V.lite);p.fill([a+s(a*.02),b,a+s(a*.02),b,a+d*5,b+36,a+d*20,b+90,a+d*3,b+60],a<0?V.deep:V.rim);p.fill([a+s(a*.02),b,a+s(a*.02),b,a+d*6,b+16,a+d*8,b+22,a+d*2,b+18],A);p.ring(q,INK,2.4);}
+  // horns of the hood
+  const h1=[-92,-24,-110,-56,-124+s(1),-92,-112+s(1),-134,-112+s(1),-134,-92,-98,-50,-78,-40,-50],h2=[44,-70,72,-82,102+s(2),-122,102+s(2),-122,106,-88,94,-54,80,-24];
+  for(const[q,t]of[[h1,[-124+s(1),-100,-112+s(1),-134,-112+s(1),-134,-97,-106,-110,-100]],[h2,[86,-101,102+s(2),-122,102+s(2),-122,106,-94,96,-96]]]){p.fill(q,V.lite);p.fill(t,A);p.ring(q,INK,2.6);}
+  p.fill([-90,-26,-108,-58,-118,-92,-100,-84,-74,-56],V.deep);p.line([104,-92,93,-56,82,-30],V.rim,3);
+  // hood and shoulders
+  const bo=[-170,150,-140,112,-80,82,60,82,124,110,156,150,156,220,-170,220];p.fill(bo,V.body);p.fill([60,84,120,110,150,150,150,220,110,220,96,140],V.lite);p.line([84,90,122,110,152,150],V.rim,3);p.ring(bo,INK,2.6);
+  const ho=[-70,74,-98,24,-94,-34,-70,-78,-34,-104,-4,-124,-4,-124,34,-100,72,-62,90,-6,80,46,54,88,22,116,22,116,-20,104],top=[-4,-122];p.fill(ho,V.body);
+  p.fill([-70,74,-98,24,-94,-34,-70,-78,-34,-104,-6,-122,-6,-122,-40,-78,-70,-30,-66,30,-44,80,16,114,-20,104],V.deep);p.fill([-2,-120,-2,-120,34,-98,71,-60,87,-6,77,44,52,85,34,102,60,52,70,4,58,-40,32,-72],V.lite);p.dots([-4,-120,-4,-120,32,-72,20,-66,-14,-74,-26,-92],V.lite,6);
+  p.line([-8,-112,-34,-80,-58,-56],V.deep,3,1);p.line([4,-110,26,-84,44,-64],V.rim,2,1);p.line([-66,40,-52,66,-22,92],V.body,3,1);
+  p.line([36,-97,71,-61,87,-6,78,44,54,85],V.rim,4);p.ring(ho,INK,2.6);
+  // the dark inside
+  const fc=[-60,-2,-54,-38,-26,-62,2,-78,2,-78,36,-60,61,-30,68,12,56,52+op*8,28,78+op*10,6,92+op*10,6,92+op*10,-22,76+op*10,-48,46+op*6];p.fill(fc,V.hole);p.ring(fc,edge>0?'#3c8c3a':INK,2.4);
+  if(E1+E2>.4||teeth>.3)p.dots([-54,-2,-48,-34,-22,-56,2,-68,32,-54,55,-26,60,12,50,46,26,70,4,80,-20,68,-44,42],'#173322',5);
+  // folds and green seam down the front
+  p.line([-40,112,-52,160,-48,216],V.deep,5);p.line([46,110,64,160,62,216],V.deep,4);
+  for(let i=0;i<7;i++)p.line([4+i*1.5,112+i*15,8+i*1.5,121+i*15],i/7<edge?V.acid:V.deep,5,4,0);
+  // eyes
+  const eye=(cx,cy,rx,ry,o,sm)=>{
+    if(o<=.02)return;const R=ry*Math.min(1,o),q=[cx-rx,cy+2,cx-rx*.55,cy-R,cx+rx*.5,cy-R*(sm?.6:1),cx+rx,cy-(sm?2:4),cx+rx*.55,cy+R*.85,cx-rx*.5,cy+R*.9];
+    p.fill(q.map((v,i)=>i%2?cy+(v-cy)*1.32:cx+(v-cx)*1.2),'#1f5a26');p.fill(q,V.acid);
+    if(o>.35){p.oval(cx+look*rx*.3,cy,rx*.62,R*.62,V.pale);p.oval(cx+look*rx*.42,cy,(fear?.16:sm?.2:.17)*rx+1,R*(fear?.3:.72),V.hole);if(!sm)p.oval(cx+look*rx*.42-5,cy-R*.4,2.6,2.6,'#ffffff');}
+  };
+  const up=fear*6;eye(-17,-10-up,21,19*(1+fear*.15),E1,0);eye(32,-8-up,14,9.5*(1+fear*.7),E2,1);
+  // brow ridges
+  p.line([-44,-28-fear*14,-22,-38-fear*8,2,-26+fear*-14],V.body,6,3);p.line([18,-20-fear*14,32,-22-fear*10,50,-28+fear*8],V.body,3,5);
+  // the grin, tooth by tooth
+  const N=12,U=u=>fear?[-34+u*78,42+Math.sin(u*19)*4]:[-47+u*104,20+Math.sin(Math.min(1,u*1.06)*Math.PI)*24-u*u*14],D=u=>{const[a,b]=U(u);return[a*(.96)+1,b+(fear?11:9+Math.sin(u*Math.PI)*10)+op*Math.sin(u*Math.PI)*26];};
+  const lit=teeth*N;
+  if(lit>0){
+    const m=[];for(let i=0;i<=12;i++)if(i/12<=teeth+.01)m.push(...U(i/12));for(let i=12;i>=0;i--)if(i/12<=teeth+.01)m.push(...D(i/12));if(m.length>8){p.fill(m,op>.2?'#123018':'#0a1a10',0);}
+    for(let i=0;i<N;i++){if(i>=lit)break;const a=(i+.08)/N,b=(i+.92)/N,[x0,y0]=U(a),[x1,y1]=U(b),[x2,y2]=D(b),[x3,y3]=D(a),h=op>.15?.42:1,L=(q,r,k)=>q+(r-q)*k,sharp=i%4===1;
+      const c=V.pale;p.fill(sharp?[x0,y0,x1,y1,L(x1,x2,h*.7),L(y1,y2,h*.7),(L(x0,x3,h)+L(x1,x2,h))/2,L((y0+y1)/2,(y2+y3)/2,h*1.12),L(x0,x3,h*.7),L(y0,y3,h*.7)]:[x0,y0,x1,y1,L(x1,x2,h),L(y1,y2,h),L(x0,x3,h),L(y0,y3,h)],c,0);
+      p.line([L(x0,x3,h*.9),L(y0,y3,h*.9),L(x1,x2,h*.9),L(y1,y2,h*.9)],V.acid,2.6,2.6,0);
+      if(op>.15)p.fill([x3,L(y3,y0,.3),x2,L(y2,y1,.3),x2,y2,x3,y3],i%3?V.pale:V.acid,0);}
+  }
+}
+
+/* ---- pictures over the picture: close-ups, split screen, rays and speed lines. All of them draw on the overlay ---- */
+const seedOf=i=>{const v=Math.sin(i*127.1+3.7)*43758.5;return v-Math.floor(v);};
+/* Shakes the overlay. S.jolt fades by itself */
+const jolt=a=>calm?0:Math.round(Math.sin(clock*(a===1?71:93))*story.jolt*.7);
+function dim(a){if(a>0){g.globalAlpha=Math.min(1,a);rect(Math.round(cam.x)-12,Math.round(cam.y)-12,VW+24,VH+24,'#0c0624');g.globalAlpha=1;}}
+/* A face at (x,y), z times as large. It is only painted again when its expression changes. slot: 0 or 1, one per face on screen */
+const faces=[{},{}],GREENS=new Set(['#7cf04c','#dcffb0','#ffffff','#1f5a26','#173322','#3c8c3a','#123018','#0a1a10']);
+function face(slot,who,e,x,y,z,flip){
+  const{sweat,...q}=e,F=faces[slot],w=VW+80,h=Math.round(VH*1.6);q.wave=Math.round((e.wave||0)*1.4)/1.4;x=Math.round(x);y=Math.round(y);
+  const pose=who+e.form+e.mouth+e.dark+(flip?1:0)+w,key=pose+z.toFixed(2)+JSON.stringify(q,(k,v)=>typeof v==='number'?+v.toFixed(2):v);
+  // a new pose is painted at once, small changes at most 20 times a second and never both faces in the same frame
+  if(F.pose!==pose||(F.key!==key&&Math.abs(clock-F.at)>.045&&faces[1-slot].at!==clock)){
+    if(!F.cv||F.cv.width!==w)F.cv=mk(w,h);Object.assign(F,{pose,key,at:clock});const c=c2d(F.cv);c.clearRect(0,0,w,h);
+    (who==='hero'?paintHero:paintVillain)(painter(c,w/2,h/2,+z.toFixed(2),flip,e.dark?c=>GREENS.has(c)?c:'#07040f':undefined),q);
+  }
+  g.drawImage(F.cv,x-(w>>1),y-(h>>1));
+  if(sweat){const p=painter(g,x,y,z,flip),b=16+sweat*30,drop=[-20,b,-20,b,-15,b+14,-20,b+19,-25,b+14];p.fill(drop,'#c8f0ff');p.ring(drop,C.ink,1.4);}
+}
+/* Rays from (cx,cy): r0 is the empty middle, fill how much of the circle they take */
+const rayArt={key:''};
+function rays(cx,cy,seed,cols,r0,fill){
+  seed=Math.round(seed*30)/30;const key=[cx|0,cy|0,seed,cols,r0,VW].join();
+  if(rayArt.key!==key){
+    if(!rayArt.cv||rayArt.cv.width!==VW)rayArt.cv=mk(VW,VH);rayArt.key=key;const x=c2d(rayArt.cv),p=painter(x,0,0,1),n=r0?34:18,s=r0?seed*13:0;x.clearRect(0,0,VW,VH);
+    for(let i=0;i<n;i++){const a=(i+seedOf(i+s)*.6)/n*Math.PI*2+(r0?0:seed),w=(.35+.65*seedOf(i*3+s))*Math.PI/n*fill*1.4,r=r0*(1+.5*seedOf(i*7+s)),R=VW*1.2;
+      p.fill([cx+Math.cos(a)*r,cy+Math.sin(a)*r,cx+Math.cos(a-w)*R,cy+Math.sin(a-w)*R,cx+Math.cos(a+w)*R,cy+Math.sin(a+w)*R],cols[i%cols.length],0);}
+  }
+  g.drawImage(rayArt.cv,0,0);
+}
+/* Wind of the chase. k: how strong */
+function speedLines(t,k){
+  if(calm)k*=.4;
+  for(let i=0;i<40;i++){const L=50+seedOf(i)*150,u=seedOf(i+50),y=i%3?(i%2?u*VH*.34:VH*(1-u*.34)):u*VH,x=VW+L-(t*(560+seedOf(i+90)*620)+i*131)%(VW+L*2);
+    g.globalAlpha=k*(.35+.55*seedOf(i+20));const c=i%5?'#ffffff':C.aqua;rect(x,y,L,1,c);if(i%3===0)rect(x+L*.12,y+1,L*.6,1,c);if(i%6===0)rect(x+L*.12,y-1,L*.4,1,c);}
+  g.globalAlpha=1;
+}
+/* A slanted band low on the screen that slides through between two moments. paint(x, y) fills it */
+function strip(t,from,to,paint,[bg,streak,edge]){
+  const h=54,y=VH-barNow-ui.safe.b*.7-h|0,off=Math.round((1-ease(t,from,from+.2))*VW*1.15-ease(t,to-.18,to)*VW*1.15);
+  if(Math.abs(off)>VW*1.1)return;
+  g.save();g.beginPath();for(let j=0;j<h;j+=2)g.rect(off-20+Math.round((h/2-j)*.6)+(off<0?-40:0),y+j,VW+80,2);g.clip();
+  rect(0,y,VW,h,bg);for(let i=0;i<14;i++){const L=30+seedOf(i)*80;rect(VW+L-(t*(500+seedOf(i+5)*500)+i*97)%(VW+L*2),y+4+seedOf(i+30)*(h-8),L,i%4?1:2,streak);}
+  paint(off,y);rect(0,y,VW,2,edge);rect(0,y+h-2,VW,2,edge);g.restore();
+}
+/* The stare: a slash from corner to corner, a face on each side, and on the third bar both cut to the eyes */
+function drawStare(t){
+  const half=2*BAR_S,near=t>=half,k=near?t-half:t,inn=ease(t,.05,.3),z=near?1.72+.05*k:.93+.035*k,beat=calm?0:Math.max(0,1-(t%(BAR_S/2))*6),
+    cut=y=>Math.round(VW/2+(VH/2-y)*.42+jolt(1)),mad=ease(t,1.05,1.3),wide=ease(t,1.45*BAR_S,1.6*BAR_S);
+  for(const side of[0,1]){
+    const off=Math.round((1-inn)*VW*.7)*(side?1:-1);if(inn<=0)break;
+    g.save();g.beginPath();for(let y=0;y<VH;y+=2)side?g.rect(cut(y)+off,y,VW,2):g.rect(off-30,y,cut(y)+30,2);g.clip();
+    rect(0,0,VW,VH,side?'#4a2174':'#120a2c');
+    for(let i=0;i<22;i++){const L=40+seedOf(i+side*40)*120,u=(t*(260+seedOf(i+7)*340)+i*83)%(VW*.7+L*2),y=seedOf(i+side*9+70)*VH;
+      rect(side?VW+L-u:u-L*2,y,L,1+i%3,side?(i%6?(i%2?'#5e2c92':'#7c42b8'):C.gold):i%6?(i%2?'#1f1440':'#2c1a54'):'#2f8f34');}
+    if(side)face(1,'hero',{form:3,mouth:t<BAR_S?'smirk':'grit',lid:.1+.32*mad,fury:mad,look:.62,wave:t*2.6,sweat:near?ease(k,.5,2.4):0},VW*.765+off-(near?4:2)*k,near?112:116,z,1);
+    else face(0,'villain',{look:.55,open:.4*wide,wave:t*2.2,eyes:[1,near&&k>1.1&&k<1.22?.1:1]},VW*.245+off+(near?4:2)*k,near?104:106,z*.97,0);
+    g.restore();
+  }
+  // the cut itself, brighter on every beat
+  const drawn=ease(t,0,.1),w=4+Math.round(beat*3);
+  for(let y=0;y<VH;y++)if(1-y/VH<=drawn){const x=cut(y),j=calm?0:Math.round((seedOf(y*.37+Math.floor(t*18))-.5)*(near?7:3)*(seedOf(y>>3)>.5?1:0));rect(x-w+j,y,w,1,'#7cf04c');rect(x+j,y,w,1,C.gold);rect(x-2+j,y,4,1,'#ffffff');}
+}
+/* The shadow that grows over Yeetus: hood, horns and claws, k times 200 px large, its hem at (x,y) in the world. tall: 0 lies flat, 1 stands */
+let shadeArt=null;
+function drawShade(x,y,k,tall,t){
+  if(k<=.02)return;if(!shadeArt||shadeArt.width!==VW)shadeArt=mk(VW,VH);
+  const c=c2d(shadeArt),s=(q,a=3)=>Math.sin(t*1.6+q)*a,ink='#0a0420',p=painter(c,x-Math.round(cam.x),y-Math.round(cam.y),k,false,undefined,tall);c.clearRect(0,0,VW,VH);
+  p.fill([-96,4,-78,-40,-62,-88,-38,-122,38,-122,62,-90,84,-40,104,4],ink);
+  p.fill([-36,-112,-50,-138,-42,-164,-22,-182,-2+s(0,2),-198,-2+s(0,2),-198,22,-180,42,-160,48,-136,34,-110],ink);
+  p.fill([-44,-146,-58,-168,-66+s(1),-200,-66+s(1),-200,-48,-184,-24,-176],ink);p.fill([26,-172,48,-182,72+s(2),-206,72+s(2),-206,66,-176,44,-148],ink);
+  // arms bent over him, long fingers
+  const arm=(d,h)=>{p.line([d*46,-104,d*88,-128+h,d*122+s(3+d),-150+h],ink,24,13);const X=d*124+s(3+d),Y=-152+h;for(let i=0;i<4;i++)p.line([X,Y,X+d*(10+i*7),Y-16+i*9+s(i),X+d*(24+i*6)+s(i+2,2),Y+4+i*10+s(i,2)],ink,8,2);};
+  arm(1,s(5,5));arm(-1,10+s(4,5));
+  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=.22;for(const[a,b]of[[-3,0],[3,0],[0,-3]])g.drawImage(shadeArt,a,b);g.globalAlpha=.9;g.drawImage(shadeArt,0,0);g.restore();g.globalAlpha=1;
+}
+/* The cloak on the villain's shoulders */
+const cape=(v,t)=>v.pose==='fly'?{x:v.x-8,y:v.y-50,dx:-1,dy:.2+Math.sin(t*5)*.1,len:44,w0:6,w1:18,wild:6,glow:.6}:{x:v.x-3,y:v.y-52,dx:-.5,dy:.86,len:46,w0:9,w1:26,wild:7,glow:.9};
+
 /* ---- the scenes ---- */
 const BOXAT=[80,4];                                  // the mystery box on the second stage: column and row
 const HX=430,FLY=30;                                 // where Yeetus stops, and how high he floats
+const LAIR=364;                                      // where the villain appears
 const stand=()=>{const h=game.hero;Object.assign(h,{x:HX,y:CHEST.y-h.h,vx:0,vy:0,ground:true,dir:1});};
-const SCENES=[{
-  at:'peak',dur:8,enter(){Snd.song(PEAK_SONG);},
-  shot:[[0,456,108,1],[.5,456,108,1],[3.2,456,292,1],[4.3,456,292,1],[5.4,452,306,2]],
+const lurk=S=>{stand();S.vil={x:LAIR,y:CHEST.y+2,dir:1,pose:'stand',seen:0,eyes:0};};
+/* The shadow at second t: it creeps along the ground, then rises behind Yeetus */
+const creep=t=>[LAIR-92+140*ease(t,1.8,4.6),CHEST.y+2,.8*ease(t,1.8,3.6),.04+.96*Math.pow(ease(t,2.9,5.8),1.3)];
+const float=c=>CHEST.y-FLY+Math.sin(c*2.4)*2;
+/* The cloak's way home: up out of reach, a moment of hanging in the air, then straight to the villain's shoulders */
+const homeward=u=>{const q=u<.62?ease(u,0,.62)*.5:.5+(((u-.62)/.38)**2)*.5,a=1-q,P=[[HX+2,CHEST.y-47],[HX+34,CHEST.y-114],[LAIR-6,CHEST.y-114],[LAIR-2,CHEST.y-52]];
+  return[0,1].map(i=>a*a*a*P[0][i]+3*a*a*q*P[1][i]+3*a*q*q*P[2][i]+q*q*q*P[3][i]);};
+const DARK=.7+2*BAR_S;                               // the moment in the reveal when the lights come on
+const SCENES=[{                                      // 0: Yeetus reaches the chest
+  at:'peak',dur:7.6,enter(){Snd.song(PEAK_SONG);},
+  shot:[[0,456,108,1],[.7,456,108,1],[3.3,456,292,1],[4.2,456,292,1],[5.2,452,306,2]],
+  bar:t=>BAR+(VH/2-BAR)*(1-ease(t,.1,1.5)),
   go:t=>t>1.6?runTo(HX):0,
-  says:[[.5,'n','FAR ABOVE THE CLOUDS, WHERE NO MAP REACHES...',3.5],[5.2,'y','NO LOCK. NO GUARDS. I LOVE THIS PLACE.',7.8]],
+  says:[[.6,'n','FAR ABOVE THE CLOUDS, WHERE NO MAP REACHES...',3.5],[5,'y','NO LOCK. NO GUARDS. I LOVE THIS PLACE.',7.4]],
+  over(t){const k=(t-1.3)/.7;if(k>0&&k<1)for(let i=0;i<26;i++){g.globalAlpha=(1-i/26)*Math.sin(k*Math.PI);rect(VW*(.12+.36*k)-i*2.4,34+46*k-i*.8,2,1,i<3?'#ffffff':C.cream);}g.globalAlpha=1;},      // a falling star
   behind:(t,c)=>drawChest(0,c)
-},{
-  at:'peak',dur:4.9,enter(){stand();},
-  shot:[[0,452,306,2],[1.4,454,298,2]],
-  says:[[1.5,'y',"A CLOAK? NOT REALLY MY COLOR.",4,.8]],
-  cues:[[.25,()=>{sfx('chest');game.shake=2;burst(CHEST.x,CHEST.y-14,20,[C.gold,C.cream,C.aqua],110,-60);}],[4.15,()=>sfx('swoop')]],
+},{                                                  // 1: it opens, and its light falls on his face
+  at:'peak',dur:5.8,enter(){stand();},
+  shot:[[0,452,306,2],[1,456,304,2],[2.3,454,298,2]],
+  says:[[2.75,'y',"A CLOAK? NOT REALLY MY COLOR.",5,.8]],
+  cues:[[.25,()=>{sfx('chest');game.shake=2;burst(CHEST.x,CHEST.y-14,20,[C.gold,C.cream,C.aqua],110,-60);}],[5.05,()=>sfx('swoop')]],
   cast(S,t){
-    if(t<.6){S.cloth=null;return;}
-    const up=ease(t,.6,1.6),go=ease(t,4.15,4.85),a=go*Math.PI,x=CHEST.x+(HX+3-CHEST.x)*go,y=CHEST.y-12-40*up+Math.sin(t*3)*2*(1-go)-Math.sin(a)*20+(go?go*32:0);
+    if(t<1.2){S.cloth=null;return;}
+    const up=ease(t,1.8,2.9),go=ease(t,5.05,5.75),a=go*Math.PI,x=CHEST.x+(HX+3-CHEST.x)*go,y=CHEST.y-12-40*up+Math.sin(t*3)*2*(1-go)-Math.sin(a)*20+(go?go*32:0);
     S.cloth={x,y,dx:Math.sin(go*3)*.8,dy:1-go*.3,len:6+20*up,w0:4,w1:5+7*up,wild:2+go*4,glow:up,clasp:true};
     if(Math.random()<.05)bit(x+(Math.random()-.5)*24,y+18,0,-14,.8,C.gold,1,0);
   },
+  over(t){
+    if(t<.8||t>2.4)return;const k=t-.8,out=ease(t,2.25,2.4),x=VW*.5-VW*.06;
+    g.globalAlpha=1-out;rect(0,0,VW,VH,'#3a1a5c');rays(VW*.5,VH*1.25,k*.25,['#7a4a2c','#b8743c'],0,.55);
+    face(0,'hero',{form:1,mouth:k>.45?'awe':'smirk',lid:.55*(1-ease(k,.25,.5)),eye:.95+.2*ease(k,.25,.5),look:.45,gold:ease(k,0,.3),wave:t*3},x,112-k*3,1.08+.1*ease(k,0,1.6));
+    for(let i=0;i<26;i++){const u=(k*(.35+i%5*.09)+i*.137)%1;rect(VW*((i*.618)%1)+Math.sin(k*3+i)*5,VH*(1.05-u*1.1),1+i%2,1+i%2,i%3?C.gold:C.cream);}
+    g.globalAlpha=1;
+  },
   behind:(t,c)=>drawChest(ease(t,.2,.55),c)
-},{
-  at:'peak',dur:5.9,enter(S){stand();S.cloth=null;S.flash=1;sfx('burst');game.shake=8;for(let i=0;i<3;i++)burst(HX+5,CHEST.y-16,24,[C.gold,C.cream,C.aqua,'#b57bff'],210,-50);},
-  shot:[[0,440,308,2],[.35,456,290,1],[2.7,456,290,1],[3.6,440,292,2]],
-  says:[[3.5,'y',"OKAY. IT'S MY COLOR.",5.7]],
+},{                                                  // 2: the whole power of the cloak
+  at:'peak',dur:5.2,enter(S){stand();S.cloth=null;S.flash=1;sfx('burst');game.shake=8;for(let i=0;i<3;i++)burst(HX+5,CHEST.y-16,24,[C.gold,C.cream,C.aqua,'#b57bff'],210,-50);},
+  shot:[[0,440,308,2],[.35,456,290,1],[2.4,456,290,1],[3.1,440,292,2]],
+  says:[[3,'y',"OKAY. IT'S MY COLOR.",5]],
   cues:[[1.75,()=>{sfx('orb');sfx('power');game.shake=5;burst(HX+5,CHEST.y-44,40,[C.aqua,C.cream,'#b57bff'],260,0);}]],
   cast(S,t){if(t<1.7){game.shake=Math.max(game.shake,2.5);if(Math.random()<.2)bit(HX-50+Math.random()*110,CHEST.y,0,-90-Math.random()*80,.8,Math.random()<.5?C.gold:C.aqua,2,-40);}},
   behind(t,c){
@@ -2561,78 +2885,128 @@ const SCENES=[{
     drawPebbles(c,ease(t,.3,1.8));
   },
   actor:(t,c)=>drawMighty(HX+5,CHEST.y-FLY*ease(t,.2,1.7)+Math.sin(c*2.4)*2,1,c,1)
-},{
-  at:'peak',dur:5.3,enter(S){stand();S.vil={x:364,y:CHEST.y+2,dir:1,pose:'stand',seen:0,eyes:0};},
-  shot:[[0,440,292,2],[1.9,440,292,2],[2.8,404,287,1.6]],
-  says:[[.15,'y','I COULD GET USED TO THIS.',2.2],[3,'v','SO COULD I.',5.1]],
-  cues:[[1.9,()=>Snd.song(SHADOW_SONG)],[2.3,()=>sfx('eyes')]],
-  cast(S,t){S.vil.eyes=ease(t,2.3,2.7);},
-  behind:(t,c)=>{drawChest(1,c);drawPebbles(c,1-ease(t,1.5,2.4));drawDusk(ease(t,1.4,2.6)*.62);},
-  actor:(t,c)=>drawMighty(HX+5,CHEST.y-FLY+Math.sin(c*2.4)*2,t>4.3?-1:1,c,1)
-},{
-  at:'peak',naming:true,dur:1e9,enter(S){stand();S.vil={x:364,y:CHEST.y+2,dir:1,pose:'stand',seen:0,eyes:1};S.typed=villain;Snd.song(SHADOW_SONG);},
-  shot:[[0,404,287,1.6]],
-  behind:(t,c)=>{drawChest(1,c);drawDusk(.62);},
-  actor:(t,c)=>drawMighty(HX+5,CHEST.y-FLY+Math.sin(c*2.4)*2,-1,c,1)
-},{
-  at:'peak',dur:5,enter(S){stand();S.vil={x:364,y:CHEST.y+2,dir:1,pose:'stand',seen:0,eyes:1};S.flash=.8;sfx('boom');game.shake=7;},
-  shot:[[0,380,287,1.6],[2.5,392,287,1.6]],card:[.12,2.5],
-  says:[[2.7,'v','THANKS FOR OPENING THE CHEST.',4.9]],
-  cues:[[4.75,()=>sfx('swoop')]],
-  cast(S,t){S.vil.seen=ease(t,0,.3);S.vil.y=CHEST.y+2-Math.sin(t*2.2)*2;},
+},{                                                  // 3: he admires himself. The music stops, and a shadow grows over him
+  at:'peak',dur:7.8,enter:lurk,
+  shot:[[0,440,292,2],[1.8,440,292,2],[3,414,252,1]],
+  bar:t=>BAR+7*ease(t,2.2,5.6),
+  says:[[.15,'y','I COULD GET USED TO THIS.',2.2],[5.9,'v','SO DID I.',7.6,1.25]],
+  cues:[[1.9,()=>{Snd.song(null);sfx('shade');}],[5.85,()=>sfx('heart')],[6.9,()=>sfx('heart')]],
+  cast(S,t){S.mouthV=[408,CHEST.y-116];},
+  behind:(t,c)=>{drawChest(1,c);drawPebbles(c,1-ease(t,3.6,4.4));dim(.5*ease(t,2,5.4));drawShade(...creep(t),t);},
+  actor:(t,c)=>{const q=Math.floor((t-2.4)/.8);drawMighty(HX+5,float(c),t>2.4&&t<5.6&&q%2===0?-1:1,c,1);},
+  front:t=>dim(.35*ease(t,4,5.6)),fadeOut:.45
+},{                                                  // 4: the player names the villain
+  at:'peak',naming:true,dur:1e9,enter(S){lurk(S);S.typed=villain;S.beat=.6;Snd.song(null);},
+  shot:[[0,414,252,1]],
+  cast(S,t){if(t>S.beat){S.beat+=1.5;sfx('heart');}},
+  behind:(t,c)=>{drawChest(1,c);dim(.5);drawShade(...creep(9),t);},front:()=>dim(.35),
+  actor:(t,c)=>drawMighty(HX+5,float(c),1,c,1)
+},{                                                  // 5: pitch dark. Green eyes open, the boss music starts, the grin lights up tooth by tooth
+  at:'peak',dur:.7+3.875*BAR_S,enter:lurk,fadeIn:0,
+  shot:[[0,392,287,1.6]],bar:()=>BAR,card:[DARK+.06,DARK+1.875*BAR_S],
+  cues:[[.62,()=>Snd.song(BOSS_SONG,.05)],[.7,S=>{S.jolt=5;sfx('eyes');}],[DARK,S=>{S.flash=1;S.jolt=9;sfx('drop');}],[DARK+.45,()=>sfx('laugh')]],
+  over(t){
+    const S=story,u=t-.7,lit=t>=DARK,k=t-DARK,x=VW/2+jolt(1),y=lit?94:112;
+    rect(0,0,VW,VH,'#040208');
+    if(lit)rays(x,y,Math.floor(k*12)*.7,['#123c1a','#1f5a26','#0c2412'],70,.5);
+    const look=u<.35?0:u<.7?-1:u<1.05?.9:0,wink=u>1.12&&u<1.2?.08:1;
+    face(0,'villain',{dark:!lit,eyes:lit?[1,1]:[ease(u,0,.07)*wink,ease(u,.27,.34)*wink],look:lit?0:look,teeth:lit?1:Math.floor(12*Math.max(0,Math.min(1,(u-BAR_S)/(BAR_S*.75))))/12,
+      edge:lit?1:Math.max(0,Math.min(1,(u-BAR_S*1.72)/(BAR_S*.2))),open:lit?.55+.45*Math.sin(k*22)*Math.exp(-k*.9):0,wave:t*4},x,y+jolt(2),lit?.76+.34*(1-ease(k,0,.16)):.8+.03*Math.min(3,Math.max(0,u)));
+  }
+},{                                                  // 6: he steps out of the dark
+  at:'peak',dur:2.125*BAR_S,enter(S){lurk(S);Object.assign(S.vil,{seen:1,eyes:1});S.flash=.35;},
+  shot:[[0,372,287,1.6],[2.6,396,287,1.6]],bar:t=>BAR+9*ease(t,0,2.6),
+  says:[[.2,'v','THANKS FOR OPENING MY CHEST.',2.65]],
+  cast(S,t){S.vil.y=CHEST.y+2-Math.sin(t*2.2)*2;},
   behind:(t,c)=>{drawChest(1,c);drawDusk(.62-.2*ease(t,0,1));},
-  actor:(t,c)=>drawMighty(HX+5,CHEST.y-FLY+Math.sin(c*2.4)*2,-1,c,1)
-},{
-  at:'peak',dur:7,enter(S){stand();game.hero.dir=1;S.vil={x:364,y:CHEST.y,dir:1,pose:'lunge',seen:1,eyes:1};S.hit=false;},
-  shot:[[0,392,287,1.6],[.3,420,287,1.6],[1.4,464,284,1.6],[3.4,464,284,1.6],[4.1,456,292,1]],
-  says:[[1.6,'v','FINDERS KEEPERS!',3.3],[3.9,'y','HEY! STEALING IS MY JOB!',5.8]],
-  cues:[[.27,S=>{S.hit=true;S.flash=1;sfx('rip');sfx('hurt');game.shake=9;game.stop=.1;burst(HX+5,CHEST.y-46,40,[C.gold,C.cream,'#b57bff',C.aqua],190,-20);}],[1.5,()=>sfx('laugh')],[3.3,()=>sfx('swoop')],[3.35,()=>Snd.song(0)]],
+  actor:(t,c)=>drawMighty(HX+5,float(c),-1,c,1)
+},{                                                  // 7: the stare. A slash cuts the screen in two
+  at:'peak',dur:4*BAR_S,enter(S){lurk(S);Object.assign(S.vil,{seen:1,eyes:1});S.jolt=0;sfx('slash');},
+  shot:[[0,396,287,1.6]],bar:t=>26-14*ease(t,0,.3),rate:()=>.3,
+  cues:[[.3,S=>{S.jolt=5;sfx('thud');}],[2*BAR_S,S=>{S.jolt=6;S.flash=.4;sfx('slash');}],[4*BAR_S-.1,S=>{S.flash=1;}]],
+  behind:(t,c)=>{drawChest(1,c);drawDusk(.42);},
+  actor:(t,c)=>drawMighty(HX+5,float(c),-1,c,1),over:drawStare
+},{                                                  // 8: the cloak pulls, opens its own clasp and flies home, slowly
+  at:'peak',dur:4*BAR_S,enter(S){lurk(S);Object.assign(S.vil,{seen:1,eyes:1});S.cloth=null;},
+  shot:[[0,398,287,1.6],[BAR_S,412,288,1.8],[2.3,408,274,1.6],[3.8,396,272,1.6],[5,376,280,1.8]],bar:t=>BAR+9*ease(t,1.2,1.6)-9*ease(t,4.9,5.2),
+  rate:t=>t<BAR_S?1:t<4.7?.2:1,
+  says:[[.1,'y',"HEY! WHAT'S IT DOING?",1.75,.3],[2.3,'v','COMING HOME.',4.5,.75]],
+  cues:[[.05,()=>sfx('flutter')],[.7,()=>sfx('flutter')],[BAR_S,S=>{S.flash=.5;sfx('clasp');sfx('slow');Snd.duck(.55);burst(HX+4,CHEST.y-44,26,[C.gold,C.cream,'#b57bff',C.aqua],120,-10);}],[4.6,()=>{Snd.duck(1);sfx('swoop');}]],
   cast(S,t){
-    if(!S.vil)return;
-    const v=S.vil,k=ease(t,0,.27),u=ease(t,.27,1.4),off=Math.max(0,t-3.3);
-    v.x=364+58*k+90*u+off*off*420;v.y=CHEST.y-6*k-6*u+Math.sin(t*3)*2*u-off*off*90;v.pose=t<.5?'lunge':t<1.45?'fly':t<3.3?'laugh':'fly';v.dir=t>.75&&t<3.2?-1:1;
-    S.cloth=S.hit?{x:v.x-27,y:v.y-(v.pose==='laugh'?54:46),dx:off?-1:-.15,dy:off?.1:1,len:26,w0:4,w1:11,wild:4,glow:.5,rag:false}:null;
+    const u=(t-BAR_S)/(3*BAR_S);S.vil.y=CHEST.y+2-Math.sin(t*2.2)*2;S.vil.pose=u>.12?'lunge':'stand';if(u<0)return;
+    const[x,y]=homeward(u),[a,b]=homeward(Math.min(1,u+.02)),open=Math.sin(Math.min(1,u*1.1)*Math.PI),X=.25-(a-x)*.35,Y=1-Math.max(0,b-y)*.55,d=Math.hypot(X,Y);      // it trails behind its own flight
+    S.cloth={x,y,dx:X/d,dy:Y/d,len:30+8*open,w0:5,w1:15+8*open,wild:6,glow:1,clasp:true};
+    if(Math.random()<.12)bit(x+(Math.random()-.5)*30,y+10+Math.random()*24,0,10,1.2,Math.random()<.5?C.gold:'#c98af0',1,8);
+  },
+  behind:(t,c)=>{drawChest(1,c);drawDusk(.42);dim(.55*ease(t,BAR_S-.05,BAR_S+.25)*(1-ease(t,4.7,5.2)));},
+  actor(t,c){
+    if(t<BAR_S){const p=ease(t,0,.5),tug=Math.abs(Math.sin(t*9))*3*p;drawMighty(HX+5-tug-3*p,float(c)+Math.sin(t*21)*p,-1,c,1,p*(.86+.14*Math.sin(t*12)));return;}
+    const f=ease(t,BAR_S,3);poseHero(f<.97?'hurt':'throw',0,HX+2,CHEST.y-FLY*(1-f*f),-1,1,c);
+  }
+},{                                                  // 9: the villain has it back
+  at:'peak',dur:4*BAR_S,enter(S){lurk(S);Object.assign(S.vil,{seen:1,eyes:1,pose:'laugh'});S.flash=1;S.jolt=0;sfx('drop');game.shake=10;Snd.duck(1);for(let i=0;i<2;i++)burst(LAIR,CHEST.y-44,34,['#7cf04c','#dcffb0',C.gold,'#b57bff'],230,-10);},
+  shot:[[0,376,282,1.8],[.25,392,276,1.4],[3.7,398,276,1.4],[4.2,456,292,1]],
+  says:[[.35,'v','AT LAST! MINE AGAIN!',1.9],[2.05,'y','HEY! STEALING IS MY JOB!',3.75]],
+  cues:[[.4,()=>sfx('laugh')],[1.95,S=>{S.jolt=7;sfx('gasp');}],[3.95,()=>sfx('swoop')]],
+  cast(S,t){
+    if(!S.vil)return;const v=S.vil,off=Math.max(0,t-3.95),up=ease(t,.1,1.2);
+    v.x=LAIR+off*off*430;v.y=CHEST.y-14*up+Math.sin(t*3)*2-off*off*70;v.pose=off?'fly':'laugh';v.dir=1;S.cloth=cape(v,t);
     if(v.x>LW*T+80)S.vil=S.cloth=null;
   },
-  go:t=>t>5.5?runTo(9999):0,
-  behind:(t,c)=>{drawChest(1,c);drawDusk(.42*(1-ease(t,.3,1.2)));},
-  actor(t,c){
-    const f=ease(t,.3,.75);
-    if(t<.27)drawMighty(HX+5,CHEST.y-FLY,-1,c,1);
-    else if(t<.8)poseHero('hurt',0,HX+5-6*f+Math.sin(f*3)*-3,CHEST.y-FLY*(1-f*f),1,1,c);
-    else if(t<1.5)poseHero('slam',0,HX+5-6*(1-ease(t,1.2,1.5)),CHEST.y,1,1,c);
-    else{drawHero(game,c);story.head=null;}
-  }
-},{
-  at:'run',dur:9.4,enter(S){const h=game.hero;h.vx=PHYS.RUN_SPEED;h.x+=4;S.vil={x:h.x+118,y:h.y,dir:1,pose:'fly',seen:1,eyes:1};S.lead=118;S.camY=h.y-10;Snd.song(0);},
-  shot(t,S,d){const h=game.hero;S.camY+=((h.ground||h.y>S.camY+30?h.y-26:Math.min(S.camY,h.y+20))-S.camY)*Math.min(1,d*4);return[h.x+VW*.17,S.camY,1];},
+  go:t=>t>4.45?runTo(9999):0,
+  behind(t,c){
+    drawChest(1,c);drawDusk(.42*(1-ease(t,.3,1.2)));
+    for(const q of[0,.25,.5]){const r=ease(t,q,q+.8);if(r>0&&r<1){g.globalAlpha=1-r;for(let i=0;i<44;i++){const a=i*Math.PI/22;rect(LAIR+Math.cos(a)*r*190,CHEST.y-46+Math.sin(a)*r*80,5,3,i%2?'#7cf04c':C.gold);}g.globalAlpha=1;}}
+  },
+  actor(t,c){if(t<4.1)poseHero(t<1.9?'throw':'hurt',0,HX+5,CHEST.y,-1,1,c);else{game.hero.dir=1;drawHero(game,c);story.head=null;}},
+  over(t){
+    if(t<1.95||t>3.75)return;const k=t-1.95,x=VW*.66+jolt(1);
+    rect(0,0,VW,VH,'#f4d8a0');rays(x,96,Math.floor(k*10)*.9,['#f39a4c','#e0664f','#fff0c4'],92,.7);
+    face(0,'hero',{form:1,mouth:'shout',tiny:1,eye:1.12+.1*Math.exp(-k*6),look:-.1,wave:t*9,sweat:ease(k,.3,1.6)},x,98+jolt(2),1.16-.1*ease(k,0,.12)+.05*k,1);
+  },
+  talk:t=>t>=1.95&&t<=3.75?[VW*.66-26,150,ui.safe.l+14,58]:null
+},{                                                  // 10: the chase
+  at:'run',dur:8*BAR_S,fadeIn:.25,enter(S){const h=game.hero;h.vx=PHYS.RUN_SPEED;h.x+=4;S.vil={x:h.x+118,y:h.y,dir:1,pose:'fly',seen:1,eyes:1};S.lead=118;S.camY=h.y-10;S.gust=0;},
+  shot(t,S,d){
+    const h=game.hero,c=S.cloth;S.camY+=((h.ground||h.y>S.camY+30?h.y-26:Math.min(S.camY,h.y+20))-S.camY)*Math.min(1,d*4*(this.rate(t)));
+    const z=track(t,[[0,1],[2.1,1],[2.7,0],[2.95,0],[3.1,.8],[3.9,.8],[4.3,0]])[0],wide=[h.x+VW*.17,S.camY+16*ease(t,4.2,4.5)*(1-ease(t,6.2,6.6))];
+    if(t<2.8)return[h.x+(VW*.17)*(1-z)+44*z,S.camY+8*z,z===1?wholeZoom(2):1+z];
+    return[wide[0]+(c.x+4-wide[0])*z,wide[1]+(c.y+14-wide[1])*z,z===.8?wholeZoom(1.8):1+z];
+  },
+  bar:t=>BAR+6*(1-ease(t,2.1,2.7)),
+  rate:t=>t>3.05&&t<4.05?.22:1,
   go:()=>runTo(77*T),
-  says:[[.7,'y','GIVE IT BACK, {V}!',2.8],[3.9,'v',"NO, NO! IT'S TEARING!",6],[7.3,'v','KEEP THE SCRAPS!',9.2]],
-  cues:[[3.1,S=>S.rip(5)],[3.7,S=>S.rip(3)],[4.6,S=>S.rip(5)],[5.4,S=>S.rip(3)],[6.2,S=>S.rip(5)],[7,()=>sfx('laugh')]],
+  says:[[.35,'y','GIVE IT BACK, {V}!',2.3],[4.35,'v',"NO, NO! IT'S TEARING!",6.15],[8,'v','KEEP THE SCRAPS!',9.9]],
+  cues:[[3.05,S=>{S.rip(6);S.flash=.4;sfx('slow');Snd.duck(.6);}],[4.05,()=>Snd.duck(1)],[4.3,S=>{S.jolt=5;sfx('swish');S.rip(3);}],[5.2,S=>S.rip(4)],[6.2,S=>S.rip(4)],[7,S=>S.rip(5)],[7.8,()=>sfx('laugh')],[9.9,()=>sfx('swoop')]],
   cast(S,t,d){
-    const h=game.hero,v=S.vil,q=Math.min(1,ease(t,3,6.4));
-    S.lead=118+Math.sin(t*1.3)*14+Math.max(0,t-8.6)**2*500;
-    v.x+=(h.x+S.lead-v.x)*Math.min(1,d*6);v.y+=(S.camY+36+Math.sin(t*2.6)*8-Math.max(0,t-8.6)*80-v.y)*Math.min(1,d*5);v.dir=(t>3.9&&t<5.2)||(t>7.1&&t<8.4)?-1:1;v.pose=v.dir<0?'laugh':'fly';
-    S.cloth={x:v.x-24,y:v.y-44,dx:-1,dy:.12+Math.sin(t*5)*.1,len:30-22*q,w0:4,w1:12-6*q,wild:5,glow:.4,rag:t>3};
+    d*=this.rate(t);const h=game.hero,v=S.vil,q=Math.min(1,ease(t,3,7.2)),go=Math.max(0,t-9.8);
+    S.lead=118+Math.sin(t*1.3)*14+go**2*620;S.gust+=d;
+    v.x+=(h.x+S.lead-v.x)*Math.min(1,d*6);v.y+=(S.camY+36+18*(1-ease(t,2.1,2.7))+Math.sin(t*2.6)*8-go*90-v.y)*Math.min(1,d*5);v.dir=(t>4.3&&t<6)||(t>7.8&&t<9.5)?-1:1;v.pose=v.dir<0?'laugh':'fly';
+    S.cloth={x:v.x-24,y:v.y-44,dx:-1,dy:.12+Math.sin(S.gust*5)*.1,len:34-24*q,w0:4,w1:13-6*q,wild:5,glow:.4,rag:t>3};
     S.rip=n=>{sfx('rip');tear(S.cloth.x-16,S.cloth.y,n);burst(S.cloth.x-10,S.cloth.y,10,[C.gold,'#b57bff',C.cream],110,-20);game.shake=3;};
-  }
-},{
-  at:'run',dur:11.2,enter(S){                         // the fragments land in mystery boxes, and Yeetus finds the first one
-    const h=game.hero;Object.assign(h,{x:1240,y:8*T-h.h,vx:0,vy:0,ground:true,dir:1,form:1,evoT:0});S.vil=S.cloth=null;S.lost=false;
+  },
+  over(t){
+    speedLines(story.gust,.95-.3*ease(t,2.1,2.8)+(t>9.8?.4:0));
+    if(t>4.3&&t<6.4)strip(t,4.3,6.3,(x,y)=>{face(1,'villain',{fear:1,look:-.6+Math.sin(t*9)*.25,wave:t*8,eyes:[1,1]},x+VW*.72+jolt(1),y+17+jolt(2),.6);},['#1f5a26','#123018','#7cf04c']);
+  },
+  talk:t=>t>4.3&&t<6.4?[VW*.72-62,VH-BAR-ui.safe.b*.7-22,ui.safe.l+14,VH-BAR-ui.safe.b*.7-51]:null
+},{                                                  // 11: the fragments land in mystery boxes, and Yeetus finds the first one
+  at:'run',dur:9.6,enter(S){
+    const h=game.hero;Object.assign(h,{x:1240,y:8*T-h.h,vx:0,vy:0,ground:true,dir:1,form:1,evoT:0});S.vil=S.cloth=null;S.lost=false;Snd.song(PEAK_SONG);
     const x=BOXAT[0]*T+8,y=BOXAT[1]*T+8;S.bits=[];
-    S.bits.push({x0:x+74,y0:y-96,x:0,y:0,t:0,ph:0,to:[x,y,1.7],done(){sfx('charm');game.shake=2;burst(x,y,16,[C.gold,C.cream,'#c98af0'],90,-20);}});
+    S.bits.push({x0:x+74,y0:y-96,x:0,y:0,t:0,ph:0,to:[x,y,1.4],done(){sfx('charm');game.shake=2;burst(x,y,16,[C.gold,C.cream,'#c98af0'],90,-20);}});
     for(let i=0;i<8;i++)S.bits.push({x:x+(i%2?70+i*17:-80-i*17),y:-30-(i*47%90),vx:-20,vy:30,t:i,ph:i*1.7});
   },
-  shot:t=>shots(t,[[0,1240+VW*.17,78,1],[.4,1240+VW*.17,78,1],[2.1,79*T+4,90,2],[9.6,79*T+4,90,2],[10.6,80*T,76,1]]),
+  shot:t=>shots(t,[[0,1240+VW*.17,78,1],[.3,1240+VW*.17,78,1],[1.7,79*T+4,90,2],[8.3,79*T+4,90,2],[9.1,80*T,76,1]]),
   go(t){
     const h=game.hero,x=BOXAT[0]*T+3;
-    if(t<2.2)return 0;if(t<3.9)return Math.abs(h.x-x)>2&&t<3?{r:h.x<x,l:h.x>x+2}:{jump:t>3.1&&t<3.6};
-    return t>9.7?runTo(9999):0;
+    if(t<1.7)return 0;if(t<3.4)return Math.abs(h.x-x)>2&&t<2.5?{r:h.x<x,l:h.x>x+2}:{jump:t>2.6&&t<3.1};
+    return t>8.4?runTo(9999):0;
   },
-  says:[[4.6,'y',"A PIECE OF MY CLOAK! IT STILL HAS POWER!",6.8],[7.1,'y','...FOR A MOMENT.',8.3],[8.4,'y',"FINE. I'LL FIND EVERY PIECE.",10.3]],
-  cues:[[6.6,()=>{setForm(game,1);sfx('powerEnd');burst(game.hero.x+5,game.hero.y+10,18,['#7436b4',C.gold,C.cream],80,-40);}]]
-},{
-  at:'run',dur:3,enter(S){S.bits=[];for(let i=0;i<12;i++)S.bits.push({x:78*T+Math.random()*VW-VW/2,y:-60-Math.random()*150,vx:-20,vy:30,t:i,ph:i*1.7});},
+  says:[[3.9,'y',"A PIECE OF MY CLOAK! IT STILL HAS POWER!",5.9],[6.1,'y','...FOR A MOMENT.',7.1],[7.2,'y',"FINE. I'LL FIND EVERY PIECE.",9]],
+  cues:[[5.7,()=>{setForm(game,1);sfx('powerEnd');burst(game.hero.x+5,game.hero.y+10,18,['#7436b4',C.gold,C.cream],80,-40);}]]
+},{                                                  // 12: the title
+  at:'run',dur:3,enter(S){Snd.song(0);S.bits=[];for(let i=0;i<12;i++)S.bits.push({x:78*T+Math.random()*VW-VW/2,y:-60-Math.random()*150,vx:-20,vy:30,t:i,ph:i*1.7});},
   shot:[[0,80*T,76,1]],go:()=>runTo(9999),title:true,fadeOut:.5,
   cues:[[.42,()=>{sfx('boom');game.shake=6;}],[.9,()=>sfx('start')]]
 }];
@@ -2656,20 +3030,21 @@ function bubble(s,who){
   const ink=dark?'#c8ff9c':'#2a1a45',rows=lines.map(l=>{const c=mk(l.length*6,7),q=c2d(c);q.fillStyle=ink;[...l].forEach((ch,k)=>(GLYPH[ch]||GLYPH['?']).forEach((v,cx)=>{for(let y=0;y<7;y++)if(v>>y&1)q.fillRect(k*6+cx,y,1,1);}));return c;});
   b={cv,w,h,P,rows,lines,fill,line:dark?'#7cf04c':'#2a1a45'};bubbles.set(key,b);return b;
 }
-/* (hx,hy): the speaker's head on screen */
-function drawBubble(s,who,hx,hy,shown,age,loud,side=.42){
-  const b=bubble(s,who),W=b.cv.width,H=b.cv.height,sa=ui.safe,top=BAR+3;
-  let x=Math.round(Math.max(sa.l+6,Math.min(VW-sa.r-6-W,hx-W*side))),y=Math.round(Math.max(top,hy-15-H+b.P*.5));
+/* (hx,hy): the speaker's head on screen. at: puts the cloud there, with its tail pointing sideways */
+function drawBubble(s,who,hx,hy,shown,age,loud,side=.42,at){
+  const b=bubble(s,who),W=b.cv.width,H=b.cv.height,sa=ui.safe,top=barNow+3;
+  let x=Math.round(Math.max(sa.l+6,Math.min(VW-sa.r-6-W,hx-W*side))),y=Math.round(Math.max(top,hy-15-H+b.P*.5));if(at)[x,y]=at.map(Math.round);
   if(loud&&!calm&&age<.5){x+=Math.round(Math.sin(age*90)*2);y+=Math.round(Math.cos(age*70));}
   const k=Math.min(1,age/.16),z=k<1?.4+k*.72:1;
   if(z!==1){const w=Math.round(W*z),h=Math.round(H*z);g.drawImage(b.cv,Math.round(x+W/2-w/2),Math.round(y+H-h),w,h);if(k<.7)return;}else g.drawImage(b.cv,x,y);
   // tail: a wedge that ends near the speaker, then two loose puffs of cloud
-  const tx=Math.max(x+b.P+10,Math.min(x+W-b.P-10,hx)),ty=y+H-b.P+2,ex=hx+(tx-hx)*.25,len=Math.max(3,Math.min(12,hy-ty-3));
-  for(const[p,c]of[[1.5,b.line],[0,b.fill]])for(let j=-3;j<=len+(p?1:0);j++){const u=Math.max(0,j)/len,q=(1-u)*4.5+p;if(j<0&&p)continue;rect(tx+(ex-tx)*u-q,ty+j,q*2,1,c);}
+  if(at){const ex=x+W-b.P-2,ey=Math.max(y+b.P+8,Math.min(y+H-b.P-6,hy)),n=Math.max(6,Math.min(20,hx-ex-4));for(const[p,c]of[[1.5,b.line],[0,b.fill]])for(let j=-3;j<=n+(p?1:0);j++){const u=Math.max(0,j)/n,q=(1-u)*5+p;if(j<0&&p)continue;rect(ex+j,ey+(hy-ey)*.4*u-q,1,q*2,c);}}
+  else{const tx=Math.max(x+b.P+10,Math.min(x+W-b.P-10,hx)),ty=y+H-b.P+2,ex=hx+(tx-hx)*.25,len=Math.max(3,Math.min(12,hy-ty-3));
+  for(const[p,c]of[[1.5,b.line],[0,b.fill]])for(let j=-3;j<=len+(p?1:0);j++){const u=Math.max(0,j)/len,q=(1-u)*4.5+p;if(j<0&&p)continue;rect(tx+(ex-tx)*u-q,ty+j,q*2,1,c);}}
   let left=Math.floor(shown);
   b.rows.forEach((c,i)=>{const n=Math.min(b.lines[i].length,left);left-=b.lines[i].length+1;if(n>0)g.drawImage(c,0,0,n*6,7,x+b.P+8,y+b.P+6+i*11,n*6,7);});
 }
-const BAR=17;
+const BAR=17;let barNow=BAR;                           // height of the cinema bars, and right now
 const bigCache=new Map();
 /* Large letters for the villain's name */
 function bigText(s,k,cols){
@@ -2703,8 +3078,8 @@ function drawNaming(){
   const S=story,s=ui.safe,t=Math.max(4,s.t+3),mid=(VW+s.l-s.r)/2;
   g.globalAlpha=.62*Math.min(1,S.t*3);rect(0,0,VW,VH,'#0c0624');g.globalAlpha=1;
   const bw=NAME_MAX*12+26,bx=Math.round(mid-bw/2+20);
-  g.save();g.beginPath();g.rect(bx-62,t,56,54);g.clip();g.drawImage(vilFrame('stand',Math.floor(clock*4)%4),18,2,37,36,bx-68,t-6,74,72);g.restore();
-  text(g,'WHO SAID THAT? NAME THE VILLAIN',bx+bw/2,t+4,C.gold,.5);
+  g.save();g.beginPath();g.rect(bx-62,t,56,54);g.clip();rect(bx-62,t,56,54,'#3c2a70');face(0,'villain',{dark:true,eyes:[0,0],teeth:0,edge:0,wave:clock*1.5},bx-34,t+31,.24);const q=bigText('?',3,ACID);g.drawImage(q,bx-34-(q.width>>1),t+17);g.restore();
+  text(g,'WHO SAID THAT? NAME THE VILLAIN',Math.min(bx,skipAt().x-210),t+4,C.gold);
   rect(bx,t+18,bw,30,'#7cf04c');rect(bx+1,t+19,bw-2,28,'#0a0518');
   const name=S.typed||S.idea,c=bigText(name,2,S.typed?ACID:['#8ca094','#8ca094','#7c9086','#7c9086','#6c8076','#6c8076','#5c7066','#1c2422']),nx=Math.round(bx+bw/2-c.width/2);
   g.drawImage(c,nx,t+22);if(Math.floor(clock*2.4)%2)rect(S.typed?nx+S.typed.length*12+4:nx,t+25,2,15,C.cream);
@@ -2743,13 +3118,14 @@ function drawStory(){
   if(!over||over.width!==VW){over=mk(VW,VH);og=c2d(over);}
   const main=g;g=og;g.clearRect(0,0,VW,VH);
   const on=(x,y)=>[(x-cam.x-sx)*z,(y-cam.y-sy)*z];
-  const bb=BAR+Math.round(ui.safe.b*.7);
-  if(!A.naming){rect(0,0,VW,BAR,'#0c0624');rect(0,VH-bb,VW,bb,'#0c0624');}
+  barNow=Math.round(A.bar?A.bar(S.t):BAR);if(A.over)A.over(S.t);
+  const bb=barNow+Math.round(ui.safe.b*.7);
+  if(!A.naming){rect(0,0,VW,barNow,'#0c0624');rect(0,VH-bb,VW,bb,'#0c0624');}
   if(A.card)drawCard(S.t,...A.card);
   if(S.said>=0&&S.sayT>0){
     const a=A.says[S.said],s=speech(a);
     if(a[1]==='n')text(g,s.slice(0,Math.floor(S.shown)),VW/2-s.length*3,VH-bb-18,C.cream);
-    else{const h=G.hero,p=a[1]==='v'?(S.vil?[S.vil.x+(S.vil.dir>0?4:-4),S.vil.y-76]:[h.x+400,h.y]):S.head||[h.x+5,h.y-12];drawBubble(s,a[1],...on(...p),S.shown,S.sayT,/!/.test(s),a[4]);}
+    else{const h=G.hero,talk=A.talk&&A.talk(S.t),p=a[1]==='v'?S.mouthV||(S.vil?[S.vil.x+(S.vil.dir>0?4:-4),S.vil.y-76]:[h.x+400,h.y]):S.head||[h.x+5,h.y-12];if(talk)drawBubble(s,a[1],talk[0],talk[1],S.shown,S.sayT,/!/.test(s),0,talk.slice(2));else drawBubble(s,a[1],...on(...p),S.shown,S.sayT,/!/.test(s),a[4]);}
   }
   if(A.naming)drawNaming();
   if(A.title){                                        // the logo drops in
