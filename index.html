@@ -2941,9 +2941,10 @@ function drawMap(){
   const p=trailAt(trip.at),walk=trip.at!==trip.to,cv=tinyHero[startForm(n)-1],hop=walk?Math.abs(Math.sin(clock*13))*3:Math.sin(t*3)>.6?1:0;
   g.save();g.translate(Math.round(p.x),Math.round(p.y-hop));if(trip.dir<0)g.scale(-1,1);g.drawImage(cv,-5,-15);g.restore();
   g.drawImage(mapLogo,s.l+10,s.t+9);
-  // every level's name above its spot, higher where Yeetus stands
-  LEVELS.forEach((v,i)=>{const q=spotAt(i),note=trip.note>0&&trip.where===i,c=nameTag(note?trip.why:v.name,note||i===n?'#96302c':unlocked(i)?mapInk:SEPIA[1]);
-    const X=Math.max(s.l+9,Math.min(VW-s.r-9-c.width,Math.round(q.x-c.width/2)));g.drawImage(c,X,q.y-(i===n&&!walk?29:20));});
+  // a level's name shows only while Yeetus stands on it; a locked level that was tapped says what opens it
+  const tag=(i,t,up)=>{const q=spotAt(i),c=nameTag(t,'#96302c');g.drawImage(c,Math.max(s.l+9,Math.min(VW-s.r-9-c.width,Math.round(q.x-c.width/2))),q.y-up);};
+  if(!walk)tag(n,LEVELS[n].name,29);
+  if(trip.note>0)tag(trip.where,trip.why,20);
   if(best[n]){                                                           // best time and idols of the chosen level, beside PLAY
     const m=menuRows().play,c=mapLabel(clockText(best[n]),mapInk);g.drawImage(c,m.x-m.w/2-c.width-8,m.y-4);
     for(let i=0;i<3;i++)g.drawImage(idolsOf[n]>>i&1?SPR.idol:SPR.idolOff,m.x+m.w/2+8+i*15,m.y-8);}
