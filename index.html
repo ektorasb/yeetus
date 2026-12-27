@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Yeetus</title>
-<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, the last with an energy ball ability, chasing a villain you name yourself after an opening cutscene. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, four levels on a drawn treasure map, a boss fight with a giant crystal golem, hidden idols and a best time.">
+<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, chasing a villain you name yourself. Run, wall jump and throw crates across crystal and mushroom islands, then glide with the cloak between flying ships and floating markets in the sky harbor. Touch buttons or keyboard, chiptune music, eight levels in two chapters on a drawn treasure map, boss fights with a crystal golem and a pirate captain, hidden idols and a best time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -60,7 +60,8 @@ body{position:fixed;inset:0}
     12. OPENING STORY       the cutscene and the villain's name
     13. LEVEL MAP           the home screen: a papyrus map with a dotted trail
     14. THE CRYSTAL GOLEM   the boss at the end of chapter 1, and its talking scenes
-    15. MAIN LOOP
+    15. CAPTAIN SKARL       the boss at the end of chapter 2
+    16. MAIN LOOP
    ===================================================================== */
 
 /* =====================================================================
@@ -144,6 +145,25 @@ const PHYS = {
   ORB_EVERY: 0.16,        // shortest time between two
   ORB_FAR: 330,           // px from Yeetus where a ball fades
 
+  // --- what the golem's piece of the cloak gives him: works in every level from chapter 2 on
+  GLIDE_ON: true,         // hold jump while falling to glide
+  GLIDE_TIME: 1.05,       // seconds of gliding per jump; ground, walls and wind refill it
+  GLIDE_FALL: 42,         // sinking speed
+  GLIDE_BRAKE: 1500,      // how fast a fall is slowed to that speed
+  GLIDE_FROM: 24,         // falling at least this fast before the cloak opens
+  ORB_STREAM: 0.085,      // seconds between two energy balls while ABILITY is held: no pause and no limit
+
+  // --- side winds and ships (chapter 2)
+  GUST_RIDE: 235,         // gliding in a side wind carries him this fast...
+  GUST_AGAINST: 0.5,      // ...times this while he steers against it
+  GUST_ACCEL: 950,
+  GUST_PUSH: 48,          // without the cloak open the wind only pushes
+  GUST_KEEP: 0.7,         // seconds he keeps most of that speed after leaving the wind
+  SHIP_RATE: 1.1,         // how fast ships go back and forth
+  ROLL_SPEED: 122,        // a Barrelkin that has seen him
+  SWOOP_WARN: 0.5,        // a Kitefin shakes this long before it dives
+  SWOOP_TIME: 1.15,
+
   // --- world
   DRUM: 470,              // launch speed of a sky drum: about 8 tiles high
   DOOR_OPEN: 4,           // door speed, share of its height per second
@@ -183,14 +203,37 @@ const PHYS = {
   CHUNKS: [2, 3, 3],      // crystals it shakes down at once
   CHUNK_WARN: 0.8,        // their shadow shows this long before they fall
   SPIKE_WARN: 1.35,       // the floor glows this long before thorns shoot out...
-  SPIKE_TIME: 0.6         // ...and stay up
+  SPIKE_TIME: 0.6,        // ...and stay up
+
+  // --- Captain Skarl. Lists hold one number for each of the three phases
+  CAP_HITS: [3, 3, 2],
+  CAP_ORB: 22,            // energy balls that count as one hit
+  CAP_REST: [0.5, 0, 0.4],           // seconds between two attacks
+  CAP_WALK: [52, 0, 70],
+  KEGS: [2, 1, 2],        // kegs in one throw
+  KEG_FUSE: [3.3, 1.4, 3],          // seconds a keg lies on the deck before it goes off
+  KEG_BLAST: 36,          // px
+  BALLS: [1, 0, 2],       // cannonballs in a row
+  BALL_AIM: [0.85, 0, 0.75],          // the cannon glows this long first
+  BALL_EVERY: 0.85,
+  BALL_SPEED: [145, 145, 165],
+  CAP_WINDUP: [0.95, 0, 0.9],         // the captain bends down this long before a charge
+  CAP_DASH: [225, 0, 245],
+  CAP_STUCK: [2.2, 0, 1.9],           // the sword stays in the wall this long
+  BOAT_HIGH: 84,          // px above the deck
+  BOAT_SPEED: [0.8, 0.95, 1.1],       // faster after every hit
+  BOAT_EVERY: 1.3,        // seconds between two kegs from the boat
+  VENT_HIGH: 11,          // tiles: how high the winds of phase 2 reach
+  GALE_REST: 3.2,         // phase 3: seconds without wind, warning, and wind
+  GALE_WARN: 1,
+  GALE_TIME: 3
 };
 
 /* =====================================================================
    2. LEVEL DATA
    LEVELS holds one entry per level. `look` names its colors and scenery (LOOKS, section 3). `map` is its place on the home screen (section 13). A level is a row of parts, joined left to right. `top` is the row of
    the first text line (row 0 is the top of the world, `rows` is its height).
-   Short lines are fine: the rest is sky.
+   Short lines are fine: the rest is sky. `chapter: 2` and up: Yeetus can glide and fires energy balls in a stream.
 
      #  island ground (its rocky underside is added automatically)
      @  wall                B  cracked bricks: break with a yeet
@@ -209,6 +252,10 @@ const PHYS = {
      D  door                  e  Emberjar (stays put, lobs embers, can be bopped)
      o  sun shard            I  lost idol
      P  start                i  hint tablet, texts in `hints`
+     V  a ship's deck, its left end. `ships` in the part describes them from left to right:
+        w width in tiles, move tiles to the right, rise tiles down (minus: up), at where in its trip it starts (0 to 1), rate speed
+     >  <  side wind: glide into it to ride it
+     r  Barrelkin (rolls at Yeetus, can be bopped)      k  Kitefin (hovers, then dives at him, can be bopped)
      Z  the boss, in a part with `boss` (section 14). Its hall needs a door, which stays open until the fight starts
      c  tall   a  wide   s  small scenery, drawn to suit the level's look   (background only)
    ===================================================================== */
@@ -691,6 +738,660 @@ const LEVELS = [{
       '##############################################',
       '##############################################'] }
   ]
+}, {
+  name: 'THE WINDY DOCKS', chapter: 2,
+  rows: 36, look: 'harborMorning',
+  map: { x: .13, y: 128, land: 'docks', props: [['ship', 34, 4], ['house', -20, -9]] },     // the first level with the glide
+  parts: [
+    { name: 'Loose cloak', width: 48, top: 20,
+      hints: ['JUMP AND KEEP HOLDING JUMP', 'YOUR CLOAK LETS YOU GLIDE NOW'],
+      map: [
+      '',
+      '',
+      '              $?$                       o',
+      '                                      o   o',
+      '                            o',
+      '                               o',
+      '                                  o',
+      '  P   s  i    c    i  s              c     a',
+      '########################          ##############',
+      '########################          ##############',
+      '                               ===',
+      '                          o o',
+      '                       ###########'] },
+
+    { name: 'Barrel pier', width: 44, top: 20,
+      hints: ['IT ROLLS. BOP IT OR JUMP IT'],
+      map: [
+      '',
+      '',
+      '',
+      '           o o                    $$',
+      '          ======',
+      '',
+      '                                 o  o',
+      ' K    i        c      r    C   s        r   ',
+      '############################################',
+      '############################################'] },
+
+    { name: 'Mast climb', width: 46, top: 7,
+      hints: ['UP BETWEEN THE WALLS'],
+      map: [
+      '              @@',
+      '              @@',
+      '              @@              $$',
+      '              @@',
+      '              @@',
+      '              @@               o',
+      '              @@   o          o o',
+      '              @@',
+      '              @@          s        r     c',
+      '              @@     #########################',
+      '              @@     #########################',
+      '              @@   o @@#######################',
+      '              @@     @@#######################',
+      '              @@     @@',
+      '              @@ o   @@',
+      '              @@     @@',
+      '              @@     @@',
+      '              @@   o @@',
+      '                     @@',
+      '                     @@',
+      ' K  i   c        o   @@',
+      '#######################',
+      '#######################'] },
+
+    { name: 'First ferry', width: 52, top: 7,
+      hints: ['SHIPS COME AND GO. WAIT FOR ONE'],
+      ships: [{ w: 6, move: 10 }, { w: 6, move: 11, at: .5 }],
+      map: [
+      '',
+      '                                 k',
+      '',
+      '',
+      '',
+      '                 ?             $',
+      '',
+      '            o  o     o     o     o  o',
+      '  K c i                                      s  c',
+      '########V                V                 #########',
+      '########                                   #########'] },
+
+    { name: 'Harbour wind', width: 54, top: 7,
+      hints: ['GLIDE INTO THE WIND TO RIDE IT'],
+      map: [
+      '',
+      '',
+      '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+      '         >>>>>o>>>>>>o>>>>>>o>>>>>>o>>>>',
+      '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+      '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+      '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+      '                             ||',
+      '    i s                      ||',
+      '########                     ||',
+      '########                     ||',
+      '                             ||                 c',
+      '                             ||            a',
+      '                             ||            ###########',
+      '                             ||            ###########',
+      '                             ||',
+      '                        I s  ||',
+      '                     ########||'] },
+
+    { name: 'Stacked cargo', width: 48, top: 10,
+      hints: [],
+      map: [
+      '',
+      '',
+      '',
+      '',
+      '',
+      '                         $?          o  o',
+      '              o  o',
+      '             ======                B@@@@',
+      '                                   B   @',
+      ' K  s  C C   r    c    e    r   C  B I @   a',
+      '################################################',
+      '################################################'] },
+
+    { name: 'Two cranes', width: 52, top: 1,
+      hints: ['THIS ONE GOES UP'],
+      ships: [{ w: 6, rise: -7 }],
+      map: [
+      '          @@',
+      '          @@                               $$',
+      '          @@',
+      '          @@                                o o',
+      '          @@                             c    r    ',
+      '          @@                         ###############',
+      '          @@                         ###############',
+      '          @@   o',
+      '          @@',
+      '          @@                      o',
+      '          @@       c  i',
+      '          @@    @@#########',
+      '          @@    @@######### V',
+      '          @@  o @@',
+      '          @@    @@',
+      '          @@    @@',
+      '                @@          I    d',
+      '              o @@         =========',
+      '  K  s          @@',
+      '##################',
+      '##################'] },
+
+    { name: 'Harbour gate', width: 46, top: 0,
+      hints: ['THROW, THEN GLIDE ACROSS'],
+      map: [
+      '',
+      '',
+      '   $?$                  S',
+      '',
+      '                              o   o',
+      ' K   c   i C C C                       G    s',
+      '####################          ################',
+      '####################          ################'] }
+  ]
+}, {
+  name: 'THE FLOATING MARKET', chapter: 2,
+  rows: 36, look: 'harborMarket',
+  map: { x: .37, y: 104, land: 'market', props: [['stall', 24, 3], ['stall', -25, 2], ['balloon', 4, -30]] },
+  parts: [
+    { name: 'Market landing', width: 44, top: 18,
+      hints: ['ANYTHING FOR SALE? NOT TODAY'],
+      map: [
+      '',
+      '',
+      '',
+      '',
+      '                  $?$              o o',
+      '                                  =====',
+      '',
+      '  P  a       c       i     a      r        c',
+      '############################################',
+      '############################################'] },
+
+    { name: 'Cargo ferry', width: 50, top: 10,
+      hints: ['THE DOOR NEEDS A HEAVY CRATE'],
+      ships: [{ w: 6, move: 7 }],
+      map: [
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      @',
+      '                                      D',
+      '               o   o                  D   o o',
+      '                                      D',
+      ' K i C C  s                 s         D     r   c',
+      '############V            ####### W ###############',
+      '############             #########################'] },
+
+    { name: 'Awning stairs', width: 46, top: 4,
+      hints: ['BOUNCE, THEN CLIMB'],
+      map: [
+      '                      @@',
+      '                      @@              $',
+      '                      @@',
+      '                      @@',
+      '                      @@',
+      '         I            @@    o',
+      '        =====         @@        s   e     c',
+      '                      @@    ##################',
+      '            o         @@    ##################',
+      '                      @@  o @@################',
+      '                      @@    @@',
+      '                      @@    @@',
+      '                      @@    @@',
+      '             d        @@o   @@',
+      '      ===========     @@    @@',
+      '                      @@    @@',
+      '                      @@  o @@',
+      '                      @@    @@',
+      '                      @@    @@',
+      '                            @@',
+      '                            @@',
+      '  K  c    d   i   s     o   @@',
+      '##############################',
+      '##############################'] },
+
+    { name: 'Kite lane', width: 56, top: 2,
+      hints: ['WATCH IT SHAKE, THEN DODGE'],
+      ships: [{ w: 5, rise: 4 }, { w: 5, rise: -4, at: .5 }, { w: 6, move: 8 }],
+      map: [
+      '',
+      '                       $',
+      '',
+      '',
+      '    ?            k                k',
+      '',
+      '             o        o         o     o',
+      '',
+      ' K  i  c                                         s  c',
+      '#########                                      #########',
+      '#########  V                                   #########',
+      '                      V',
+      '                                 V'] },
+
+    { name: 'Windmill', width: 52, top: 0,
+      hints: ['UP FIRST, THEN ACROSS'],
+      map: [
+      '             >>>>>>>>>>>>>>>>>',
+      '            |>>>o>>>>>o>>>>o>>',
+      '            ||>>>>>>>>>>>>>>>>',
+      '            ||>>>>>>>>>>>>>>>>',
+      '            ||>>>>>>>>>>>>>>>>',
+      '            ||',
+      '            ||',
+      '            ||',
+      '            ||',
+      '            ||',
+      '  K  i  s   ||                  ||           c',
+      '########@@  ||                  || @@###############',
+      '########@@  ||                  || @@###############',
+      '        @@  ||                  || @@',
+      '        @@  ||                  || @@',
+      '        @@  ||                  || @@',
+      '        @@  ||             I    || @@',
+      '        @@  ||            ===== || @@',
+      '        @@  ||                  || @@',
+      '        @@  ||                  || @@',
+      '        @@  ||^^^^^^^^^^^^^^^^^^|| @@',
+      '        @@#########################@@',
+      '        @@#########################@@'] },
+
+    { name: 'Barrel deck', width: 48, top: 2,
+      hints: [],
+      ships: [{ w: 14, move: 7, rate: .8 }],
+      map: [
+      '',
+      '                   ?$',
+      '',
+      '',
+      '',
+      '                           o   o',
+      '              o  o',
+      '',
+      '  c  s        r         r              e    s',
+      '#########V                      ################',
+      '#########                       ################'] },
+
+    { name: 'Down the well', width: 46, top: 2,
+      hints: ['HOLD JUMP TO FALL SLOWLY'],
+      map: [
+      '               @@',
+      '               @@',
+      '               @@',
+      '               @@',
+      '               @@',
+      '               @@',
+      '               @@',
+      '               @@',
+      '  K   i        @@',
+      '########@@     @@',
+      '########@@ o   @@',
+      '        @@     @@',
+      '        @@^    @@',
+      '        @@@    @@',
+      '        @@  o  @@',
+      '        @@    ^@@',
+      '        @@    @@@',
+      '        @@     @@',
+      '        @@ o   @@',
+      '        @@     @@',
+      '     @@@@@     @@       $$',
+      '     @   B       ',
+      '     @   B   ',
+      '     @ I B     C C  c      t       s',
+      '     @########################################',
+      '     @########################################'] },
+
+    { name: 'Market gate', width: 50, top: 12,
+      hints: ['TAKE A CRATE UP WITH YOU'],
+      ships: [{ w: 6, rise: -10, rate: .9 }],
+      map: [
+      '',
+      '                            S',
+      '',
+      '',
+      '                     o',
+      '',
+      '',
+      '                     o',
+      '',
+      '   $?$',
+      '',
+      '',
+      '',
+      ' K   c  i C C C                     G    a',
+      '##################       #########################',
+      '##################V      #########################'] }
+  ]
+}, {
+  name: 'THE KITE ROAD', chapter: 2,
+  rows: 46, look: 'harborKites',
+  map: { x: .62, y: 136, land: 'cliffs', props: [['kites', -4, -22], ['kites', 22, -8]] },     // wind, wind and more wind
+  parts: [
+    { name: 'Broken road', width: 50, top: 28,
+      hints: ['THE ROAD IS GONE. GLIDE'],
+      map: [
+      '',
+      '',
+      '       ?$',
+      '                    o',
+      '                        o            o',
+      '                                        o',
+      '  P  c   i  s',
+      '###############           s',
+      '###############           #######',
+      '                          #######          c',
+      '                                          ########',
+      '                                          ########'] },
+
+    { name: 'The wind lift', width: 48, top: 14,
+      hints: ['UP WITH THE WIND'],
+      map: [
+      '',
+      '             >>>>>>>>>>>>>',
+      '            |>>>>o>>>>>o>>',
+      '            ||>>>>>>>>>>>>      $$',
+      '            ||>>>>>>>>>>>>',
+      '            ||>>>>>>>>>>>>            k',
+      '            ||',
+      '            ||',
+      '            ||                 r   s    c',
+      '            ||               ###################',
+      '            ||               ###################',
+      '            ||               ###################',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||               @@',
+      '            ||   I           @@',
+      ' K  i   c   ||   ^           @@',
+      '#########   ||  ###   ^^^^^  @@',
+      '#########   || ################'] },
+
+    { name: 'Kite chimney', width: 46, top: 3,
+      hints: [],
+      map: [
+      '              @@',
+      '              @@',
+      '              @@',
+      '              @@               o o',
+      '              @@',
+      '              @@   o',
+      '              @@           s   t       c',
+      '              @@    @@########################',
+      '              @@    @@########################',
+      '              @@ o  @@',
+      '              @@    @@',
+      '              @@    @@',
+      '              @@  ==@@',
+      '              @@    @@',
+      '              @@    @@',
+      '              @@ o  @@',
+      '      $?$           @@',
+      '                    @@',
+      '                    @@',
+      '  K   a   c      o  @@',
+      '######################',
+      '######################'] },
+
+    { name: 'Against the wind', width: 56, top: 0,
+      hints: ['THE WIND BLOWS BACK UP HERE', 'STAY LOW AND GLIDE'],
+      map: [
+      '',
+      '         <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<',
+      '         <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<',
+      '         <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<',
+      '         <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<',
+      '',
+      '',
+      '                 o             o',
+      '            o         o   o',
+      '  K i i                               k         c',
+      '########                         ',
+      '########         ###',
+      '                          ###',
+      '                                   ####',
+      '                                          ##############',
+      '                                          ##############'] },
+
+    { name: 'Thorn tunnel', width: 56, top: 2,
+      hints: ['RIDE OVER THE THORNS'],
+      map: [
+      '        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@',
+      '        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@',
+      '',
+      '',
+      '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+      '      >>>>>>>o>>>>>>>o>>>>>>o>>>>>>>>>',
+      '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+      '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+      '                                                $',
+      '',
+      '',
+      '  K i',
+      '########^^^^^^^^^^^^^^^^^^^^^^^^^^^^          c  s',
+      '########################################################',
+      '########################################################'] },
+
+    { name: 'Crumbling kites', width: 54, top: 3,
+      hints: ['DO NOT STOP'],
+      map: [
+      '',
+      '',
+      '                             o  o',
+      '                              I',
+      '                             ===',
+      '           k           k',
+      '                                         k',
+      '                         o',
+      '    $?           o       %%%     o',
+      '           o     %%%            %%%      o',
+      '',
+      '  K i c    %%%                           %%%',
+      '########                                       #######',
+      '########                                       #######'] },
+
+    { name: 'The long drop', width: 50, top: 4,
+      hints: ['GLIDE FROM WIND TO WIND'],
+      map: [
+      '                                      @@',
+      '                                      @@',
+      '                                      @@',
+      '                                      @@',
+      '                                      @@',
+      '                                      @@',
+      '                                      @@',
+      '                                      @@',
+      '                                      @@',
+      '                                      @@',
+      '  K  i  c                             @@',
+      '#########@@                           @@',
+      '#########@@                           @@',
+      '         @@>>>>>>>>>>>>>>             @@',
+      '         @@>>>>>>o>>>>>>>             @@',
+      '         @@>>>>>>>>>>>>>>             @@',
+      '         @@                           @@',
+      '         @@                           @@',
+      '         @@                           @@',
+      '         @@              <<<<<<<<<<<<<@@',
+      '         @@              <<<<<<o<<<<<<@@',
+      '         @@              <<<<<<<<<<<<<@@',
+      '         @@                           @@',
+      '         @@     I                     @@',
+      '         @@     o                     @@',
+      '         @@   =====                   @@',
+      '         @@                           @@',
+      '         @@^^^^^^^^           ^^^^^^^^@@',
+      '         @@@@@@@@@@@         @@@@@@@@@@@',
+      '',
+      '',
+      '                      o  o',
+      '',
+      '                                           c   s',
+      '                    ##############################',
+      '                    ##############################'] },
+
+    { name: 'Kite road gate', width: 54, top: 19,
+      hints: ['CLIMB, THEN THROW AT THE SEAL'],
+      map: [
+      '            @@',
+      '            @@',
+      '            @@                      S',
+      '            @@',
+      '            @@  o',
+      '            @@      i  C C C  c            G   a',
+      '            @@    @@##############  ##################',
+      '            @@  o @@##############  ##################',
+      '            @@    @@',
+      '            @@    @@',
+      '            @@    @@',
+      '            @@o   @@',
+      '            @@    @@',
+      '            @@    @@',
+      '            @@  o @@',
+      '    ?$      @@    @@',
+      '                  @@',
+      '                  @@',
+      '  K  s   c    o   @@',
+      '####################',
+      '####################'] }
+  ]
+}, {
+  name: "THE CAPTAIN'S FLEET", chapter: 2, clear: 'CHAPTER 2 CLEAR!',
+  rows: 44, look: 'harborFleet',
+  map: { x: .87, y: 118, land: 'fleet', props: [['flagship', 0, -8]] },     // the end of chapter 2: from ship to ship, then Captain Skarl (section 15)
+  parts: [
+    { name: 'The last quay', width: 46, top: 26,
+      hints: ['THAT IS THE FLAGSHIP UP THERE'],
+      map: [
+      '',
+      '',
+      '',
+      '',
+      '              $?$                  o',
+      '                                     o',
+      '',
+      '                                 o',
+      '  P  s    i  c       r     s               ',
+      '#############################           ######',
+      '#############################           ######'] },
+
+    { name: 'The convoy', width: 60, top: 20,
+      hints: ['FROM SHIP TO SHIP'],
+      ships: [{ w: 7, rise: 3 }, { w: 6, move: 5, at: .5 }, { w: 7, rise: -5 }, { w: 6, move: 5 }],
+      map: [
+      '',
+      '',
+      '',
+      '                               k',
+      '                       ?                   $$',
+      '',
+      '',
+      '             o     o         o        o',
+      '',
+      '',
+      '                                                o',
+      '                                          r',
+      '',
+      '                       r                  V',
+      ' K  i  c                                             s c',
+      '########  V         V          V                    ########',
+      '########                                            ########'] },
+
+    { name: 'Up the rigging', width: 48, top: 9,
+      hints: ['UP THE MASTS'],
+      map: [
+      '                              @@',
+      '                              @@            $$',
+      '                              @@   o',
+      '                              @@',
+      '                              @@          e    c',
+      '                              @@    ############',
+      '                              @@ o  @@##########',
+      '           @@                 @@    @@##########',
+      '           @@                 @@    @@',
+      '           @@          I      @@    @@',
+      '           @@         ===     @@  o @@',
+      '           @@                       @@',
+      '           @@                       @@',
+      '           @@    s  c    r          @@',
+      '           @@    @@###################',
+      '           @@    @@###################',
+      '           @@  o @@',
+      '           @@    @@',
+      '           @@    @@',
+      '           @@    @@',
+      '           @@  ==@@',
+      '           @@    @@',
+      '                 @@',
+      '     ?         o @@',
+      '                 @@',
+      '  K    i         @@',
+      '###################',
+      '###################'] },
+
+    { name: 'Cannon wind', width: 56, top: 4,
+      hints: ['LAST STOP BEFORE THE CAPTAIN'],
+      map: [
+      '         >>>>>>>>>>>>>>>>>>>>>>>',
+      '         >>>>>>o>>>>>o>>>>>o>>>>',
+      '         >>>>>>>>>>>>>>>>>>>>>>>',
+      '         >>>>>>>>>>>>>>>>>>>>>>>',
+      '         >>>>>>>>>>>>>>>>>>>>>>>',
+      '                      ||',
+      '                      ||',
+      '                      ||',
+      '  K c i               ||            B@@@@',
+      '                      ||            B   @    s',
+      '########              ||     e   C  B I @',
+      '########              ||   #############################',
+      '                      ||   #############################',
+      '                      ||',
+      '                      ||',
+      '                      ||',
+      '                 I    ||',
+      '                ======'] },
+
+    { name: "The captain's deck", width: 46, top: 0, boss: 'captain',
+      hints: ['BIG BOOTS ARE PACING IN THERE'],
+      map: [
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            D                             @@@@',
+      '            D                             @@@@',
+      '            D                             @@@@',
+      '   K  i   s D              Z              @@@@',
+      '##############################################',
+      '##############################################',
+      '##############################################'] }
+  ]
 }];
 
 /* =====================================================================
@@ -745,6 +1446,42 @@ const LOOKS={
     near:{rock:'#a84c9c',rock2:'#c868b0',lite:'#5cecd0',stem:'#fff0dc',caps:[['#8c60e8','#bc9cfc'],['#24b8c0','#80f0dc'],['#ff6c94','#ffa8b8']],gem:['#54ccf4','#c8f6ff','#2c94d0']},
     decor:{stem:['#fff2e0','#e4c0cc'],caps:[['#7c50e4','#b894ff','#5434b4'],['#18a8b4','#74ecd8','#0c7894'],['#ff5c90','#ff9cb8','#cc3870']],spore:'#fffac8',
       gems:[['#30b8f0','#c4f4ff','#1c80c4'],['#ff64a8','#ffcce4','#c83c80'],['#9870fc','#e0d0ff','#6c48cc']]}},
+  harborMorning:{scenery:'harbor',                 // chapter 2, level 5: fresh blue morning, yellow stone, red decks, blue painted walls
+    sky:['#2492f0','#3ca6f6','#5cbcfa','#84d2fa','#aee6f6','#d6f3e6','#fbf2c8','#ffe49c'],sun:[.7,70,17],
+    ground:['#87431e','#bd742a','#e6a542','#fad07a','#fff3c8'],moss:['#7a2424','#b83c30','#ea6a48','#ffc49c'],
+    wall:['#143a7a','#1e60b2','#3c90de','#8cc6f8','#e6f6ff'],crack:['#8c3a5c','#f48c6c','#ffdcb4'],
+    clouds:[['#ffffff','#eef9ff','#d0ecfa'],['#ffffff','#fff6e2','#fbe2c0']],caps:['#ff7a58','#fff0d4','#d84c40','#a83844'],mist:['#ffffff','#e2f3fc','#bfe0f4'],
+    far:{rock:'#86bff0',rock2:'#a4d2f6',lite:'#d8f2f8',wood:'#7aaede',sail:[['#d6ecfa','#f2fafe'],['#f2c8c4','#fce0d8']]},
+    near:{rock:'#d89a58',rock2:'#eab878',lite:'#ffe2a4',wood:'#9c5a3c',sail:[['#f05a48','#fff0dc'],['#2c84d8','#e4f6ff'],['#fbc04c','#fff6dc']]},
+    decor:{wood:['#c98a54','#9a5c38','#6c3a28'],cloth:[['#ec4c40','#fff0dc','#b83040'],['#2c86dc','#e8f8ff','#1c5cae'],['#1fb0a0','#e0fff0','#128078']],
+      gems:[['#f05a48','#ffb8a0','#b83040'],['#2c86dc','#b0dcff','#1c5cae'],['#1fb0a0','#b4f4e0','#128078']]}},
+  harborMarket:{scenery:'harbor',                  // chapter 2, level 6: turquoise noon, terracotta, green decks, sunny yellow walls
+    sky:['#12a2b8','#26b6c4','#44cacc','#70dcd2','#a0ecd8','#ccf6dc','#f2fad4','#fff2b8'],sun:[.32,60,18],
+    ground:['#7c2430','#b4403c','#e06c4c','#f8a474','#ffe0b8'],moss:['#145458','#1c8478','#3cbc94','#b8f4c4'],
+    wall:['#9a5418','#d08c20','#f2bc3c','#ffe07c','#fffbdc'],crack:['#5c3c90','#a890e8','#e8dcff'],
+    clouds:[['#ffffff','#f2fff6','#d2f4e4'],['#ffffff','#fffbe0','#f6ecbc']],caps:['#3cc0a4','#fff4d8','#1c9088','#156c74'],mist:['#ffffff','#e6fbf0','#c2efe0'],
+    far:{rock:'#74cccc',rock2:'#94dcd6',lite:'#d4f6e4',wood:'#68b8bc',sail:[['#f8dcc0','#fff2dc'],['#d0f0ec','#f0fcf6']]},
+    near:{rock:'#d87a5c',rock2:'#ec9c78',lite:'#ffd0a0',wood:'#8a4a44',sail:[['#f8b83c','#fff8dc'],['#e8504c','#fff0dc'],['#8a5cd8','#f0e4ff']]},
+    decor:{wood:['#d49860','#a4643c','#743e2c'],cloth:[['#8a5cd8','#f4e8ff','#5c38a4'],['#ec4c50','#fff4dc','#b42c48'],['#1c94d0','#e4f8ff','#146498']],
+      gems:[['#8a5cd8','#d8c0ff','#5c38a4'],['#ec4c50','#ffbcac','#b42c48'],['#1c94d0','#b4e8ff','#146498']]}},
+  harborKites:{scenery:'harbor',                   // chapter 2, level 7: golden afternoon, blue slate, cream decks, red walls
+    sky:['#3c78d8','#5c94e8','#88b4f0','#b8d0ec','#e6e2d4','#ffe4a8','#ffd478','#ffc05c'],sun:[.5,104,24],
+    ground:['#20406c','#2f649c','#4c90c4','#88c4e4','#dcf4fc'],moss:['#8c5a30','#c48c48','#f0c47c','#fff2d0'],
+    wall:['#7c1c34','#b8303c','#e8584c','#ff9c7c','#ffe4cc'],crack:['#a06414','#f4c040','#fff2b4'],
+    clouds:[['#ffffff','#fff8e8','#ffe6c0'],['#fffdf4','#ffeccc','#ffd4a0']],caps:['#e8584c','#fff0d8','#b8303c','#8a2c54'],mist:['#fff6dc','#ffe4b4','#f8c888'],
+    far:{rock:'#a8bcdc',rock2:'#c4d0e4',lite:'#f4ecd8',wood:'#90a4cc',sail:[['#f8d8b8','#fff0d8'],['#d8e0f0','#f4f4f4']]},
+    near:{rock:'#4880b8',rock2:'#6ca4d0',lite:'#ffe0a4',wood:'#6c4c54',sail:[['#e8484c','#fff4dc'],['#f8b43c','#fffae0'],['#24a49c','#e0fff4']]},
+    decor:{wood:['#d09c6c','#9c6844','#6c4234'],cloth:[['#e8484c','#fff4dc','#ac2c44'],['#24a49c','#e0fff4','#187474'],['#3c74d8','#e4f0ff','#284ca4']],
+      gems:[['#e8484c','#ffc0ac','#ac2c44'],['#24a49c','#b8f8e4','#187474'],['#3c74d8','#bcd8ff','#284ca4']]}},
+  harborFleet:{scenery:'harbor',                   // chapter 2, level 8: evening over the fleet, red timber, blue decks, teal walls
+    sky:['#2c4cc0','#4866d8','#7484e8','#a89cec','#dcb0dc','#fcc0b4','#ffd890','#fff0a8'],sun:[.4,112,26],
+    ground:['#5c1c34','#8c2c3c','#c04c48','#ec8464','#ffcca0'],moss:['#1c3c80','#2c64b8','#549ce4','#c4e8ff'],
+    wall:['#0e4c5c','#187c84','#34aca4','#84dcc4','#e0fff0'],crack:['#a85c14','#f4b43c','#fff0ac'],
+    clouds:[['#fff4ec','#ffdcd8','#f0bcd0'],['#fff0dc','#ffd8bc','#f8b8a8']],caps:['#4c84dc','#fff0dc','#2c58b0','#28408c'],mist:['#c8a4e4','#a484d4','#7c64bc'],
+    far:{rock:'#a08cd8',rock2:'#b8a4e4',lite:'#fcd8d0',wood:'#8c78c4',sail:[['#f8c8c8','#ffe4dc'],['#d8c8f4','#f0e4fc']]},
+    near:{rock:'#8c3c64',rock2:'#b05474',lite:'#ffc094',wood:'#5c2c48',sail:[['#2c64b8','#fff0dc'],['#e84c44','#fff4e0'],['#fbb848','#fff8dc']]},
+    decor:{wood:['#c88a60','#94583c','#643430'],cloth:[['#2c74d0','#e4f4ff','#1c4c98'],['#ec4c44','#fff0dc','#b02c40'],['#f49c38','#fff4d4','#c4642c']],
+      gems:[['#2c74d0','#b4dcff','#1c4c98'],['#ec4c44','#ffb8a4','#b02c40'],['#24a8a0','#b4f8e4','#147474']]}},
   storyNight:{scenery:'crystal',stars:['#48f0b8','#58b0ff'],   // only in the opening story: moon, stars and northern lights
     sky:['#1a1660','#2a2284','#4032a4','#6044bc','#8856c8','#b86ccc','#e488c4','#ffb0b4'],sun:[.7,54,15],
     ground:['#1c2c78','#2c4cac','#4880d4','#84bcf0','#d8f4ff'],moss:['#0c5c74','#189890','#44d8a8','#d8ffd4'],
@@ -1085,17 +1822,17 @@ function text(x,s,px,py,col=C.cream,align=0){const t=textSprite(s,col);x.drawIma
 /* =====================================================================
    4. LEVEL BUILDER   turns a level into tiles and things
    ===================================================================== */
-const TILE={EMPTY:0,GROUND:1,SLAB:2,CRUMBLE:3,CRACKED:4,THORNS:5,LIGHT:6,BRICK:7,WIND:8,DOOR:9,DOORWAY:10,COINBOX:11,MYSTERY:12};
+const TILE={EMPTY:0,GROUND:1,SLAB:2,CRUMBLE:3,CRACKED:4,THORNS:5,LIGHT:6,BRICK:7,WIND:8,DOOR:9,DOORWAY:10,COINBOX:11,MYSTERY:12,GUSTR:13,GUSTL:14};
 let LEVEL,LH,LW,BASE,levelNo=-1;
 function loadLevel(n){
   levelNo=n;LEVEL=LEVELS[n]||n;LH=LEVEL.rows;LW=LEVEL.parts.reduce((w,p)=>w+p.width,0);BASE=buildLevel();
 }
 function buildLevel(){
   const tiles=new Uint8Array(LW*LH),ents=[],decor=[],start={x:0,y:0},partOf=new Uint8Array(LW),bridgeX={},doors={};
-  const tileOf={'#':1,'=':2,'%':3,'B':4,'^':5,'-':6,'@':7,'|':8,'D':9,'$':11,'?':12};
+  const tileOf={'#':1,'=':2,'%':3,'B':4,'^':5,'-':6,'@':7,'|':8,'D':9,'$':11,'?':12,'>':13,'<':14};
   let ox=0,boss=null;const totals={shards:0,idols:0};
   LEVEL.parts.forEach((p,pi)=>{
-    let hint=0;partOf.fill(pi,ox,ox+p.width);
+    let hint=0,ship=0;partOf.fill(pi,ox,ox+p.width);
     const found=[];
     p.map.forEach((row,j)=>{
       if(row.length>p.width)console.warn('Level part too wide:',p.name,j,row.length);
@@ -1108,7 +1845,7 @@ function buildLevel(){
       if(tileOf[ch]){tiles[ty*LW+tx]=tileOf[ch];if(ch==='-'&&!(pi in bridgeX))bridgeX[pi]=tx;
         if(ch==='D'){const d=doors[pi]=doors[pi]||{x:tx*T,y:ty*T,h:0,list:[]};d.y=Math.min(d.y,ty*T);d.h+=T;d.list.push(ty*LW+tx);}}
       else if(ch==='P'){start.x=cx-5;start.y=by-24;}
-      else if(ch==='Z')boss={part:pi,x:cx,floor:by,tx,ty};
+      else if(ch==='Z')boss={part:pi,kind:p.boss,x:cx,floor:by,tx,ty};
       else if(ch==='C')add('crate',14,14,{st:'idle'});
       else if(ch==='u')add('urn',12,15,{st:'walk',dir:-1,foe:1});
       else if(ch==='m')add('mask',14,12,{st:'walk',dir:-1,foe:1});
@@ -1122,6 +1859,9 @@ function buildLevel(){
       else if(ch==='S')add('seal',24,24,{y:by-20,hy:by-20});
       else if(ch==='G')add('gate',48,64,{});
       else if(ch==='M')add('mover',46,8,{x:tx*T+1,hx:tx*T+1,y:ty*T,hy:ty*T,move:(p.move||5)*T});
+      else if(ch==='V'){const q=(p.ships||[])[ship++]||{};add('mover',(q.w||6)*T-2,8,{deck:1,x:tx*T+1,hx:tx*T+1,y:ty*T,hy:ty*T,move:(q.move||0)*T,rise:(q.rise||0)*T,ph:(q.at||0)*Math.PI*2,rate:q.rate||PHYS.SHIP_RATE});}
+      else if(ch==='r')add('barrel',14,15,{st:'walk',dir:-1,foe:1});
+      else if(ch==='k')add('kite',16,12,{st:'walk',dir:-1,foe:1,act:0});
       else if(ch==='i')add('hint',12,16,{text:p.hints[hint++]||''});
       else if('cas'.includes(ch))decor.push({k:ch,x:cx,y:by});
     }
@@ -1144,7 +1884,7 @@ function buildLevel(){
    Also adds the crystals that will fall in there: they are crates that wait for their turn */
 function measureArena(b,tiles,ents){
   const scan=(ty,s)=>{let tx=b.tx;while(!isSolid(tiles[ty*LW+tx]))tx+=s;return(s<0?tx+1:tx)*T;};
-  for(let i=0;i<6;i++)ents.push({id:ents.length,k:'crate',gem:1,x:b.x,y:-99,w:14,h:14,vx:0,vy:0,part:b.part,hx:b.x,hy:-99,st:'gone',t:0});
+  for(let i=0;i<6;i++)ents.push({id:ents.length,k:'crate',gem:1,keg:b.kind==='captain'?1:0,x:b.x,y:-99,w:14,h:14,vx:0,vy:0,part:b.part,hx:b.x,hy:-99,st:'gone',t:0});
   return{...b,x0:scan(b.ty,-1),x1:scan(b.ty,1),l:scan(b.ty-4,-1),r:scan(b.ty-4,1)};
 }
 loadLevel(0);
@@ -1152,9 +1892,10 @@ loadLevel(0);
 function newGame(form=1){                 // form: the one Yeetus starts the level in
   const s=BASE.start,G={t:0,time:0,tiles:BASE.tiles.slice(),ents:BASE.ents.map(e=>({...e})),
     hero:{x:s.x,y:s.y,w:10,h:24,vx:0,vy:0,dir:1,ground:false,coyote:0,jbuf:0,ybuf:0,cut:false,held:-1,ride:-1,
-      safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,slam:0,slamT:0,slamOk:false,pow:0,orbT:0,abuf:0,pa:false,pj:false,py:false,idle:0},
+      safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,slam:0,slamT:0,slamOk:false,pow:0,orbT:0,abuf:0,glide:0,air:0,blow:0,gustT:0,pa:false,pj:false,py:false,idle:0},
     orbs:[],cp:{x:s.x,y:s.y},lit:{},crumble:{},plate:{},door:{},shards:0,idols:[0,0,0],yeets:0,coins:0,loot:[],toss:[],
     mode:'play',mt:0,stop:0,shake:0,slow:0,
+    gift:LEVEL.chapter>1,                   // the golem's piece of the cloak: gliding, and energy balls in a stream
     boss:null,talk:null,mighty:-1,met:false,snap:null};      // boss: section 14; met: he has talked to it; snap: how everything was at the fire in front of its hall
   if(BASE.arena){const p=BASE.arena.part;G.boss=newBoss();G.door[p]=1;for(const i of BASE.doors[p].list)G.tiles[i]=TILE.DOORWAY;}
   return G;
@@ -1229,7 +1970,10 @@ function stepGame(G,inp){
 const SLOW=.3;                            // speed of the world while G.slow runs
 
 function stepWorld(G,dt){
-  for(const e of G.ents)if(e.k==='mover'){
+  for(const e of G.ents)if(e.deck){
+    const k=.5-.5*Math.cos(G.t*e.rate+e.ph),x=e.hx+e.move*k,y=e.hy+e.rise*k,dx=x-e.x,dy=y-e.y;e.x=x;e.y=y;
+    for(const c of[G.hero,...G.ents])if(c.ride===e.id&&(c===G.hero||(c.k==='crate'&&c.st==='idle')||(c.foe&&(c.st==='walk'||c.st==='stun')))){moveX(G,c,dx);if(boxFree(G,c.x,c.y+dy,c.w,c.h))c.y+=dy;}
+  }else if(e.k==='mover'){
     const x=e.hx+e.move*(.5-.5*Math.cos(G.t*1.35)),dx=x-e.x;e.x=x;
     if(G.hero.ride===e.id)moveX(G,G.hero,dx);
     for(const c of G.ents)if(c.ride===e.id&&c.k==='crate'&&c.st==='idle')moveX(G,c,dx);
@@ -1285,12 +2029,22 @@ function stepHero(G,inp,dt){
   h.slamOk=!g&&!stunned&&canSlam(G,h,want);
   if(jp&&h.slamOk){h.slam=1;h.slamT=P.SLAM_HANG;h.jbuf=0;h.cut=false;sfx('dive');}
   if(h.slam){ax=0;h.vx=0;}
+  // --- glide: jump still held while falling, hands free
+  h.gustT-=dt;
+  const cx=Math.floor((h.x+h.w/2)/T),gust=tileAt(G,cx,Math.floor((h.y+12)/T));h.blow=gust===TILE.GUSTR?1:gust===TILE.GUSTL?-1:G.boss&&G.boss.gale||0;
+  if(g||h.slide||h.wind)h.air=P.GLIDE_TIME;
+  {const was=h.glide;
+    h.glide=G.gift&&P.GLIDE_ON&&inp.jump&&!g&&!h.slam&&!h.slide&&!h.wind&&h.held<0&&!stunned&&(h.air>0||h.blow)&&(was?h.vy>-90:h.vy>P.GLIDE_FROM)?1:0;
+    if(h.glide&&!was)sfx('glide');}
+  const riding=h.glide&&h.blow;if(riding)h.gustT=P.GUST_KEEP;
   if(h.jbuf>0&&h.coyote<=0&&!g&&h.wCoy>0&&h.vy>-70){
     const x=h.wSide>0?h.x+h.w:h.x;
     h.vy=-P.WALL_JUMP_Y;h.vx=-h.wSide*P.WALL_JUMP_X;h.dir=-h.wSide;h.lock=P.WALL_LOCK;h.jbuf=0;h.wCoy=0;h.wStick=0;h.slide=0;h.cut=true;h.jumpT=.12;
     ax=0;burst(x,h.y+h.h-6,5,[C.s4,C.cream],55,-10);sfx('kick');
   }
-  if(ax){
+  if(riding){h.vx=approach(h.vx,h.blow*P.GUST_RIDE*(ax===-h.blow?P.GUST_AGAINST:1),P.GUST_ACCEL*dt);h.dir=h.blow;}
+  else if(h.gustT>0&&!g&&h.lock<=0&&Math.abs(h.vx)>P.RUN_SPEED&&ax!==-Math.sign(h.vx)&&!h.slam)h.vx=approach(h.vx,0,(ax?90:420)*dt);        // still carried by the wind he left
+  else if(ax){
     h.dir=ax;
     const turn=h.vx*ax<0;
     h.vx=approach(h.vx,ax*P.RUN_SPEED*fast,dt*(turn?(g?P.RUN_TURN:P.AIR_TURN):(g?P.RUN_ACCEL:P.AIR_ACCEL)));
@@ -1312,7 +2066,10 @@ function stepHero(G,inp,dt){
     else if(h.slide){                                    // friction: ease into the slow slide
       h.vy=h.vy>P.WALL_SLIDE?approach(h.vy,P.WALL_SLIDE,P.WALL_BRAKE*dt):Math.min(P.WALL_SLIDE,h.vy+gr*dt);h.cut=false;h.dir=h.slide;h.top=h.y;
       if(G.t-(h.slideT||-1)>.13){h.slideT=G.t;sfx('scrape');dust(h.slide>0?h.x+h.w:h.x,h.y+6,1);}
-    }else h.vy=Math.min(P.MAX_FALL,h.vy+gr*dt);}
+    }else if(riding){h.vy=approach(h.vy,-6,P.GUST_ACCEL*dt);h.air=Math.max(h.air,P.GLIDE_TIME*.6);}
+    else if(h.glide&&h.vy>P.GLIDE_FALL-1){h.vy=approach(h.vy,P.GLIDE_FALL,P.GLIDE_BRAKE*dt);h.air-=dt;}
+    else h.vy=Math.min(P.MAX_FALL,h.vy+gr*dt);}
+  if(h.blow&&!riding&&!h.slide&&!h.slam&&!stunned)moveX(G,h,h.blow*P.GUST_PUSH*dt);
   if(h.vy<0)headBox(G);
   // --- move
   if(moveX(G,h,h.vx*dt,h.pow>0?1:P.LEDGE_NUDGE))h.vx=0;
@@ -1345,7 +2102,7 @@ function stepHero(G,inp,dt){
     }
   }
   if(h.held>=0)carry(G,dt);
-  if(h.abuf>0&&!stunned&&!h.slam&&h.form===3)useAbility(G);
+  if((h.abuf>0||(G.gift&&h.pow>0&&inp.ability))&&!stunned&&!h.slam&&h.form===3)useAbility(G);
   // --- thorns, falling out of the sky
   const y1=h.y+h.h;
   for(let tx=Math.floor((h.x+1)/T);tx<=Math.floor((h.x+h.w-1)/T);tx++){
@@ -1447,15 +2204,15 @@ function evolveHero(G){
 function dropForm(G){if(G.hero.form<=1)return false;setForm(G,G.hero.form-1);return true;}
 /* The form he takes into the next level: a used ability is spent */
 const formAfter=h=>h.pow>0?2:h.form;
-/* ---- the ability of form 3: the first press switches it on, every press after that throws an energy ball ---- */
+/* ---- the ability of form 3: the first press switches it on, every press after that throws an energy ball. From chapter 2 on, holding the button fires without a pause ---- */
 function useAbility(G){
   const h=G.hero,P=PHYS;
   if(h.pow<=0){
     h.abuf=0;h.pow=P.POWER_TIME;h.orbT=.12;G.stop=.12;G.shake=3;sfx('power');
     burst(h.x+5,h.y+10,26,[C.aqua,C.cream,'#b57bff',C.gold],150,-30);return;
   }
-  if(h.orbT>0||G.orbs.length>=P.ORB_MAX)return;            // the press is remembered for a moment
-  h.abuf=0;h.orbT=P.ORB_EVERY;const d=h.slide?-h.slide:h.dir,o={w:8,h:8,x:h.x+1,y:h.y+7,vx:d*P.ORB_X,vy:P.ORB_Y,t:0,ride:-1};
+  if(h.orbT>0||(!G.gift&&G.orbs.length>=P.ORB_MAX))return;            // the press is remembered for a moment
+  h.abuf=0;h.orbT=G.gift?P.ORB_STREAM:P.ORB_EVERY;const d=h.slide?-h.slide:h.dir,o={w:8,h:8,x:h.x+1,y:h.y+7,vx:d*P.ORB_X,vy:P.ORB_Y,t:0,ride:-1};
   if(boxFree(G,o.x+d*8,o.y,8,8))o.x+=d*8;
   G.orbs.push(o);if(h.held<0)h.throwT=Math.max(h.throwT,.12);sfx('orb');
 }
@@ -1480,7 +2237,7 @@ function stepOrbs(G,dt){
 }
 function hurt(G,dir){
   const h=G.hero;if(h.safeT>0||G.mode!=='play')return;
-  const alive=dropForm(G);h.safeT=PHYS.SAFE_TIME;h.vx=-dir*PHYS.HURT_X;h.vy=-PHYS.HURT_Y;h.cut=false;h.slam=0;h.ground=false;
+  const alive=dropForm(G);h.safeT=PHYS.SAFE_TIME;h.vx=-dir*PHYS.HURT_X;h.vy=-PHYS.HURT_Y;h.cut=false;h.slam=0;h.glide=0;h.gustT=0;h.ground=false;
   if(h.held>=0){const e=G.ents[h.held];release(G,-dir*40,-90,e.foe?'stun':'idle');}
   G.stop=.07;G.shake=3;sfx('hurt');burst(h.x+5,h.y+8,8,[C.aqua,C.teal,C.cream],90,-40);
   if(!alive)leave(G,true);
@@ -1497,7 +2254,7 @@ function comeBack(G){
     Object.assign(G,{cp,t,time,yeets});backToFire(G,snap);     // lost to the boss: on from the fire
   }
   const h=G.hero,p=G.cp;
-  Object.assign(h,{x:p.x,y:p.y,top:p.y,vx:0,vy:0,ground:true,held:-1,ride:-1,slide:0,wCoy:0,lock:0,slam:0,slamOk:false,safeT:PHYS.SAFE_TIME-.3,jbuf:0,ybuf:0,cut:false});
+  Object.assign(h,{x:p.x,y:p.y,top:p.y,vx:0,vy:0,ground:true,held:-1,ride:-1,slide:0,wCoy:0,lock:0,slam:0,glide:0,gustT:0,slamOk:false,safeT:PHYS.SAFE_TIME-.3,jbuf:0,ybuf:0,cut:false});
   G.mode='play';G.mt=0;sfx('back');
 }
 function vanish(e){e.st='gone';e.t=0;e.vx=e.vy=0;e.ride=-1;}
@@ -1510,7 +2267,7 @@ function stepWin(G,dt){
 }
 
 function shatter(G,e){
-  const cols=e.gem?LOOK.decor.gems[e.id%3]:e.k==='crate'?[C.wood0,C.wood1,C.wood2,C.gold]:e.k==='urn'?[C.clay0,C.clay1,C.clay2,C.gold]:e.k==='jar'?[C.s1,C.s2,C.orange,C.gold]:[C.s2,C.s3,C.s4,e.k==='thorn'?C.m2:C.aqua];
+  const cols=e.keg?[C.gold,C.orange,C.coral,'#6c3a50']:e.gem?LOOK.decor.gems[e.id%3]:e.k==='crate'?[C.wood0,C.wood1,C.wood2,C.gold]:e.k==='urn'?[C.clay0,C.clay1,C.clay2,C.gold]:e.k==='jar'?[C.s1,C.s2,C.orange,C.gold]:e.k==='barrel'?[C.wood0,C.wood1,C.wood2,C.aqua]:e.k==='kite'?['#e8483c','#ffd04c',C.cream,'#2c6cc8']:[C.s2,C.s3,C.s4,e.k==='thorn'?C.m2:C.aqua];
   burst(e.x+e.w/2,e.y+e.h/2,14,cols,130,-70);vanish(e);sfx(e.k==='crate'&&!e.gem?'crack':'smash');
 }
 /* Breaks the box in this tile, whatever hit it, and hands out what is inside. False when there is no box. */
@@ -1588,12 +2345,13 @@ function stepThings(G,dt){
       h.vy=-P.DRUM;h.cut=false;h.slam=0;h.ground=false;h.coyote=0;h.jbuf=0;h.jumpT=.12;h.y=Math.min(h.y,e.y-h.h);e.t=0;sfx('drum');dust(e.x+13,e.y+2,5);}break;
     case'ember':stepEmber(G,e,dt);break;
     case'crate':stepCrate(G,e,dt);break;
-    case'urn':case'mask':case'thorn':case'jar':stepFoe(G,e,dt);break;
+    case'urn':case'mask':case'thorn':case'jar':case'barrel':case'kite':stepFoe(G,e,dt);break;
     }
     if(e.st==='thrown')stepThrown(G,e);
   }
 }
 function stepCrate(G,e,dt){
+  if(e.keg&&stepKeg(G,e,dt))return;
   if(e.st==='held')return;
   if(e.gem&&e.st==='drop'){stepDrop(G,e,dt);return;}
   if(e.st==='gone'){
@@ -1645,8 +2403,8 @@ function puff(e){vanish(e);burst(e.x+3,e.y+3,6,[C.orange,C.gold,C.coral],55,-25)
 function stepFoe(G,e,dt){
   const h=G.hero,P=PHYS;
   if(e.st==='held')return;
-  if(e.st==='gone'){                                // only Maskwings come back, away from Yeetus
-    if(e.k==='mask'&&e.t>5&&Math.abs(h.x-e.hx)>150)Object.assign(e,{x:e.hx,y:e.hy,vx:0,vy:0,st:'walk',t:0});
+  if(e.st==='gone'){                                // only flying ones come back, away from Yeetus
+    if((e.k==='mask'||e.k==='kite')&&e.t>5&&Math.abs(h.x-e.hx)>150)Object.assign(e,{x:e.hx,y:e.hy,vx:0,vy:0,st:'walk',t:0,act:0});
     return;
   }
   if(e.st==='thrown'){
@@ -1670,6 +2428,16 @@ function stepFoe(G,e,dt){
     const a=G.t*1.5+e.id,tx=e.hx+Math.sin(a)*26,ty=e.hy+Math.sin(a*2)*7;
     if(Math.abs(e.x-h.x)<150&&Math.floor(G.t*2.2)!==Math.floor((G.t-dt)*2.2))sfx('flap');
     e.dir=Math.cos(a)>0?1:-1;e.x+=(tx-e.x)*Math.min(1,dt*3);e.y+=(ty-e.y)*Math.min(1,dt*3);
+  }else if(e.k==='kite'){                         // hovers, shakes, dives through where Yeetus was, flies home
+    if(e.act===2){
+      const u=Math.min(1,e.t/P.SWOOP_TIME);e.x=e.sx+(e.tx-e.sx)*2*u;e.y=e.sy+(e.ty-e.sy)*Math.sin(u*Math.PI);e.dir=Math.sign(e.tx-e.sx)||1;
+      if(u>=1){e.act=0;e.t=-.6;}
+    }else{
+      const a=G.t*1.3+e.id,tx=e.hx+Math.sin(a)*18,ty=e.hy+Math.sin(a*2)*6,far=Math.hypot(tx-e.x,ty-e.y),v=Math.min(1,95*dt/Math.max(1,far));
+      if(e.act===1){if(e.t>P.SWOOP_WARN){e.act=2;e.t=0;e.sx=e.x;e.sy=e.y;sfx('swish');}}
+      else{e.x+=(tx-e.x)*v;e.y+=(ty-e.y)*v;const d=h.x+5-e.x-8;if(Math.abs(d)>2)e.dir=Math.sign(d);
+        if(e.t>1.1&&far<14&&Math.abs(d)<118&&h.y-e.y>4&&h.y-e.y<120&&G.mode==='play'){e.act=1;e.t=0;e.tx=e.x+Math.max(-78,Math.min(78,d));e.ty=Math.min(h.y+6,e.y+112);sfx('kite');}}
+    }
   }else if(e.k==='jar'){                          // stays put, glows, then lobs an ember at Yeetus
     e.vy=Math.min(P.MAX_FALL,e.vy+P.THROW_GRAVITY*dt);if(moveY(G,e,e.vy*dt)===1)e.vy=0;
     const d=h.x+5-e.x-7,b=G.ents[e.id+1];
@@ -1680,19 +2448,19 @@ function stepFoe(G,e,dt){
     }
   }else{
     let sp=e.k==='urn'?26:22;
-    if(e.k==='urn'&&Math.abs(e.x-h.x)<130&&Math.floor(G.t*3)!==Math.floor((G.t-dt)*3))sfx('clink');
+    if((e.k==='urn'||e.k==='barrel')&&Math.abs(e.x-h.x)<130&&Math.floor(G.t*3)!==Math.floor((G.t-dt)*3))sfx('clink');
     if(e.rage>0&&e.rage<1.02&&Math.floor(G.t*11)!==Math.floor((G.t-dt)*11))sfx('stomp');
-    if(e.k==='thorn'){                              // sees Yeetus, stamps, then charges
+    if(e.k==='thorn'||e.k==='barrel'){                // sees Yeetus, stamps, then charges
       const see=Math.abs(h.y+h.h-e.y-e.h)<26&&Math.abs(h.x-e.x)<104;
       e.rage=e.rage||0;
       if(e.rage<=0&&see&&(h.x-e.x)*e.dir>0&&e.t>1){e.rage=1.5;e.t=0;sfx('growl');}
-      if(e.rage>0){e.rage-=dt;sp=e.rage>1.02?0:118;if(e.rage<=0)e.t=0;}
+      if(e.rage>0){e.rage-=dt;sp=e.rage>1.02?0:e.k==='barrel'?P.ROLL_SPEED:118;if(e.rage<=0)e.t=0;}
     }
     e.vy=Math.min(P.MAX_FALL,e.vy+P.THROW_GRAVITY*dt);
     const wall=moveX(G,e,e.dir*sp*dt),on=moveY(G,e,e.vy*dt)===1;if(on)e.vy=0;
     if(on){
       const ax=e.dir>0?e.x+e.w+1:e.x-1,tx=Math.floor(ax/T),ty=Math.floor((e.y+e.h+2)/T);
-      const floor=isSolid(tileAt(G,tx,ty))||isLedge(G,tx,ty);
+      const s=e.ride>=0?G.ents[e.ride]:null,floor=isSolid(tileAt(G,tx,ty))||isLedge(G,tx,ty)||(s&&s.deck&&ax>s.x+3&&ax<s.x+s.w-3);
       if(wall||!floor||tileAt(G,tx,ty-1)===5){e.dir*=-1;if(e.rage>0){e.rage=0;e.t=0;}}
     }
     if(e.y>LH*T+30){vanish(e);return;}
@@ -1701,7 +2469,7 @@ function stepFoe(G,e,dt){
   if(G.mode!=='play'||!overlap(h,e,-1))return;
   const above=h.vy>0&&h.y+h.h-e.y<11;
   if(above&&e.k!=='thorn'){
-    e.st='stun';e.t=0;e.vx=0;e.vy=e.k==='mask'?0:-60;
+    e.st='stun';e.t=0;e.vx=0;e.vy=e.k==='mask'?0:-60;if(e.act)e.act=0;
     h.vy=-(h.pj?P.BOP_HELD:P.BOP);h.cut=h.pj;h.y=e.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;
     G.stop=.045;sfx('bop');burst(e.x+e.w/2,e.y,6,[C.cream,C.gold],70,-10);
   }else hurt(G,Math.sign(e.x+e.w/2-h.x-h.w/2)||1);
@@ -1751,6 +2519,38 @@ const SONGS=[{                            // one tune per level
         'A5 1 C6 1 F6 2 E6 1 C6 1 A5 2|G5 1 C6 1 E6 2 D6 1 C6 1 G5 2|A5 1 E5 1 C#5 1 E5 1 A5 2 C#6 2|E6 4 C#6 2 A5 2').split('|'),
   chords:'D- D- F+ C+ D- D- G- A+ F+ C+ G- D- F+ C+ A+ A+'.split(' '),
   bass:[0,-1,0,7,-1,0,12,7]
+},{
+  bpm:132,                                 // a fresh breeze, for the docks
+  lead:('A4 1 D5 1 F#5 1 A5 2 F#5 1 E5 2|G5 2 F#5 1 E5 1 D5 2 B4 2|C5 1 E5 1 G5 2 E5 1 D5 1 C5 2|D5 3 E5 1 F#5 4|'+
+        'B5 2 A5 1 F#5 1 D5 2 F#5 2|G5 2 B5 2 D6 2 B5 2|A5 1 G5 1 E5 2 C5 2 E5 2|A5 3 C#6 1 E6 4|'+
+        'D6 2 A5 1 F#5 1 A5 2 D6 2|E6 1 D6 1 B5 2 G5 4|C6 2 G5 1 E5 1 G5 2 C6 2|B5 1 A5 1 G5 2 D5 4|'+
+        'F#5 1 B5 1 D6 2 C#6 1 B5 1 F#5 2|G5 1 B5 1 E6 2 D6 1 B5 1 G5 2|A5 2 E5 1 A5 1 C#6 2 E6 2|D6 5 - 3').split('|'),
+  chords:'D+ G+ C+ D+ B- G+ A- A+ D+ G+ C+ G+ B- E- A+ D+'.split(' '),
+  bass:[0,-1,7,0,-1,7,12,7]
+},{
+  bpm:122,                                 // haggling and hurrying, for the market
+  lead:('E5 1 F5 1 G#5 2 F5 1 E5 1 B4 2|C5 1 D5 1 E5 2 D5 1 C5 1 A4 2|F5 1 A5 1 C6 1 A5 1 G5 1 F5 1 E5 2|E5 3 D#5 1 E5 4|'+
+        'G#5 1 A5 1 B5 2 A5 1 G#5 1 E5 2|A5 2 C6 1 B5 1 A5 2 E5 2|D5 1 F5 1 A5 2 G5 1 F5 1 D5 2|B4 1 D5 1 G#5 2 E5 4|'+
+        'A5 1 - 1 A5 1 B5 1 C6 2 A5 2|G5 1 - 1 G5 1 A5 1 B5 2 G5 2|F5 1 - 1 F5 1 G5 1 A5 2 C6 2|B5 1 A5 1 G#5 1 F5 1 E5 4|'+
+        'C6 2 B5 1 A5 1 E5 2 C5 2|D5 1 E5 1 F5 2 A5 1 F5 1 D5 2|E5 1 G#5 1 B5 1 D6 1 C6 1 B5 1 G#5 2|A5 5 - 3').split('|'),
+  chords:'E+ A- F+ E+ E+ A- D- E+ A- G+ F+ E+ A- D- E+ A-'.split(' '),
+  bass:[0,-1,0,7,0,-1,12,7]
+},{
+  bpm:142,                                 // high and wide, for the kites
+  lead:('G4 1 D5 1 G5 2 A5 1 B5 1 A5 2|B5 3 A5 1 F#5 4|E5 1 G5 1 B5 2 C6 1 B5 1 G5 2|A5 5 - 1 G5 1 A5 1|'+
+        'B5 2 D6 2 B5 1 A5 1 G5 2|A5 3 C#6 1 E6 4|D6 2 B5 1 G5 1 E5 2 G5 2|F#5 3 A5 1 D6 4|'+
+        'E6 3 D6 1 B5 2 G5 2|D6 3 C6 1 A5 4|C6 3 B5 1 G5 2 E5 2|B5 3 A5 1 G5 4|'+
+        'E5 1 G5 1 C6 1 E6 1 D6 2 C6 2|D6 1 B5 1 G5 1 B5 1 D6 4|C6 1 A5 1 F#5 1 A5 1 C6 2 D6 2|B5 1 A5 1 G5 3 - 3').split('|'),
+  chords:'G+ B- E- D+ G+ A+ E- D+ E- D+ C+ G+ C+ G+ D+ G+'.split(' '),
+  bass:[0,-1,-1,7,12,-1,7,-1]
+},{
+  bpm:146,                                 // swaggering, for the fleet
+  lead:('D5 2 D5 1 F5 1 A5 2 F5 2|E5 2 C5 1 E5 1 G5 4|F5 2 D5 1 F5 1 A#5 2 A5 2|A5 3 G5 1 E5 2 C#5 2|'+
+        'D5 1 E5 1 F5 1 G5 1 A5 2 D6 2|C6 2 A5 1 F5 1 C5 4|G5 1 A5 1 A#5 2 G5 1 F5 1 D5 2|E5 2 G5 2 C#6 4|'+
+        'D6 2 D6 1 C6 1 A5 2 F5 2|C6 2 C6 1 A#5 1 G5 2 E5 2|A#5 2 A5 1 G5 1 F5 2 D5 2|A5 1 A#5 1 A5 1 G5 1 E5 4|'+
+        'F5 1 A5 1 D6 2 E6 1 D6 1 A5 2|G5 1 A#5 1 D6 2 C6 1 A#5 1 G5 2|A5 1 G5 1 E5 1 C#5 1 E5 2 A5 2|D5 1 A5 1 D6 3 - 3').split('|'),
+  chords:'D- C+ A#+ A+ D- F+ G- A+ D- C+ A#+ A+ D- G- A+ D-'.split(' '),
+  bass:[0,0,-1,0,7,-1,12,-1]
 }];
 /* The villain's theme, for the opening story and for fights. 26 bars: intro (i, played once), riff (a), stare (m), slow (s), riff (a),
    hero's answer (b). The scenes of the story are cut to these bars, so keep the order and the lengths.
@@ -1812,7 +2612,7 @@ const Snd=(()=>{
       if(o.roll!==undefined)for(let i=o.roll;i<8;i+=.5)events.push([b*8+i,'snare',.25+.75*(i-o.roll)/(8-o.roll)]);
       if(o.long)for(let i=0;i<16;i++)events.push([b*8+i/2,'arp',top+[0,third,fifth,12,fifth+12,12,fifth,third][i%8],.5]);
     });
-    else SONG.chords.forEach((c,b)=>{const r=N[c[0]],mi=c[1]==='-'?3:4;
+    else SONG.chords.forEach((c,b)=>{const r=N[c.slice(0,-1)],mi=c.slice(-1)==='-'?3:4;
       SONG.bass.forEach((s,i)=>{if(s>=0)events.push([b*8+i,'bass',36+r+s,1]);});
       for(let i=0;i<16;i++)events.push([b*8+i/2,'arp',60+r+[0,mi,7,12][i%4]-(r>7?12:0),.5]);
       if(SONG.calm)return;                 // the story tunes have no drums
@@ -1884,7 +2684,9 @@ const Snd=(()=>{
     plate:()=>{tone({type:'tri',f:140,to:80,dur:.08,vol:.5});hiss({f:1200,dur:.04,vol:.3});},
     plateUp:()=>{tone({type:'tri',f:90,to:150,dur:.08,vol:.4});hiss({f:900,dur:.03,vol:.2});},
     door:()=>{hiss({kind:'lowpass',f:420,to:220,t:at(.05),dur:.35,vol:.6});tone({type:'tri',f:70,to:55,t:at(.05),dur:.28,vol:.4});},
+    glide:()=>{hiss({f:500,to:2600,dur:.2,vol:.4});tone({type:'tri',f:240,to:420,dur:.14,vol:.18});},
     // --- enemies
+    kite:()=>{for(let i=0;i<4;i++)hiss({f:1500+i*120,to:900,t:at(i*.09),dur:.06,vol:.35});tone({type:'thin',f:1650,to:1980,dur:.3,vol:.07});},
     spit:()=>{hiss({f:600,to:2400,dur:.16,vol:.35});tone({type:'tri',f:240,to:420,dur:.1,vol:.3});},
     sizzle:()=>hiss({kind:'highpass',f:3800,dur:.18,vol:.14}),
     bop:()=>{tone({type:'tri',f:560,to:150,dur:.13,vol:.6});tone({type:'pulse',f:380,to:900,t:at(.04),dur:.11,vol:.15});hiss({f:2400,dur:.04,vol:.25});},
@@ -1934,6 +2736,19 @@ const Snd=(()=>{
     thorns:()=>{for(let i=0;i<6;i++)tone({type:'thin',f:700+i*260,to:1400+i*330,t:at(i*.018),dur:.07,vol:.14});hiss({f:900,to:5200,dur:.16,vol:.55});tone({type:'tri',f:120,to:50,dur:.16,vol:.6});},
     crumbleBig:()=>{hiss({kind:'lowpass',f:1500,to:90,dur:1.5,vol:.9});for(let i=0;i<9;i++)tone({type:'tri',f:(150-i*9)*vary(),to:40,t:at(i*.12+(i%3)*.03),dur:.13,vol:.55-i*.03});},
     blipStone:()=>{tone({type:'tri',f:104*vary(),to:74,dur:.05,vol:.34});tone({type:'pulse',f:98,to:80,dur:.04,vol:.07});},
+    // --- Captain Skarl
+    boot:()=>{const v=vary();tone({type:'tri',f:130*v,to:58,dur:.09,vol:.6});hiss({f:420*v,to:200,dur:.06,vol:.35});},
+    capLaugh:()=>[196,220,185,208,165,147].forEach((f,i)=>{tone({type:'pulse',f:f*1.15,to:f*.82,t:at(i*.11),dur:.09,vol:.24});tone({type:'tri',f:f*.5,to:f*.4,t:at(i*.11),dur:.09,vol:.3});}),
+    capHit:()=>{tone({type:'tri',f:240,to:52,dur:.24,vol:.8});tone({type:'pulse',f:330,to:120,t:at(.04),dur:.3,vol:.24});hiss({f:2600,to:500,dur:.2,vol:.5});tone({type:'thin',f:1760,to:1320,t:at(.05),dur:.16,vol:.12});},
+    fuse:()=>{for(let i=0;i<6;i++)hiss({kind:'highpass',f:3600+i*300,t:at(i*.05),dur:.05,vol:.16});},
+    tick:()=>{tone({type:'thin',f:1480,to:1320,dur:.03,vol:.14});},
+    cannon:()=>{tone({type:'tri',f:170,to:34,dur:.32,vol:.9});hiss({kind:'lowpass',f:2200,to:120,dur:.36,vol:.8});},
+    kaboom:()=>{tone({type:'tri',f:140,to:30,dur:.4,vol:.8});hiss({kind:'lowpass',f:2800,to:90,dur:.55,vol:.9});for(let i=0;i<4;i++)hiss({f:900+i*300,t:at(.08+i*.06),dur:.05,vol:.25});},
+    blade:()=>{hiss({kind:'highpass',f:3000,to:7200,dur:.16,vol:.35});tone({type:'thin',f:1760,to:2640,dur:.2,vol:.12});},
+    stuck:()=>{tone({type:'tri',f:210,to:60,dur:.14,vol:.8});for(let i=0;i<5;i++)tone({type:'thin',f:620+(i&1)*60,t:at(.05+i*.05),dur:.05,vol:.16-i*.025});},
+    propeller:()=>{for(let i=0;i<4;i++)hiss({f:360+i*40,to:220,t:at(i*.05),dur:.04,vol:.22});},
+    gale:()=>{hiss({f:420,to:1700,dur:1.2,vol:.5,rise:1});hiss({f:900,to:2600,dur:1.1,vol:.2,rise:1});},
+    blipCap:()=>{tone({type:'pulse',f:150*vary(),to:122,dur:.04,vol:.16});},
     // --- opening story
     chest:()=>{for(let i=0;i<4;i++)tone({type:'thin',f:120+i*14,to:96+i*20,t:at(i*.07),dur:.07,vol:.2});tone({type:'tri',f:96,to:60,dur:.2,vol:.5});run([440,587.3,880,1174.7,1760],.07,{type:'thin',vol:.16,t:at(.25)});},
     swoop:()=>{hiss({f:420,to:3600,dur:.42,vol:.45});tone({type:'tri',f:160,to:620,dur:.4,vol:.25});},
@@ -1954,8 +2769,8 @@ const Snd=(()=>{
     blip:()=>tone({type:'thin',f:620*vary(),dur:.022,vol:.1}),
     blipLow:()=>tone({type:'tri',f:190*vary(),to:150,dur:.035,vol:.22})
   };
-  const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:0.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4};                          // loudness of each effect, set by measuring them against the music
-  const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25,roar:.6,golemHit:.3,gemBreak:.5,crumbleBig:1};     // music steps back for these
+  const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:0.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4,glide:1.09,kite:1.22,boot:0.96,capLaugh:0.72,capHit:0.65,fuse:2.43,tick:7.74,cannon:0.48,kaboom:0.55,blade:4.39,stuck:0.63,propeller:2.85,gale:0.5,blipCap:3.84};                          // loudness of each effect, set by measuring them against the music
+  const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25,roar:.6,golemHit:.3,gemBreak:.5,crumbleBig:1,kaboom:.3,capHit:.3,capLaugh:.5};     // music steps back for these
   /* iPhones silence web sound when the ringer switch is off. Asking for the "playback"
      kind of sound, plus a silent looping clip for older iOS, makes the game audible. */
   function loud(){
@@ -2010,6 +2825,13 @@ function sfx(n){if(!QUIET)Snd.play(n);}
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 const Art={slabs:[],sky:null,layers:[]};
 const pen=x=>(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h));};
+/* Barrelkin: a barrel with a bad temper. Kitefin: a paper kite with teeth */
+{const rows=['....WWWWWWWW....','...wWWWWWWLLw...','..aaaaaaaaaaaa..','..wWWWWWWWWLLw..','.wWkkkkWkkkkLLw.','.wWkYYkWkYYkLLw.','.wWkYkkWkkYkLLw.','.wWWkkWWWkkWLLw.','.wWWWWWWWWWWLLw.','.wWkkkkkkkkkLLw.','.wWkYkYkYkYkLLw.','..aaaaaaaaaaaa..','..wWWWWWWWWLLw..','...wwwwwwwwww...'],K={w:C.wood0,W:C.wood1,L:C.wood2,a:'#3a5a7c',k:C.ink,Y:'#a8f4e8'};
+SPR.barrel=sprite(rows,K);SPR.barrelZ=sprite(rows.map((r,i)=>i===4?'.wWkWkWkWkWkLLw.':i===5?'.wWWkWWWWkWWLLw.':i===6?'.wWkWkWkWkWkLLw.':i===7?'.wWWWWWWWWWWLLw.':r),K);
+SPR.barrelRoll=(()=>{const c=mk(18,18),f=pen(c2d(c)),D=(R,k)=>{for(let j=-R;j<=R;j++){const q=Math.round(Math.sqrt(R*R+2-j*j));f(9-q,9+j,q*2,1,k);}};D(7,C.wood0);D(6,'#3a5a7c');D(5,C.wood1);f(4,8,10,1,C.wood0);f(8,4,1,10,C.wood0);f(5,5,3,3,C.wood2);f(10,10,3,2,C.wood2);return outline(c);})();
+SPR.kite=[0,1].map(z=>{const c=mk(22,20),f=pen(c2d(c));for(let j=0;j<18;j++){const q=j<7?2+j*1.25:Math.max(0,10-(j-7)*.95);f(11-q,1+j,q,1,j<7?'#ff6c50':'#d83c3c');f(11,1+j,q,1,j<7?'#ffd868':'#f4a834');}
+  f(10,1,1,17,'#8c2438');f(2,8,18,1,'#8c2438');if(z){for(const x of[5,13])for(const[a,b]of[[0,0],[2,0],[1,1],[0,2],[2,2]])f(x+a,4+b,1,1,C.ink);}else{f(4,4,5,4,C.ink);f(12,4,5,4,C.ink);f(5,5,2,2,'#fff6dc');f(13,5,2,2,'#fff6dc');}
+  f(6,10,9,3,C.ink);for(let i=0;i<4;i++)f(7+i*2,10,1,2,'#fff6dc');return outline(c);});}
 function paintSky(w,L){
   const cv=mk(w,VH),x=c2d(cv),bands=L.sky,stops=[0,28,54,80,104,128,152,178];
   const sx=Math.round(w*L.sun[0]),sy=L.sun[1],R=L.sun[2];
@@ -2085,11 +2907,105 @@ const SCENERY={crystal:{
     }else{                                          // crystal cluster with two little mushrooms
       const a=any(K.gems);gem(f,5,0,6,19,.3,a);gem(f,-5,0,6,16,-.35,a);gem(f,0,0,8,29,.02,a);shroom(f,-12,0,4,8,K.stem,any(K.caps));shroom(f,12,0,3,5,K.stem,any(K.caps));
     }
+  },
+  front:paintCaps,
+  land:['moss','ground','wall'],                    // which colors its land has on the map: top, sides, heights
+},
+harbor:{
+  land:['ground','moss','wall'],
+  far(cv,seed,n,p){                                 // piers on floating rocks, ships under sail, balloons and kites
+    const x=c2d(cv),r=rng(seed),f=pen(x),w=cv.width,h=cv.height;
+    for(let i=0;i<n;i++){
+      const cx=Math.round((i+.5)*w/n+(r()-.5)*16),y=Math.round(h*.5+r()*h*.16),c=p.sail[r()*p.sail.length|0],kind=(i+(seed>>3))%3;
+      if(kind===1){flyer(f,cx,y+6,26+(r()*12|0),c,[p.wood,p.rock2,p.rock]);continue;}
+      const L=44+r()*36,x0=Math.round(cx-L/2);
+      for(let k=0;k<L;k+=2){const e=Math.min(k,L-k)/L*2,d=5+e*L*.26+r()*5;f(x0+k,y,2,d,p.rock);if(k>L*.6)f(x0+k,y,2,d*.55,p.rock2);}
+      f(x0-6,y-1,L+12,2,p.lite);f(x0-5,y+1,L+10,1,p.wood);for(const q of[-4,L+2])f(x0+q,y+1,2,9,p.wood);
+      let k=5;while(k<L-14){                        // little houses with pointed roofs
+        const hw=10+(r()*6|0),hh=8+(r()*12|0),q=p.sail[r()*p.sail.length|0];f(x0+k,y-hh,hw,hh,p.rock2);f(x0+k+hw-3,y-hh,3,hh,p.rock);f(x0+k+3,y-hh+3,2,3,p.wood);
+        for(let j=0;j<7;j++)f(x0+k-2+j,y-hh-1-j,hw+4-j*2,1,q[0]);k+=hw+3+(r()*6|0);}
+      if(kind===2){const bx=x0+L*.8,by=y-34-(r()*12|0);balloon(f,bx,by,9,c,p.wood);}
+      else{f(x0+L-7,y-30,2,30,p.wood);for(let j=0;j<5;j++)f(x0+L-5,y-30+j,9-Math.abs(j-2)*2,1,c[0]);}
+    }
+  },
+  decor(f,k,r,K){
+    const any=a=>a[r()*a.length|0],[wl,wm,wd]=K.wood;
+    const post=(x,h)=>{f(x-1,-h,3,h,wm);f(x-1,-h,1,h,wl);f(x+1,-h,1,h,wd);};
+    if(k==='c'){                                    // a mast with a long pennant and a line of flags
+      const h=44+(r()*16|0),c=any(K.cloth),d=any(K.cloth);post(0,h);f(-2,-h-2,5,2,wl);f(-7,-h+13,15,2,wm);f(-7,-h+15,15,1,wd);
+      for(let i=0;i<20;i++){const q=5-i*.22,o=Math.round(Math.sin(i*.5)*1.4);f(2+i,-h+1+o,1,q,i%6<3?c[0]:c[1]);f(2+i,-h+1+o+q,1,1,c[2]);}
+      for(let i=0;i<4;i++){const X=-8-i*5,Y=-h+16+i*8;f(X,Y,5,1,wd);for(let j=0;j<4;j++)f(X+(j>>1),Y+1+j,4-j,1,i%2?c[0]:d[0]);}
+    }else if(k==='a'){                              // a market stall
+      const c=any(K.cloth),d=K.cloth[(K.cloth.indexOf(c)+1)%K.cloth.length];post(-21,30);post(21,30);
+      f(-20,-13,41,3,wl);f(-20,-10,41,10,wm);for(let i=0;i<5;i++)f(-20+i*9,-10,1,10,wd);f(-20,-1,41,1,wd);
+      for(let i=0;i<4;i++){const b=K.gems[(i+1)%3];f(-18+i*10,-17,7,4,wd);for(let j=0;j<3;j++){f(-18+i*10+j*2,-19+(j&1),3,3,b[0]);f(-18+i*10+j*2,-19+(j&1),1,1,b[1]);}}
+      for(let i=0;i<8;i++){const q=i&1?c[1]:c[0];f(-26+i*6.5,-38,7,9,q);f(-26+i*6.5+1,-29,5,2,q);f(-26+i*6.5,-31,7,1,i&1?d[1]:c[2]);}f(-24,-40,48,2,c[2]);
+      f(-3,-27,6,6,wd);f(-2,-26,4,4,d[0]);
+    }else{                                          // barrels, a coil of rope and an anchor
+      const c=any(K.gems),b=(x,w,h)=>{for(let j=0;j<h;j++){const q=w/2+Math.sin((j+.5)/h*3.14)*1.8;f(x-q,-j-1,q*2,1,wm);f(x-q,-j-1,2,1,wl);f(x+q-2,-j-1,2,1,wd);}for(const j of[2,h-3])f(x-w/2-1,-j-1,w+2,1,c[2]);};
+      b(-9,9,14);b(2,9,14);b(-3,8,0);f(9,-4,11,4,wl);f(9,-3,11,1,wd);f(10,-7,9,3,wl);f(10,-6,9,1,wd);
+      f(-19,-15,2,14,c[2]);f(-22,-12,8,2,c[2]);f(-24,-5,2,3,c[2]);f(-23,-2,10,2,c[2]);f(-14,-5,2,3,c[2]);f(-20,-18,4,3,c[2]);
+    }
+  },
+  front(w,h,seed,base,n,c){                         // roofs of the market far below: striped tents with little flags
+    const cv=mk(w,h),x=c2d(cv),f0=pen(x),r=rng(seed),f=(a,b,W,H,k)=>{for(const o of[-w,0,w])f0(a+o,b,W,H,k);};
+    for(const back of[1,0])for(let i=0;i<n;i++){
+      const cx=(i+(back?.5:0)+r()*.3)*w/n,R=24+r()*14|0,H=20+r()*14|0,y=base+(back?-6:10)+r()*8|0,a=back?c[2]:c[0],b=back?c[3]:c[1];
+      f(cx,y-H-9,1,9,c[3]);for(let j=0;j<5;j++)f(cx+1,y-H-9+j,8-Math.abs(j-2)*2,1,back?c[3]:c[2]);
+      for(let j=0;j<H;j++){const u=(j+1)/H,q=Math.round(R*(u*.45+u*u*.55));for(let s=-3;s<3;s++)f(cx+q*s/3,y-H+j,Math.ceil(q/3)+1,1,(s&1)?b:a);}
+      for(let s=-3;s<3;s++){f(cx+R*s/3,y,Math.ceil(R/3),4,(s&1)?b:a);f(cx+R*s/3+2,y+4,Math.ceil(R/3)-4,2,(s&1)?b:a);}
+      f(cx-R+3,y+4,R*2-6,h,c[3]);
+    }
+    f0(0,base+36,w,h,c[3]);return cv;
+  },
+  /* One tile of ground. n: open sides {up, dn, lf, rt} */
+  ground(f,px,py,r,n,deep,M,tx,ty){
+    const base=deep<2?GR[2]:GR[1],line=deep<2?GR[1]:GR[0],hi=deep<2?GR[3]:GR[2];
+    f(px,py,T,T,base);
+    for(const q of[0,8]){const o=((ty*2+(q>>3))&1)?0:8;      // blocks of cut stone
+      if(r()<.45)f(px+(o?0:1),py+q+1,o?8:14,6,hi);if(r()<.25)f(px+o,py+q+3,7,4,line);
+      f(px,py+q+7,T,1,line);f(px+o+7,py+q,1,8,line);f(px,py+q,T,1,hi);f(px+o+7,py+q,1,1,line);}
+    if(deep&&deep<4&&r()<.12){const c=LOOK.decor.gems[r()*3|0];f(px+5,py+3,6,8,GR[0]);f(px+6,py+4,4,6,c[0]);f(px+6,py+4,1,6,c[1]);f(px+5,py+7,6,1,GR[0]);}      // a small window
+    if(n.lf){f(px,py,1,T,GR[0]);f(px+1,py+1,1,T-2,line);}if(n.rt){f(px+15,py,1,T,GR[0]);f(px+13,py+1,2,T-2,deep<3?GR[4]:GR[3]);}
+    if(n.dn){                                       // beams, ropes and lanterns below
+      const W=LOOK.decor.wood;f(px,py+T,T,3,W[1]);f(px,py+T,T,1,W[0]);f(px,py+T+3,T,1,W[2]);
+      if((tx+ty)%3===0){f(px+6,py+T+3,4,9,W[1]);f(px+9,py+T+3,1,9,W[2]);f(px+6,py+T+12,4,1,W[2]);}
+      else if(r()<.4){const l=5+(r()*14|0),c=LOOK.decor.gems[r()*3|0];f(px+8,py+T+3,1,l,W[2]);if(r()<.6){f(px+6,py+T+3+l,5,1,W[2]);f(px+6,py+T+4+l,5,5,c[0]);f(px+7,py+T+5+l,2,2,c[1]);f(px+6,py+T+9+l,5,1,W[2]);}else f(px+7,py+T+3+l,3,3,W[1]);}
+    }
+    if(n.up){                                       // a deck of planks on top
+      f(px,py,T,6,M[1]);f(px,py,T,1,M[3]);f(px,py+1,T,1,M[2]);f(px,py+5,T,1,M[0]);f(px,py+6,T,2,line);
+      const o=tx%3*5;f(px+o,py+1,1,5,M[0]);f(px+o+1,py+1,1,1,M[3]);for(const q of[2,9])if(r()<.5)f(px+q,py+3,4,1,M[2]);f(px+(o+3)%15,py+2,1,1,M[0]);
+      if(n.lf){f(px-2,py,2,6,M[1]);f(px-2,py,2,1,M[3]);f(px-3,py,1,6,GR[0]);}if(n.rt){f(px+16,py,2,6,M[1]);f(px+16,py,2,1,M[3]);f(px+18,py,1,6,GR[0]);}
+    }
+  },
+  /* One tile of wall: painted boards with iron bands */
+  wall(f,px,py,r,n,tx,ty){
+    f(px,py,T,T,WL[2]);for(const q of[0,5,10]){f(px+q,py,1,T,WL[1]);f(px+q+1,py,1,T,WL[3]);if(r()<.3)f(px+q+2,py+(r()*11|0),2,4,WL[1]);}
+    if(ty%4===1){f(px,py+4,T,6,WL[0]);f(px,py+5,T,3,WL[1]);f(px,py+5,T,1,WL[3]);for(const q of[3,11]){f(px+q,py+6,2,2,WL[4]);}}
+    if(n.lf){f(px,py,1,T,WL[0]);}if(n.rt){f(px+14,py,1,T,WL[4]);f(px+15,py,1,T,WL[0]);}
+    if(n.dn)f(px,py+14,T,2,WL[0]);if(n.up){f(px,py,T,3,WL[4]);f(px,py+3,T,1,WL[0]);}
+  },
+  /* A slab: a striped awning */
+  slab(f,px,py,tx,lf,rt){
+    const[a,b,d]=LOOK.decor.cloth[0];f(px,py,T,2,WL[4]);f(px,py+2,T,1,WL[0]);
+    for(let i=0;i<2;i++){const q=i?b:a;f(px+i*8,py+3,8,5,q);f(px+i*8+1,py+8,6,2,q);f(px+i*8+1,py+10,6,1,d);f(px+i*8,py+7,8,1,i?'#d8c4b0':d);}
+    if(lf)f(px,py+2,1,7,WL[0]);if(rt)f(px+15,py+2,1,7,WL[0]);
   }
 }};
+/* A small ship under sail seen from the side, and a balloon. c: cloth and its light stripe, o: wood, light, dark */
+function flyer(f,cx,y,L,c,o){
+  for(let j=0;j<9;j++){const a=L/2-j*1.3-(j>5?2:0);f(cx-a,y+j,a*2+(j<3?4-j:0),1,j<2?o[1]:j>6?o[2]:o[0]);}
+  f(cx-1,y-34,2,34,o[0]);for(let j=0;j<24;j++){const q=Math.sin((j+3)/28*3.14)*L*.36+3;f(cx+2,y-31+j,q,1,(j>>2)&1?c[1]:c[0]);if(j>7)f(cx-2-q*.6,y-31+j,q*.6,1,(j>>2)&1?c[1]:c[0]);}
+  for(let j=0;j<4;j++)f(cx+1,y-38+j,7-Math.abs(j-1)*2,1,c[0]);
+}
+function balloon(f,cx,y,R,c,o){
+  for(let j=-R;j<=R;j++){const q=Math.round(Math.sqrt(R*R-j*j)*(j>0?1-j/R*.25:1));for(let i=-q;i<=q;i++)f(cx+i,y+j,1,1,(Math.floor((i/(q+1)+1)*2.5)&1)?c[1]:c[0]);}
+  f(cx-3,y+R,1,5,o);f(cx+3,y+R,1,5,o);f(cx-3,y+R+5,7,4,o);
+}
 function paintFar(w,h,seed,n,p){const cv=mk(w,h);SCENERY[LOOK.scenery].far(cv,seed,n,p);return cv;}
 function paintDecor(x,d){const p=pen(x);SCENERY[LOOK.scenery].decor((a,b,w,h,c)=>p(d.x+a,d.y+b,w,h,mix(c,LOOK.sky[4],.26)),d.k,rng(d.x),LOOK.decor);}
 function paintLevel(){
+  const S=SCENERY[LOOKS[LEVEL.look].scenery];
   LOOK=LOOKS[LEVEL.look];GR=LOOK.ground;WL=LOOK.wall;crackedTile=paintCracked(LOOK.crack);
   const SW=512,M=LOOK.moss;Art.slabs.length=0;for(let i=0;i<Math.ceil(LW*T/SW);i++)Art.slabs.push(mk(SW,LH*T));
   const G={tiles:BASE.tiles};
@@ -2100,7 +3016,8 @@ function paintLevel(){
     const own=(tx,ty)=>{const t=tileAt(G,tx,ty);return t===1;};
     for(let ty=0;ty<LH;ty++)for(let tx=t0;tx<t1;tx++){
       const t=G.tiles[ty*LW+tx],px=tx*T,py=ty*T,r=rng(tx*733+ty*91);
-      if(t===7){                                    // crystal bricks: bevelled, a few of them shining
+      if(t===7&&S.wall)S.wall(f,px,py,r,{up:tileAt(G,tx,ty-1)!==7,dn:tileAt(G,tx,ty+1)!==7,lf:tileAt(G,tx-1,ty)!==7,rt:tileAt(G,tx+1,ty)!==7},tx,ty);
+      else if(t===7){                               // crystal bricks: bevelled, a few of them shining
         const top=tileAt(G,tx,ty-1)!==7,L0=tileAt(G,tx-1,ty)!==7,R0=tileAt(G,tx+1,ty)!==7;
         f(px,py,T,T,WL[2]);
         if(r()<.4){const a=ty&1?5:0,w=ty&1?6:11;f(px+a,py+1,w,6,WL[3]);f(px+a+1,py+2,3,1,WL[4]);f(px+a+1,py+3,1,2,WL[4]);}if(r()<.35)f(px+4,py+9,8,6,WL[1]);
@@ -2111,6 +3028,7 @@ function paintLevel(){
       if(t!==1)continue;
       const up=own(tx,ty-1),dn=own(tx,ty+1),lf=own(tx-1,ty),rt=own(tx+1,ty);
       let deep=4;for(let q=-2;q<=2;q++){let k=0;while(k<4&&own(tx+q,ty-1-k))k++;if(own(tx+q,ty))deep=Math.min(deep,k);}
+      if(S.ground){S.ground(f,px,py,r,{up:!up&&tileAt(G,tx,ty-1)!==7,dn:!dn&&ty+1<LH&&tileAt(G,tx,ty+1)===0,lf:!lf&&tileAt(G,tx-1,ty)!==7,rt:!rt&&tileAt(G,tx+1,ty)!==7},deep,M,tx,ty);continue;}
       const base=deep<2?GR[2]:GR[1],line=deep<2?GR[1]:GR[0],hi=deep<2?GR[3]:GR[2];
       f(px,py,T,T,base);
       // soft earth with pebbles, and small crystals grown into the top layer
@@ -2133,7 +3051,8 @@ function paintLevel(){
     }
     for(let ty=0;ty<LH;ty++)for(let tx=t0;tx<t1;tx++){
       const t=G.tiles[ty*LW+tx],px=tx*T,py=ty*T;
-      if(t===2){f(px,py,T,6,WL[3]);f(px,py,T,2,WL[4]);f(px,py+6,T,1,WL[0]);f(px+7,py+2,1,4,WL[2]);
+      if(t===2&&S.slab)S.slab(f,px,py,tx,tileAt(G,tx-1,ty)!==2,tileAt(G,tx+1,ty)!==2);
+      else if(t===2){f(px,py,T,6,WL[3]);f(px,py,T,2,WL[4]);f(px,py+6,T,1,WL[0]);f(px+7,py+2,1,4,WL[2]);
         if(tileAt(G,tx-1,ty)!==2){f(px,py,1,6,WL[0]);f(px+3,py+7,5,3,WL[1]);f(px+3,py+10,3,2,WL[0]);}
         if(tileAt(G,tx+1,ty)!==2){f(px+15,py,1,6,WL[0]);f(px+8,py+7,5,3,WL[1]);f(px+10,py+10,3,2,WL[0]);}}
       if(t===5)for(let i=0;i<4;i++){const h=7+(i*5+tx*3)%4,gx=px+i*4;f(gx,py+T-h,3,h,C.ink);f(gx+1,py+T-h-3,1,4,'#ffffff');f(gx,py+T-h+1,2,h-1,C.red);f(gx+3,py+T-5,1,5,M[0]);f(gx-1,py+T-3,2,3,M[0]);}
@@ -2163,7 +3082,7 @@ function moveCamera(G,dt,snap){
     if(G.mode==='win'){                      // the results stand in the middle, Yeetus beside them
       const off=(VW-196)/4,a=h.x+5-off,end=LW*T-VW;cam.x+=((a<=end?a:h.x+5-VW+off)-cam.x)*Math.min(1,dt*3);return;
     }
-    const A=BASE.arena,lo=A.x0-16,hi=A.x1+32-VW,k=snap?1:Math.min(1,dt*4.5),x=(h.x+5)*.62+G.boss.x*.38-VW/2,y=A.floor-165-26*Math.max(0,Math.min(1,(A.floor-h.y-112)/56));
+    const A=BASE.arena,lo=A.x0-16,hi=A.x1+32-VW,k=snap?1:Math.min(1,dt*4.5),x=(h.x+5)*.62+G.boss.x*.38-VW/2,y=A.floor-(G.boss.kind==='captain'&&G.boss.phase===2?188:165)-26*Math.max(0,Math.min(1,(A.floor-h.y-112)/56));
     cam.x+=((lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,x)))-cam.x)*k;cam.y+=(y-cam.y)*k;cam.look=0;cam.base=feet;return;
   }
   const want=h.dir*22*Math.min(1,Math.abs(h.vx)/80);
@@ -2209,6 +3128,11 @@ function drawWorld(G){
     else if(k===6){
       if(lightOn(G,tx)){rect(px,py,T,5,C.gold);rect(px,py,T,1,'#fffbe6');rect(px,py+5,T,1,C.orange);g.globalAlpha=.35+.1*Math.sin(t*4+tx);rect(px+2,py+6,T-4,4,C.gold);rect(px+5,py+10,T-10,3,C.gold);g.globalAlpha=1;}
       else if(tx%2===0)rect(px+6,py+1,3,1,(Math.floor(t*2+tx*.3)&1)?C.gold:C.s3);
+    }
+    else if(k===13||k===14){                        // side wind: long streaks, a curl here and there
+      const d=k===13?1:-1,q=(ty*7%5)*2+3;g.globalAlpha=.7;
+      for(let i=0;i<T;i+=2){const u=((d>0?tx*T+i:-(tx*T+i))-t*250+ty*61)%112,v=(u+112)%112;if(v<34)rect(px+i,py+q+Math.round(Math.sin((tx*T+i)*.05+ty)*2),2,1,v>28?'#ffffff':LOOK.clouds[0][1]);}
+      g.globalAlpha=1;
     }
     else if(k===8){
       g.globalAlpha=.5;for(let i=0;i<2;i++){const yy=((i*8+tx*37-t*(120+tx%3*30))%T+T)%T;if((tx*7+ty*3+i)%3)rect(px+3+((tx*5+i*7+ty*3)%11),py+yy,1,6,i?C.cream:C.gold);}g.globalAlpha=1;
@@ -2269,7 +3193,7 @@ function drawThing(G,e,t,held){
   case'shard':g.drawImage(SPR.shard[Math.floor(t*7+e.id*.6)%4],x-1,y-1+Math.round(Math.sin(t*3+e.id)*1.4));break;
   case'idol':{const b=Math.round(Math.sin(t*2.4)*2);glow(cx,y+7+b,14,C.gold,.22);glow(cx,y+7+b,9,C.cream,.2);g.drawImage(SPR.idol,x-1,y-1+b);
     if(Math.floor(t*6)%5===0)rect(cx-8+(Math.floor(t*6)*7%16),y+(Math.floor(t*6)*5%13),1,1,C.cream);}break;
-  case'crate':g.drawImage(e.gem?SPR.chunk[e.id%2]:SPR.crate,x-1,y-1);break;
+  case'crate':g.drawImage(e.keg?SPR.keg:e.gem?SPR.chunk[e.id%2]:SPR.crate,x-1,y-1);break;
   case'hint':rect(x-1,y+1,14,15,C.ink);rect(x,y+2,12,14,WL[3]);rect(x+1,y,10,2,C.ink);rect(x+1,y+1,10,1,WL[4]);rect(x,y+2,1,14,WL[4]);
     rect(x+3,y+5,6,1,WL[0]);rect(x+3,y+8,4,1,WL[0]);rect(x+3,y+11,6,1,WL[0]);break;
   case'fire':{const l=e.st==='lit';
@@ -2284,19 +3208,38 @@ function drawThing(G,e,t,held){
     for(let j=0;j<24;j++){const q=Math.round(Math.sqrt(144-(j-11.5)*(j-11.5)));rect(cx-q,yy+j,q*2,1,C.ink);if(q>1&&j>0&&j<23)rect(cx-q+1,yy+j,q*2-2,1,j<5?C.s4:C.s3);}
     for(let i=0;i<8;i++){const a=i*Math.PI/4+(l?t:0);rect(cx-1+Math.cos(a)*8,yy+11+Math.sin(a)*8,2,2,l?C.cream:C.red0);}
     rect(cx-4,yy+8,8,8,l?C.gold:C.red);rect(cx-3,yy+7,6,10,l?C.gold:C.red);rect(cx-2,yy+9,3,3,l?'#fffbe6':C.coral);}break;
-  case'mover':rect(x-1,y-1,48,10,C.ink);rect(x,y,46,8,WL[3]);rect(x,y,46,2,WL[4]);rect(x,y+7,46,1,WL[1]);rect(x+20,y+3,6,3,C.aqua);rect(x+8,y+9,30,3,WL[1]);rect(x+16,y+12,14,3,WL[0]);
+  case'mover':if(e.deck){drawShip(e,x,y,t);break;}rect(x-1,y-1,48,10,C.ink);rect(x,y,46,8,WL[3]);rect(x,y,46,2,WL[4]);rect(x,y+7,46,1,WL[1]);rect(x+20,y+3,6,3,C.aqua);rect(x+8,y+9,30,3,WL[1]);rect(x+16,y+12,14,3,WL[0]);
     g.globalAlpha=.5;rect(x+18+Math.round(Math.sin(t*9)*2),y+16,2,4,C.aqua);rect(x+26-Math.round(Math.sin(t*9)*2),y+16,2,3,C.aqua);g.globalAlpha=1;break;
   case'drum':{const k=e.t<.22?Math.round((1-e.t/.22)*4*Math.cos(e.t*40)):0;
     rect(x+1,y+2,24,9,C.ink);rect(x+2,y+3,22,7,C.clay0);for(let i=0;i<5;i++){rect(x+3+i*4,y+4,2,5,C.gold);rect(x+4+i*4,y+5,2,3,C.clay1);}
     rect(x-1,y-1+k,28,5,C.ink);rect(x,y+k,26,3,C.cream);rect(x,y+2+k,26,1,C.s4);rect(x+9,y+k,8,1,C.coral);break;}
   case'plate':{const d=G.plate[e.part]?3:0;rect(x+1,y+d-1,42,5-d,C.ink);rect(x+2,y+d,40,4-d,d?C.gold:C.red);rect(x+2,y+d,40,1,d?C.cream:C.coral);break;}
   case'ember':glow(cx,y+3,8,C.orange,.25);rect(x,y+1,7,5,C.coral);rect(x+1,y,5,7,C.coral);rect(x+1,y+1,5,5,C.orange);rect(x+2,y+2,3,3,C.cream);break;
-  case'urn':case'mask':case'thorn':case'jar':drawFoe(G,e,t,held);break;
+  case'urn':case'mask':case'thorn':case'jar':case'barrel':case'kite':drawFoe(G,e,t,held);break;
   }
+}
+/* A flying ship you can stand on: hull and sail are painted once for every width and color */
+const ships=new Map(),SHIP_UP=74;
+function shipArt(w,n){
+  const key=[w,n,LEVEL.look].join();let c=ships.get(key);if(c)return c;if(ships.size>40)ships.clear();
+  c=mk(w+44,SHIP_UP+46);const x=c2d(c),f=pen(x),K=LOOK.decor,[wl,wm,wd]=K.wood,q=K.cloth[n%3],mid=w/2,dim=v=>mix(v,LOOK.sky[4],.24);x.translate(20,SHIP_UP);
+  const m=Math.round(mid-w*.06),R=Math.min(34,w*.36);                     // mast and sail stand back a little
+  f(m-1,-62,3,62,dim(wm));f(m-1,-62,1,62,dim(wl));
+  for(let j=0;j<38;j++){const b=Math.sin((j+4)/44*3.14),a=R*(.72+.28*b),k=dim((Math.floor(j/7)&1)?q[1]:q[0]);f(m-a*.8,-56+j,a*1.8+b*5,1,k);f(m+a+b*5-2,-56+j,2,1,dim(q[2]));}
+  f(m-R*.8,-58,R*1.75,2,dim(wd));f(m-R*.8,-18,R*1.75,2,dim(wd));for(let j=0;j<6;j++)f(m-13+j,-68+j*.5,12-j,1,dim(q[0]));
+  const D=17;for(let j=0;j<D;j++){const u=j/D,l=3+u*u*13+(j>12?3:0),r=w+6-j*1.15-u*u*12;f(l-4,j,r-l+4,1,j<2?wl:j>12?wd:wm);if(j%4===3)f(l-3,j,r-l+2,1,wd);}
+  f(w-2,-6,6,7,wm);f(w+2,-8,5,4,wl);f(w+3,-6,4,1,wd);f(-3,-3,5,4,wm);f(-3,-3,5,1,wl);            // bow and stern
+  f(-2,5,w+3,3,q[0]);f(-2,5,w+3,1,q[1]);f(-2,8,w+3,1,q[2]);
+  for(let i=14;i<w-14;i+=18){f(i,10,5,4,wd);f(i+1,11,3,2,q[1]);}
+  f(-1,0,w+2,3,wl);f(-1,0,w+2,1,'#fff6dc');f(-1,3,w+2,1,C.ink);x.setTransform(1,0,0,1,0,0);outline(c);ships.set(key,c);return c;
+}
+function drawShip(e,x,y,t){
+  const w=e.w;g.drawImage(shipArt(w,e.id),x-20,y-SHIP_UP);
+  const s=Math.abs(Math.sin(t*16+e.id));for(const[X,Y]of[[-9,9],[w*.5,21]]){rect(x+X-1,y+Y-3,3,6,C.ink);const q=Math.round(1+s*7);if(X<0)rect(x+X,y+Y-q,1,q*2,'#fff6dc');else rect(x+X-q,y+Y+1,q*2,1,'#fff6dc');}         // whirring propellers
 }
 function drawFoe(G,e,t,held){
   const cx=Math.round(e.x+e.w/2),bot=Math.round(e.y+e.h),dz=e.st!=='walk';
-  const s=e.k==='urn'?(dz?SPR.urnZ:SPR.urn):e.k==='mask'?(dz?SPR.maskZ:SPR.mask):e.k==='jar'?(dz?SPR.jarZ:SPR.jar):SPR.thorn;
+  const s=e.k==='urn'?(dz?SPR.urnZ:SPR.urn):e.k==='mask'?(dz?SPR.maskZ:SPR.mask):e.k==='jar'?(dz?SPR.jarZ:SPR.jar):e.k==='barrel'?(dz?SPR.barrelZ:SPR.barrel):e.k==='kite'?SPR.kite[dz?1:0]:SPR.thorn;
   g.save();g.translate(cx,bot);
   if(e.st==='thrown'){g.translate(0,-e.h/2);g.rotate(Math.round(e.spin*2)/2*Math.sign(e.vx||1));g.drawImage(s,-s.width>>1,-s.height>>1);g.restore();return;}
   if(e.dir>0&&!dz)g.scale(-1,1);
@@ -2304,6 +3247,12 @@ function drawFoe(G,e,t,held){
     if(!dz){const f=Math.floor(t*9)%4,up=[-5,-1,4,-1][f];                       // stone feather wings
       for(const q of[-1,1])for(let i=0;i<4;i++){const wx=q*(8+i*3),wy=-9+Math.round(up*i/3)+i;rect(wx-(q<0?3:0)-1,wy-1,5,9-i*1.5|0,C.ink);rect(wx-(q<0?3:0),wy,3,7-i*1.5|0,i%2?C.teal:C.aqua);}}
     g.drawImage(s,-9,-14);
+  }else if(e.k==='kite'){                                                        // paper kite with a ribbon tail
+    const warn=e.act===1&&!dz,dive=e.act===2&&!dz,sh=warn?Math.round(Math.sin(t*70)*1.5):0;
+    if(!held)for(let i=0;i<11;i++){const u=i/10,X=dive?9+i*2.2:6+i*1.1+Math.sin(t*5-i*.7)*2*u,Y=dive?-8-i*1.1+Math.sin(t*12-i)*1.5:-2+i*1.5;rect(X-1+sh,Y-1,3,3,C.ink);rect(X+sh,Y,i%3?1:2,i%3?1:2,i%3?C.cream:'#2c6cc8');}
+    g.drawImage(s,-11+sh,-17);if(warn){rect(-1,-28,3,6,C.ink);rect(0,-27,1,3,C.red);rect(0,-23,1,1,C.red);}
+  }else if(e.k==='barrel'&&!dz&&e.rage>0&&e.rage<=1.02){                         // rolling
+    const a=Math.floor(e.x/9)&3;g.translate(0,-8);g.rotate(a*Math.PI/2*(e.dir>0?-1:-1));g.drawImage(SPR.barrelRoll,-9,-9);
   }else if(e.k==='jar'){
     const hot=!dz&&e.t>PHYS.EMBER_EVERY-.55;if(hot)glow(0,-14,11,C.orange,.35);
     if(dz&&!held)g.rotate(.12*Math.sin(t*6));
@@ -2311,7 +3260,7 @@ function drawFoe(G,e,t,held){
     if(!dz)for(let i=0;i<3;i++){const f=(Math.floor(t*9)*3+i*5)%4;rect(-5+i*4,-16-f-(hot?3:0),2,3+f,i%2?C.gold:C.orange);}
   }else{
     const fast=e.rage>0,w=dz?0:Math.floor(t*(fast?18:7))%2,sh=fast&&e.rage>1.02?Math.round(Math.sin(t*80)):0;
-    if(!held){const c=e.k==='urn'?C.clay0:C.s1;rect(-6+sh,-3-(w?1:0),5,3,C.ink);rect(1+sh,-3-(w?0:1),5,3,C.ink);rect(-5+sh,-3-(w?1:0),3,2,c);rect(2+sh,-3-(w?0:1),3,2,c);}
+    if(!held){const c=e.k==='urn'?C.clay0:e.k==='barrel'?C.hair0:C.s1;rect(-6+sh,-3-(w?1:0),5,3,C.ink);rect(1+sh,-3-(w?0:1),5,3,C.ink);rect(-5+sh,-3-(w?1:0),3,2,c);rect(2+sh,-3-(w?0:1),3,2,c);}
     if(dz&&!held)g.rotate(.12*Math.sin(t*6));
     g.drawImage(s,-(s.width>>1)+sh,-s.height-(dz?0:1)-(w&&!fast?1:0)+1);
     if(fast&&e.rage>1.02){rect(-1,-28,3,6,C.ink);rect(0,-27,1,3,C.red);rect(0,-23,1,1,C.red);}
@@ -2331,18 +3280,30 @@ function drawHero(G,t){
   else if(h.throwT>0)pose='throw';
   else if(h.slam){pose='slam';hair=2;}
   else if(h.slide){pose='wall';hair=1;}
+  else if(h.glide){pose='fall';hair=2;}
   else if(!h.ground){pose=h.vy<20?'jump':'fall';hair=h.vy>60?2:1;}
   else if(Math.abs(h.vx)>14){pose='run';ph=Math.floor(h.runA/7.2)%8;hair=Math.abs(h.vx)>70?1:0;}
   else ph=Math.floor(t*2.2)%2;
   const still=pose==='idle',wave=pose==='run'?ph>>1:Math.floor(t*(still?2.6:11))%4;
   const form=h.evoT>0&&!calm&&Math.floor(h.evoT*14)%2?h.oldForm:h.form;
-  const cv=heroFrame(pose,ph,held&&pose!=='throw',hair,still&&t%3.1<.13,wave,form);
+  const cv=heroFrame(pose,ph,(held||!!h.glide)&&pose!=='throw',hair,still&&t%3.1<.13,wave,form);
+  if(h.glide&&pose==='fall')drawWing(h,t);
   let sx=1,sy=1;
   if(h.landT>0){const k=h.landT/.12;sx=1+.16*k;sy=1-.16*k;}
   else if(h.jumpT>0){const k=h.jumpT/.12;sx=1-.12*k;sy=1+.12*k;}
   const w=Math.round(HERO_W*sx),H=Math.round(HERO_H*sy);
   g.save();g.translate(Math.round(h.x+h.w/2),Math.round(h.y+h.h)+1);if(h.dir<0)g.scale(-1,1);
   g.drawImage(cv,-Math.round(w/2)+1,-H+1,w,H);g.restore();
+}
+
+/* The piece of the cloak won from the golem, spread out like a sail over his hands */
+let wingAt=-9,wingT=0;
+function drawWing(h,t){
+  if(clock-wingAt>.1)wingT=clock;wingAt=clock;
+  const k=calm?1:Math.min(1,(clock-wingT)/.11),low=h.blow?0:Math.max(0,1-h.air/.3),cx=Math.round(h.x+5),y=Math.round(h.y-10),W=Math.round(23*k)+1,tilt=h.vx*.03;
+  for(let i=-W;i<=W;i++){const u=i/W,top=Math.round(-11*k*Math.sqrt(1-u*u*.92)+Math.sin(t*(low?34:15)+i*.4)*(low?1.6:.7)+i*tilt*.12),deep=Math.round((7-4*Math.abs(u))*k)+2,X=cx+i-Math.round(tilt),fold=Math.sin(i*.75)>.45;
+    rect(X,y+top-1,1,deep+5,C.ink);rect(X,y+top,1,deep,fold?'#6a2ea8':i<0?'#8a48d0':'#a868e8');rect(X,y+top,1,1,'#d0a0ff');rect(X,y+top+deep,1,2,C.gold);rect(X,y+top+deep+2,1,1,C.orange);}
+  for(const s of[-1,1])for(let i=0;i<7;i++)rect(cx+s*(11+i*(W-12)/7),y+9-i*1.5,1,1,C.gold);
 }
 
 /* ---- on-screen buttons and status ---- */
@@ -2400,7 +3361,8 @@ function menuRows(){
   if(screen==='title'){
     const rows={play:{x,y:VH-32,w:132,h:28,label:'PLAY',hot:1,big:1}},r=VW-ui.safe.r-10,y=ui.safe.t+20;
     rows.backup={x:r-32,y,w:64,label:'BACKUP'};rows.story={x:r-97,y,w:56,label:'STORY'};
-    LEVELS.forEach((l,i)=>{const q=spotAt(i);rows['level'+i]={x:q.x,y:q.y-12,w:60,h:56,spot:1};});
+    rows.page={x:r-164,y,w:70,label:'CHAPTER '+(chapterOf(trip.to)>1?1:2)};
+    LEVELS.forEach((l,i)=>{if(!onPage(i))return;const q=spotAt(i);rows['level'+i]={x:q.x,y:q.y-12,w:60,h:56,spot:1};});
     return rows;
   }
   if(screen==='pause')return col(62,[['resume','RESUME'],['music',Snd.music?'MUSIC: ON':'MUSIC: OFF'],['fx',Snd.fx?'EFFECTS: ON':'EFFECTS: OFF'],['restart','RESTART LEVEL'],['levels','ALL LEVELS']]);
@@ -2413,7 +3375,7 @@ function drawRows(){const m=menuRows();for(const k in m){const q=m[k],h=q.h||20;
 function choose(k){
   if(k==='resume')setScreen('play');else if(k==='music'||k==='fx'){Snd.toggle(k);sfx('tap');}
   else if(k==='levels'){game=newGame(startForm(levelNo));parts.length=0;moveCamera(game,0,true);trip.at=trip.to=levelNo;Snd.song(levelNo);setScreen('title');}
-  else if(k==='next')begin(levelNo+1);else if(k==='play')enter(trip.to);else if(k==='story')startStory(-1);else if(k==='backup')openBackup();
+  else if(k==='next')begin(levelNo+1);else if(k==='play')enter(trip.to);else if(k==='story')startStory(-1);else if(k==='backup')openBackup();else if(k==='page')turnPage();
   else if(k.startsWith('level'))pickSpot(+k.slice(5));else begin(levelNo);
 }
 function drawPause(){
@@ -3436,14 +4398,14 @@ function wrapText(s,n){const out=[''];for(const w of s.split(' ')){const l=out[o
 /* A cloud with room for the text */
 function bubble(s,who){
   const key=who+s;let b=bubbles.get(key);if(b)return b;if(bubbles.size>30)bubbles.clear();
-  const dark=who==='v',rock=who==='g',lines=balance(s,22),w=Math.max(...lines.map(l=>l.length))*6+15,h=lines.length*11+9,P=9,cv=mk(w+P*2,h+P*2),x=c2d(cv),r=rng(s.length*31+7),f=pen(x);
-  const[fill,shade]=dark?['#2c1a54','#170c34']:rock?['#3a3488','#1c1850']:['#fffaf0','#dccdf0'],line=dark?'#7cf04c':rock?'#5fd8e8':'#2a1a45',puffs=[];
+  const dark=who==='v',rock=who==='g',capt=who==='c',lines=balance(s,22),w=Math.max(...lines.map(l=>l.length))*6+15,h=lines.length*11+9,P=9,cv=mk(w+P*2,h+P*2),x=c2d(cv),r=rng(s.length*31+7),f=pen(x);
+  const[fill,shade]=dark?['#2c1a54','#170c34']:rock?['#3a3488','#1c1850']:capt?['#6c2038','#3c1024']:['#fffaf0','#dccdf0'],line=dark?'#7cf04c':rock?'#5fd8e8':capt?'#fbc968':'#2a1a45',puffs=[];
   const side=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/11));for(let i=0;i<=n;i++)puffs.push([x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,(5.2+r()*2.4)*(rock?.62:i%2?1:.85)]);};
   const i=3;side(P+i,P+i,P+w-i,P+i);side(P+i,P+h-i,P+w-i,P+h-i);side(P+i,P+i,P+i,P+h-i);side(P+w-i,P+i,P+w-i,P+h-i);
   const disc=(X,Y,R,c)=>{for(let j=-Math.floor(R);j<=R;j++){const q=Math.sqrt(R*R-j*j);f(X-q,Y+j,q*2,1,c);}};
   for(const[X,Y,R]of puffs)disc(X,Y+(Y>P+h/2?1:0),R,shade);for(const[X,Y,R]of puffs)disc(X-.6,Y-(Y>P+h/2?1.4:.4),R-.4,fill);f(P+1,P+1,w-2,h-3,fill);
-  outline(cv,dark||rock?'#0a0518':line);if(dark||rock)outline(cv,line);
-  const ink=dark?'#c8ff9c':rock?'#e0fcff':line,rows=lines.map(l=>{const c=mk(l.length*6,7),q=c2d(c);q.fillStyle=ink;[...l].forEach((ch,k)=>(GLYPH[ch]||GLYPH['?']).forEach((v,cx)=>{for(let y=0;y<7;y++)if(v>>y&1)q.fillRect(k*6+cx,y,1,1);}));return c;});
+  outline(cv,dark||rock||capt?'#0a0518':line);if(dark||rock||capt)outline(cv,line);
+  const ink=dark?'#c8ff9c':rock?'#e0fcff':capt?'#fff0cc':line,rows=lines.map(l=>{const c=mk(l.length*6,7),q=c2d(c);q.fillStyle=ink;[...l].forEach((ch,k)=>(GLYPH[ch]||GLYPH['?']).forEach((v,cx)=>{for(let y=0;y<7;y++)if(v>>y&1)q.fillRect(k*6+cx,y,1,1);}));return c;});
   b={cv,w,h,P,rows,lines,fill,line};bubbles.set(key,b);return b;
 }
 /* (hx,hy): the speaker's head on screen. at: puts the cloud there, with its tail pointing sideways */
@@ -3567,8 +4529,9 @@ function drawStory(){
    These should show what is in the level. Circle: ready to play. Red X: finished. Locked land has no color yet.
    ===================================================================== */
 const PAPYRUS=['#f0dfae','#e3cb92','#d0b074','#b08a54','#8a6440'],SEPIA=['#6a4634','#96704c','#b8935f','#d0b078','#e6d09a'],mapInk='#573a34';
-/* Land nobody has mapped yet: room for the next levels. Remove one when a level takes its place. */
-const UNCHARTED=[];
+/* Every chapter has its own page. The page on screen is the one with the level Yeetus stands on */
+const chapterOf=n=>LEVELS[n].chapter||1,onPage=n=>chapterOf(n)===chapterOf(trip.to),pageLevels=()=>LEVELS.map((l,i)=>i).filter(onPage);
+const pageSpots=()=>LEVELS.map((l,i)=>onPage(i)?spotOf(l.map):null);
 /* Extra height at (i,j) from the level's spot; j below 0 is behind it */
 const LANDS={
   stairs(i,j){return j<-9&&j>-30&&i>-34&&i<20?Math.min(6,Math.floor((i+34)/8)+1)*3.4:0;},                    // steps climbing to the right
@@ -3577,7 +4540,11 @@ const LANDS={
     return i>16&&i<40&&j>-26&&j<-6?14+(i>24&&j<-14?6:0):0;},
   giant(i,j){                                                                                                      // a mountain that sits there with hanging shoulders, its fists beside it
     if(Math.hypot(i/9,(j+17)/5)<1)return 26-Math.max(0,Math.abs(i)-5)*1.2;const a=Math.abs(i);
-    if(a<25&&j>-25&&j<-11)return 17-Math.max(0,a-15)**2*.09;return Math.hypot((a-25)/6,(j+8)/5)<1?7:0;}
+    if(a<25&&j>-25&&j<-11)return 17-Math.max(0,a-15)**2*.09;return Math.hypot((a-25)/6,(j+8)/5)<1?7:0;},
+  docks(i,j){if(j>-7||j<-27)return 0;return i>-32&&i<-6?8:i>10&&i<40&&(Math.abs(j+11)<2||Math.abs(j+20)<2)?6:0;},     // a quay and two long piers
+  market(i,j){const d=Math.hypot(i/36,(j+15)/12);return d<.5?12:d<.75?8:d<1?4:0;},                               // round terraces, stall above stall
+  cliffs(i,j){for(const[a,b,w,h]of[[-24,-14,6,15],[-6,-22,5,26],[13,-17,6,19],[31,-12,5,11]])if(Math.abs(i-a)<=w&&Math.abs(j-b)<=4)return h;return 0;},      // a road broken into tall rocks
+  fleet(i,j){return Math.hypot(i/30,(j+15)/8)<1?5:0;}
 };
 const worn=(c,k=.42)=>mix(c,'#d8bc84',k);
 /* f: pen, L: the level's look. live: the part that moves */
@@ -3587,6 +4554,12 @@ const PROPS={
       spike(-17,9,4,10,-.25,G[0]);spike(-12,8,5,14,-.05,G[1]);spike(12,8,4,11,.1,G[2]);spike(17,9,4,8,.3,G[0]);
       f(x-7,y+3,14,2,mapInk);f(x-6,y+5,5,3,mapInk);f(x+1,y+5,5,3,mapInk);f(x-4,y+11,8,1,mapInk);},
     live(f,x,y,t){if(t%4.6<.16)return;const c=Math.sin(t*2)>-.2?'#8cf45c':'#64c840';f(x-5,y+5,3,2,c);f(x+2,y+5,3,2,c);}},      // it is not quite asleep
+  ship:{live(f,x,y,t){tinyShip(f,x,y-6+Math.round(Math.sin(t*1.6)*1.5),1,'#c8584a');}},
+  flagship:{paint(f,x,y){tinyShip(f,x,y-3,2,'#b03c40');},live(f,x,y,t){const w=Math.floor(t*6)%3;f(x+1,y-31,8-w,3,mapInk);f(x+1,y-30,7-w,1,'#7cc05c');}},
+  house:{paint(f,x,y,L){for(const[a,b,h]of[[-8,0,8],[3,1,11]]){f(x+a-1,y+b-h-1,11,h+2,mapInk);f(x+a,y+b-h,9,h,worn(L.wall[3],.3));f(x+a+6,y+b-h,3,h,worn(L.wall[2],.3));f(x+a+2,y+b-4,2,4,mapInk);for(let j=0;j<6;j++){f(x+a-2+j,y+b-h-1-j,13-j*2,1,mapInk);if(j<5)f(x+a-1+j,y+b-h-1-j,11-j*2,1,worn(L.decor.cloth[0][0],.25));}}}},
+  stall:{paint(f,x,y,L){const c=L.decor.cloth[x&1],a=worn(c[0],.2),b=worn(c[1],.3);f(x-7,y-11,15,12,mapInk);f(x-5,y-5,11,5,worn(L.decor.wood[1],.2));f(x-5,y-7,11,2,'#4a3030');for(let i=0;i<5;i++){f(x-7+i*3,y-13,3,5,i&1?b:a);f(x-7+i*3,y-8,3,1,mapInk);}f(x-7,y-14,15,1,mapInk);}},
+  balloon:{live(f,x,y,t){const Y=y+Math.round(Math.sin(t*1.1)*2);for(let j=-7;j<=7;j++){const q=Math.round(Math.sqrt(50-j*j));f(x-q-1,Y+j,q*2+3,1,mapInk);}for(let j=-6;j<=6;j++){const q=Math.round(Math.sqrt(38-j*j));for(let i=-q;i<=q;i++)f(x+i,Y+j,1,1,(Math.floor((i/(q+1)+1)*2.5)&1)?'#f0dcb4':'#c8584a');}f(x-3,Y+8,1,3,mapInk);f(x+3,Y+8,1,3,mapInk);f(x-3,Y+11,7,4,mapInk);f(x-2,Y+12,5,2,'#a0704c');}},
+  kites:{live(f,x,y,t){const o=Math.round(Math.sin(t*2.2+x)*2),X=x+o,Y=y-Math.round(Math.cos(t*1.7+x)*2);for(let j=0;j<11;j++){const q=j<4?j:Math.max(0,4-Math.round((j-4)*.6));f(X-q-1,Y+j,q*2+3,1,mapInk);}for(let j=1;j<10;j++){const q=j<4?j-1:Math.max(0,3-Math.round((j-4)*.6));f(X-q,Y+j,q*2+1,1,j<4?'#d06048':'#e0b060');}for(let i=0;i<6;i++)f(X+(i&1)-(i>>1),Y+12+i*2,1,1,mapInk);}},
   gate:{paint(f,x,y,L){const a=L.wall.map(c=>worn(c,.3));f(x-5,y-9,11,10,mapInk);f(x-4,y-12,9,3,mapInk);f(x-2,y-13,5,1,mapInk);f(x-4,y-9,9,9,a[2]);f(x-3,y-12,7,3,a[3]);f(x-4,y-9,2,9,a[3]);f(x-2,y-8,5,8,worn(C.orange,.15));f(x-1,y-9,3,9,worn(C.gold,.1));}},
   wind:{live(f,x,y,t){for(const[a,b,o]of[[0,0,0],[8,7,1.7]]){const k=(t*.35+o)%2;if(k>1.5)continue;const n=Math.min(13,k*22|0);for(let i=0;i<n;i++){const q=i<8?[i,0]:[[8,-1],[8,-2],[7,-3],[6,-3],[5,-2]][i-8];f(x+a+q[0]+k*5,y+b+q[1],1,1,'#fbf4dc');f(x+a+q[0]+k*5,y+b+q[1]+1,1,1,'#7f9ca0');}}}},
   vault:{paint(f,x,y,L){const a=L.wall.map(c=>worn(c,.35));f(x-13,y-15,27,16,mapInk);for(let i=0;i<4;i++)f(x-14+i*8,y-19,5,6,mapInk);f(x-14,y-16,29,4,mapInk);
@@ -3594,6 +4567,10 @@ const PROPS={
     for(let j=-5;j<=5;j++){const q=Math.round(Math.sqrt(29-j*j));f(x-q,y-6+j,q*2+1,1,worn(C.orange,.2));}for(let j=-3;j<=3;j++){const q=Math.round(Math.sqrt(12-j*j));f(x-q,y-6+j,q*2+1,1,mapInk);}f(x-1,y-6,3,1,C.gold);f(x,y-7,1,3,C.gold);}},
   ember:{paint(f,x,y){f(x-2,y-5,5,6,mapInk);f(x-1,y-4,3,4,'#7c5048');f(x-1,y-5,3,1,worn(C.orange,.1));},live(f,x,y,t){const k=(t*.7+x*.13)%1.4;if(k<1)f(x+Math.round(Math.sin(k*5)*2),y-6-k*10,k<.6?2:1,k<.6?2:1,k<.5?'#f0a050':'#c86c4c');}}
 };
+function tinyShip(f,x,y,k,c){                          // k: 1 small, 2 the flagship
+  const w=k>1?17:9;f(x-w-1,y-3,w*2+4,2,mapInk);f(x-w,y-2,w*2+2,5+k,mapInk);f(x-w,y-2,w*2+1,2+k,'#a0704c');f(x-w+2,y+k,w*2-3,2,'#7c5040');f(x-w,y-2,w*2+2,1,'#e0b888');
+  for(const[a,h]of k>1?[[-9,15],[3,22],[12,12]]:[[0,14]]){f(x+a,y-h-4,1,h+2,mapInk);for(let j=0;j<h-3;j++){const q=2+Math.round(Math.sin((j+2)/h*3.14)*(k>1?5:6));f(x+a-q,y-h-1+j,q*2+2,1,mapInk);f(x+a-q+1,y-h-1+j,q*2,1,(j>>2)&1?'#f0dcb4':c);}}
+}
 /* Soft random hills, always the same */
 const speck=(a,b)=>{let h=Math.imul(a,374761393)+Math.imul(b,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296;};
 function hills(x,y,s){x=x/s+50;y=y/s+50;const a=Math.floor(x),b=Math.floor(y),e=v=>v*v*(3-2*v),u=e(x-a),v=e(y-b);
@@ -3603,20 +4580,19 @@ const spotOf=m=>{const q=sheet();return{x:Math.round(q.l+q.w*m.x),y:m.y};};
 /* The land: height above the sky at a point of the map, 0 where there is no land */
 let ground=null;                                                        // {h: heights, own: whose land, wet: rivers}, painted with the map
 function surveyLand(){
-  const spots=[...LEVELS.map(l=>l.map),...UNCHARTED].map(spotOf),{w}=sheet(),k=w/440,H=new Float32Array(VW*VH),own=new Uint8Array(VW*VH),wet=new Uint8Array(VW*VH),blobs=[];
-  spots.forEach((p,n)=>{blobs.push([p.x+2,p.y-10,62*k,33]);const q=spots[n+1];if(q)blobs.push([(p.x+q.x)/2,(p.y+q.y)/2-6,46*k,20]);});
+  const spots=pageSpots(),first=spots.find(q=>q),{w}=sheet(),k=w/440,H=new Float32Array(VW*VH),own=new Uint8Array(VW*VH),wet=new Uint8Array(VW*VH),blobs=[];
+  spots.forEach((p,n)=>{if(!p)return;blobs.push([p.x+2,p.y-10,62*k,33]);const q=spots[n+1];if(q)blobs.push([(p.x+q.x)/2,(p.y+q.y)/2-6,46*k,20]);});
   for(let y=30;y<VH;y++)for(let x=0;x<VW;x++){
     let m=-1;for(const[a,b,rx,ry]of blobs)m=Math.max(m,1-Math.hypot((x-a)/rx,(y-b)/ry));
     m+=(hills(x,y,17)-.5)*.42+(hills(x,y,6)-.5)*.2-Math.max(0,26-x,26-VW+x)*.045;if(m<=0)continue;
-    let n=0,d=1e9;spots.forEach((p,i)=>{const e=Math.hypot(x-p.x,(y-p.y+8)*1.3)+(hills(x+i*90,y,14)-.5)*16;if(e<d){d=e;n=i;}});
+    let n=0,d=1e9;spots.forEach((p,i)=>{if(!p)return;const e=Math.hypot(x-p.x,(y-p.y+8)*1.3)+(hills(x+i*90,y,14)-.5)*16;if(e<d){d=e;n=i;}});
     const p=spots[n],v=LEVELS[n],i=x-p.x,j=y-p.y,c=y*VW+x,rise=Math.min(1,m*5),flat=Math.min(1,Math.max(0,Math.hypot(i,j*1.4)/9-.7));
     let h=1.5+rise*(hills(x,y,22)*7+hills(x,y,8)*2.5)*flat+(1-flat)*3;
-    if(v){const e=LANDS[v.map.land](i,j);if(e)h=5+e+hills(x,y,9);
-      if(v.map.river!==undefined&&j>-7&&Math.abs(i-v.map.river-Math.sin(j*.23)*3)<2.6){wet[c]=1;h=2;}}
-    else h+=rise*Math.max(0,hills(x,y,12)-.45)*26*flat;                  // uncharted land: wild hills
+    const e=LANDS[v.map.land](i,j);if(e)h=5+e+hills(x,y,9);
+    if(v.map.river!==undefined&&j>-7&&Math.abs(i-v.map.river-Math.sin(j*.23)*3)<2.6){wet[c]=1;h=2;}
     H[c]=h;own[c]=n+1;
   }
-  const seen=new Uint8Array(VW*VH),todo=[spots[0].y*VW+spots[0].x];       // keep only what hangs together: no loose crumbs
+  const seen=new Uint8Array(VW*VH),todo=[first.y*VW+first.x];       // keep only what hangs together: no loose crumbs
   while(todo.length){const c=todo.pop();if(seen[c]||!H[c])continue;seen[c]=1;todo.push(c-1,c+1,c-VW,c+VW);}
   for(let c=0;c<H.length;c++)if(!seen[c])H[c]=own[c]=wet[c]=0;
   return{h:H,own,wet};
@@ -3646,10 +4622,10 @@ function paintMap(){
   const tone=(n,wash,kind,v,i,j)=>{                                    // v: 0 dark to 1 light
     const q=Math.max(0,Math.min(3,Math.floor(v*4+dith(i,j)-.5))),fade=hills(i+300,j,15)*.7+hills(i,j+200,5)*.4;
     if(!wash||fade>.66+dith(i,j)*.22)return[SEPIA[1],SEPIA[2],SEPIA[3],SEPIA[4]][q];                     // the paint has rubbed off here
-    const L=LOOKS[LEVELS[n].look],a=kind===2?L.wall:kind?L.ground:L.moss;return worn(mix(a[Math.min(3,q+(kind===1?1:0))],kind?'#7a5a58':'#8c8468',.22),.4);};
+    const L=LOOKS[LEVELS[n].look],K=SCENERY[L.scenery].land||['moss','ground','wall'],a=L[K[kind]];return worn(mix(a[Math.min(3,q+(kind===1?1:0))],kind?'#7a5a58':'#8c8468',.22),.4);};
   for(let i=0;i<VW;i++){let low=VH;
     for(let j=VH-1;j>=30;j--){const c=j*VW+i,h=H[c];if(!h)continue;
-      const n=own[c]-1,wash=n<LEVELS.length&&unlocked(n),top=Math.round(j-h),edgeOn=!H[c+VW],end=Math.min(low,edgeOn?j+5+Math.round(hills(i,3,7)*8):j+1);
+      const n=own[c]-1,wash=unlocked(n),top=Math.round(j-h),edgeOn=!H[c+VW],end=Math.min(low,edgeOn?j+5+Math.round(hills(i,3,7)*8):j+1);
       const slope=(H[c+1]||h)-(H[c-1]||h),back=(H[c-VW]||h)-(H[c+VW]||h);
       for(let y=top;y<end;y++)if(y>=0){
         const face=y>top+1&&(edgeOn||end-top>3);let col;
@@ -3666,28 +4642,33 @@ function paintMap(){
       else if((i+y*3)%4<2&&(deep[c-4]||deep[c+4]||deep[c+VW*4]||deep[c-VW*4])&&!(deep[c-3]||deep[c+3]||deep[c+VW*3]||deep[c-VW*3]))f(i,y,1,1,PAPYRUS[4]);}
     else{const g=(a,k)=>deep[a]&&d-deep[a]>k;if(g(c-VW,5)||g(c-1,6)||g(c+1,6))f(i,y,1,1,mapInk);}}
   // little mushrooms and crystals, thinly spread, and the landmarks
-  const things=[],spots=[...LEVELS.map(l=>l.map),...UNCHARTED].map(spotOf);
+  const things=[],spots=pageSpots(),lv=pageLevels(),lv0=lv[0],lv1=lv[lv.length-1];
   for(let k=0;k<VW*1.5;k++){const i=8+r()*(VW-16)|0,j=60+r()*118|0,c=j*VW+i,n=own[c]-1,s=r();
-    if(n<0||wet[c]||!H[c+VW*2]||H[c]>16||Math.hypot(i-spots[n].x,(j-spots[n].y-6)*.9)<17||things.some(q=>Math.hypot(q[0]-i,(q[1]-j)*1.4)<(n<LEVELS.length?11:15)))continue;
-    if(n<LEVELS.length&&LEVELS[n].map.props.some(q=>Math.abs(q[1]-i+spots[n].x)<16&&Math.abs(q[2]-j+spots[n].y)<14))continue;
-    let near=1e9;for(let q=0;q<=(LEVELS.length-1)*24;q++){const t=trailAt(q/24);near=Math.min(near,Math.hypot(t.x-i,t.y-j+H[c]));}if(near<8)continue;
+    if(n<0||wet[c]||!H[c+VW*2]||H[c]>16||Math.hypot(i-spots[n].x,(j-spots[n].y-6)*.9)<17||things.some(q=>Math.hypot(q[0]-i,(q[1]-j)*1.4)<11))continue;
+    if(LEVELS[n].map.props.some(q=>Math.abs(q[1]-i+spots[n].x)<16&&Math.abs(q[2]-j+spots[n].y)<14))continue;
+    let near=1e9;for(let q=lv0*24;q<=lv1*24;q++){const t=trailAt(q/24);near=Math.min(near,Math.hypot(t.x-i,t.y-j+H[c]));}if(near<8)continue;
     things.push([i,j,n,s]);}
   things.sort((a,b)=>a[1]-b[1]);
   for(const[i,j,n,s]of things){
-    const y=Math.round(j-H[j*VW+i]),wash=n<LEVELS.length&&unlocked(n),K=wash?LOOKS[LEVELS[n].look].decor:null;if(deep[y*VW+i]!==j)continue;
+    const y=Math.round(j-H[j*VW+i]),wash=unlocked(n),K=wash?LOOKS[LEVELS[n].look].decor:null;if(deep[y*VW+i]!==j)continue;
+    if(LOOKS[LEVELS[n].look].scenery==='harbor'){                          // tents and flags instead
+      const c=K?K.cloth[(s*97|0)%3].map(q=>worn(q,.32)):[SEPIA[3],SEPIA[4],SEPIA[2]];
+      if(s<.6){for(let k=0;k<6;k++)f(i-1-k,y-7+k,3+k*2,1,mapInk);for(let k=0;k<5;k++)for(let a=-k;a<=k;a++)f(i+a,y-6+k,1,1,(a+9)%4<2?c[0]:c[1]);f(i-5,y-1,11,1,mapInk);f(i-4,y-1,9,1,c[2]);}
+      else{f(i,y-9,1,10,mapInk);f(i+1,y-10,6,5,mapInk);f(i+1,y-9,5,3,c[0]);f(i+1,y-8,4,1,c[1]);}
+      continue;}
     const c=K?(s<.6?K.caps:K.gems)[(s*97|0)%3].map(q=>worn(q,.38)):[SEPIA[3],SEPIA[4],SEPIA[2]];
     if(s<.6){f(i-3,y-6,7,3,mapInk);f(i-2,y-7,5,1,mapInk);f(i-1,y-4,3,5,mapInk);f(i,y-4,1,4,K?'#f0dfc0':SEPIA[4]);f(i-2,y-5,5,1,c[2]);f(i-2,y-6,5,1,c[0]);f(i-1,y-6,2,1,c[1]);}
     else{f(i-2,y-6,4,7,mapInk);f(i-1,y-7,2,1,mapInk);f(i+1,y-3,3,4,mapInk);f(i-1,y-6,1,6,c[1]);f(i,y-6,1,6,c[2]);f(i+2,y-2,1,2,c[0]);}
   }
-  LEVELS.forEach((v,n)=>{const q=spots[n],open=unlocked(n);for(const[k,i,j]of v.map.props)if(PROPS[k].paint){
+  LEVELS.forEach((v,n)=>{if(!onPage(n))return;const q=spots[n],open=unlocked(n);for(const[k,i,j]of v.map.props)if(PROPS[k].paint){
     const t=mk(44,34);PROPS[k].paint(pen(c2d(t)),22,30,LOOKS[v.look]);
     if(!open){const X=c2d(t),o=X.getImageData(0,0,44,34),p=o.data;for(let a=0;a<p.length;a+=4)if(p[a+3]){const b=(p[a]*.3+p[a+1]*.59+p[a+2]*.11)/256,m=parseInt(SEPIA[b<.32?0:Math.min(4,1+b*4|0)].slice(1),16);p[a]=m>>16;p[a+1]=m>>8&255;p[a+2]=m&255;}X.putImageData(o,0,0);}
     x.drawImage(t,q.x+i-22,Math.round(q.y+j-lift(q.x+i,q.y+j))-30);}});
   // compass
-  const X=Math.round((ui.safe.l+VW-ui.safe.r)/2)-(VW>400?10:-1),Y=27;
+  const X=ui.safe.l+32,Y=VH-29;
   for(let i=0;i<40;i+=1)if(i%5)f(X+Math.cos(i*Math.PI/20)*8,Y+Math.sin(i*Math.PI/20)*8,1,1,SEPIA[1]);
   for(let i=0;i<12;i++){const q=i<9?Math.max(0,(11-i)/4|0):0;for(const[dx,dy]of[[0,-1],[1,0],[0,1],[-1,0]])f(X+dx*i-(dy?q:0),Y+dy*i-(dx?q:0),dy?q*2+1:1,dx?q*2+1:1,dy<0?'#a8463c':SEPIA[0]);}
-  for(let n=0;n+1<LEVELS.length;n++){                                   // the dotted trail, evenly spaced
+  for(let n=lv0;n<lv1;n++){                                             // the dotted trail, evenly spaced
     const open=unlocked(n+1),a=trailAt(n),b=trailAt(n+1);let last=a,go=0;
     for(let k=1;k<400;k++){const p=trailAt(n+k/400);go+=Math.hypot(p.x-last.x,p.y-last.y);last=p;
       if(go>=5.5&&Math.hypot(p.x-a.x,p.y-a.y)>8&&Math.hypot(p.x-b.x,p.y-b.y)>8){go=0;const i=Math.round(p.x),j=Math.round(p.y);
@@ -3716,9 +4697,16 @@ const trip={at:0,to:0,dir:1,note:0,why:'',where:-1};                            
 function openMap(){const n=upNext();trip.at=trip.to=n>=0?n:best[0]?LEVELS.length-1:0;trip.note=0;}
 /* A tap on an island: walk there. A second tap plays it. */
 function pickSpot(n){
+  if(!onPage(n)&&unlocked(n)){trip.at=trip.to=n;trip.note=0;sfx('tap');return;}             // on another page
   if(!unlocked(n)){sfx('thud');trip.note=2.2;trip.where=n;trip.why='FINISH LEVEL '+n+' FIRST';return;}
   trip.note=0;if(n===trip.to){enter(n);return;}
   trip.to=n;sfx('tap');if(calm)trip.at=n;
+}
+/* The other chapter's page: opens at its first unfinished level */
+function turnPage(){
+  const n=LEVELS.findIndex((l,i)=>!onPage(i)),all=LEVELS.map((l,i)=>i).filter(i=>!onPage(i)),go=all.find(i=>!best[i]);
+  if(!unlocked(n)){sfx('thud');trip.note=2.2;trip.where=trip.to;trip.why='FINISH LEVEL '+n+' FIRST';return;}
+  trip.at=trip.to=go===undefined?all[all.length-1]:go;trip.note=0;sfx('tap');
 }
 function stepMap(dt){
   trip.note=Math.max(0,trip.note-dt);const d=trip.to-trip.at;if(!d)return;
@@ -3726,12 +4714,13 @@ function stepMap(dt){
 }
 let mapPic=null,mapKey='';
 function drawMap(){
-  const key=[VW,ui.safe.l,ui.safe.r,...LEVELS.map((l,i)=>+unlocked(i))].join();
+  const key=[VW,ui.safe.l,ui.safe.r,chapterOf(trip.to),...LEVELS.map((l,i)=>+unlocked(i))].join();
   if(key!==mapKey){mapKey=key;mapPic=paintMap();}
   g.drawImage(mapPic,0,0);
   const t=calm?0:clock,n=trip.to,s=ui.safe;
   for(const[i,a,b,on]of falls)if(on){const y=a+(t*22+speck(i,4)*30)%(b-a);rect(i,y,1,3,'#eef4e0');}
   LEVELS.forEach((v,i)=>{
+    if(!onPage(i))return;
     const o=spotOf(v.map),q=spotAt(i),open=unlocked(i);
     if(open)for(const[k,a,b]of v.map.props)if(PROPS[k].live)PROPS[k].live((x,y,w,h,c)=>rect(x,y,w,h,c),o.x+a,Math.round(o.y+b-lift(o.x+a,o.y+b)),t);
     if(open&&i===n){const R=9+Math.round(Math.sin(t*4));for(let k=0;k<10;k++){const a=k*Math.PI/5+t*.8;rect(q.x+Math.cos(a)*R,q.y+Math.sin(a)*R*.7,1,1,mapInk);}}
@@ -3744,7 +4733,7 @@ function drawMap(){
   g.drawImage(mapLogo,s.l+10,s.t+9);
   // a level's name shows only while Yeetus stands on it; a locked level that was tapped says what opens it
   const tag=(i,t,up)=>{const q=spotAt(i),c=nameTag(t,'#96302c');g.drawImage(c,Math.max(s.l+9,Math.min(VW-s.r-9-c.width,Math.round(q.x-c.width/2))),q.y-up);};
-  if(!walk)tag(n,LEVELS[n].name,29);
+  if(!walk&&!(trip.note>0&&trip.where===n))tag(n,LEVELS[n].name,29);
   if(trip.note>0)tag(trip.where,trip.why,20);
   if(best[n]){                                                           // best time and idols of the chosen level, beside PLAY
     const m=menuRows().play,c=mapLabel(clockText(best[n]),mapInk);g.drawImage(c,m.x-m.w/2-c.width-8,m.y-4);
@@ -3763,11 +4752,11 @@ function drawMap(){
 const GOLEM_PLAN=[['rain','slam','slam'],['rain','charge','slam'],['charge','spikes','charge','slam','rain']];
 const GOLEM_HINTS=['THROW CRYSTALS AT ITS HEART','NOW ITS CROWN! JUMP AND THROW','CLIMB UP, THEN SLAM ITS HEAD'];
 /* Hits left once phase n is over */
-const golemLeft=n=>PHYS.GOLEM_HITS.slice(n).reduce((a,b)=>a+b,0);
-const newBoss=()=>({x:BASE.arena.x,y:BASE.arena.floor,dir:-1,st:'sleep',t:0,phase:1,hp:golemLeft(0),n:0,inv:0,flash:0,shut:false,step:0,arm:0,combo:0,aim:0,waves:[],drops:[],spikes:-1,hint:'',hintT:0,told:{},still:0,calm:false,piece:-1});
+const golemLeft=n=>(BASE.arena.kind==='captain'?PHYS.CAP_HITS:PHYS.GOLEM_HITS).slice(n).reduce((a,b)=>a+b,0);
+const newBoss=()=>({kind:BASE.arena.kind,balls:[],gale:0,galeT:0,side:1,vents:false,from:0,to:0,fly:0,next:0,x:BASE.arena.x,y:BASE.arena.floor,dir:-1,st:'sleep',t:0,phase:1,hp:golemLeft(0),n:0,inv:0,flash:0,shut:false,step:0,arm:0,combo:0,aim:0,waves:[],drops:[],spikes:-1,hint:'',hintT:0,told:{},still:0,calm:false,piece:-1});
 const tune=s=>{if(!QUIET)Snd.song(s);};
 /* Where it can be touched: d is the side it looks to. When it is dizzy its head hangs lower */
-function golemBoxes(b){const low=b.st==='dizzy'?14:0;
+function golemBoxes(b){if(b.kind==='captain')return captainBoxes(b);const low=b.st==='dizzy'?14:0;
   return{body:{x:b.x-26,y:b.y-76+low,w:52,h:76-low},head:{x:b.x+b.dir*13-24,y:b.y-(b.phase===2?106:96)+low,w:48,h:b.phase===2?46:34}};}
 const golemUp=b=>b&&!['sleep','rise','roar','dead','heap'].includes(b.st);
 /* Can it hurt by touch right now? */
@@ -3778,6 +4767,7 @@ function stepBoss(G,dt){
   const b=G.boss;if(!b)return;
   const P=PHYS,h=G.hero,A=BASE.arena,k=b.phase-1,hx=h.x+h.w/2,lo=A.l+28,hi=A.r-28,at=s=>b.t>=s-1e-9&&b.t-dt<s-1e-9,go=st=>{b.st=st;b.t=0;};
   b.t+=dt;b.inv=Math.max(0,b.inv-dt);b.flash=Math.max(0,b.flash-dt);b.hintT=Math.max(0,b.hintT-dt);
+  if(b.kind==='captain'){stepCaptain(G,b,dt);return;}
   if(G.mode==='talk')return;
   stepHazards(G,dt);
   if(G.mode!=='play')return;
@@ -3895,6 +4885,7 @@ function stepHazards(G,dt){
 function stepDrop(G,e,dt){
   const h=G.hero,c=h.held>=0?G.ents[h.held]:null;
   e.vy=Math.min(PHYS.MAX_FALL,e.vy+PHYS.THROW_GRAVITY*dt);
+  if(e.keg){if(e.vx&&moveX(G,e,e.vx*dt))e.vx=0;if(moveY(G,e,e.vy*dt)===1){e.vx=e.vy=0;e.st='idle';e.t=0;dust(e.x+7,e.y+14,3);sfx('knock');}return;}
   if(c&&c.lift>=1&&overlap(e,c)){shatter(G,e);return;}                       // a crystal held overhead is a shield
   if(G.mode==='play'&&overlap(h,e,-2)){shatter(G,e);hurt(G,Math.sign(e.x+7-h.x-5)||1);return;}
   if(golemUp(G.boss)&&overlap(e,golemBoxes(G.boss).body)){shatter(G,e);return;}
@@ -3909,20 +4900,22 @@ function touchGolem(G,b){
 }
 /* Something thrown reached the golem. True: it is used up */
 function throwAtGolem(G,e){
-  const b=G.boss;if(!golemUp(b))return false;const q=golemBoxes(b),head=overlap(e,q.head),body=overlap(e,q.body);
+  const b=G.boss;if(!golemUp(b)||(b.kind==='captain'&&['leap','break','board'].includes(b.st)))return false;const q=golemBoxes(b),head=overlap(e,q.head),body=overlap(e,q.body);
   if(!head&&!body)return false;
+  if(b.kind==='captain'){if(b.phase<3||b.st==='dizzy'){if(e.keg)sfx('kaboom');shatter(G,e);hitCaptain(G);}else{shatter(G,e);deflect(G,e.x+7,e.y+7);sfx('slash');}return true;}
   shatter(G,e);
   if(b.phase===1||(b.phase===2&&head))hitGolem(G);else deflect(G,e.x+7,e.y+7);
   return true;
 }
 function orbAtGolem(G,o){
   const b=G.boss;if(!golemUp(b))return false;const q=golemBoxes(b);if(!overlap(o,q.body,2)&&!overlap(o,q.head,2))return false;
-  if(b.phase===3||b.inv>0)return true;
-  const was=Math.ceil(b.hp);b.hp-=1/PHYS.GOLEM_ORB;b.flash=.08;if(Math.ceil(b.hp)<was){b.hp+=1;hitGolem(G);}return true;
+  const cap=b.kind==='captain';if((b.phase===3&&!(cap&&b.st==='dizzy'))||b.inv>0)return true;
+  const was=Math.ceil(b.hp-1e-6);b.hp-=1/(cap?PHYS.CAP_ORB:PHYS.GOLEM_ORB);b.flash=.08;if(Math.ceil(b.hp-1e-6)<was){b.hp=was;(cap?hitCaptain:hitGolem)(G);}return true;
 }
 /* box: what is under Yeetus's feet in a slam. True: he hit it and bounces off */
 function slamGolem(G,box){
   const b=G.boss;if(!golemUp(b))return false;const q=golemBoxes(b),head=overlap(box,q.head);if(!head&&!overlap(box,q.body))return false;
+  if(b.kind==='captain'){if(captainOpen(b)&&b.st!=='break')hitCaptain(G);else deflect(G,G.hero.x+5,box.y+box.h);return true;}
   if(head&&b.phase>1)hitGolem(G);else deflect(G,G.hero.x+5,box.y+box.h);return true;
 }
 function deflect(G,x,y){sfx('deflect');burst(x,y,6,[ROCK[4],C.cream,C.aqua],100,-30);}
@@ -3935,7 +4928,7 @@ function hitGolem(G){
   else if(b.hp<=golemLeft(b.phase)){b.st='break';b.inv=9;b.drops=[];G.slow=.5;}
   else b.st='hit';
 }
-function wakeGolem(G){const b=G.boss;Object.assign(b,{st:'idle',t:0,shut:true,fast:false});G.met=true;golemSays(b,GOLEM_HINTS[0]);}
+function wakeGolem(G){const b=G.boss;Object.assign(b,{st:'idle',t:0,shut:true,fast:false});G.met=true;golemSays(b,(b.kind==='captain'?CAPTAIN_HINTS:GOLEM_HINTS)[0]);}
 
 /* ---- talking before and after the fight ----
    who and say: a speech cloud, y Yeetus, g the golem ({V}: the villain's name); do: something happens; dur: seconds of a step without words;
@@ -3959,17 +4952,20 @@ const BOSS_TALK={
     {who:'y',say:"YOU'RE NEXT, {V}!"},
     {do:'',dur:.8,see:['both',1]}]
 };
+const talkLines=G=>(G.boss.kind==='captain'?CAPTAIN_TALK:BOSS_TALK)[G.talk.k];
 function startTalk(G,k){G.mode='talk';G.mt=0;G.talk={k,i:-1,t:0,shown:0,full:0,keys:15};G.hero.jbuf=G.hero.ybuf=0;nextTalk(G);}
 function nextTalk(G){
-  const T=G.talk,b=G.boss,h=G.hero;T.i++;T.t=0;T.shown=0;T.full=0;const L=BOSS_TALK[T.k][T.i];
+  const T=G.talk,b=G.boss,h=G.hero;T.i++;T.t=0;T.shown=0;T.full=0;const L=talkLines(G)[T.i];
   if(!L){endTalk(G);return;}
   const go=st=>{b.st=st;b.t=0;};
   switch(L.do){
   case'shut':tune(null);sfx('gate');G.shake=4;break;
   case'rise':go('rise');sfx('rumble');break;
   case'roar':go('roar');sfx('roar');G.shake=8;break;
-  case'card':tune(BOSS_SONG);break;
-  case'fall':tune(null);sfx('burst');sfx('gemBreak');break;
+  case'turn':go('rise');b.dir=Math.sign(h.x-b.x)||-1;sfx('boot');break;
+  case'laugh':go('roar');sfx('capLaugh');G.shake=4;break;
+  case'card':tune(BOSS_SONG);if(b.kind==='captain')go('rise');break;
+  case'fall':tune(null);sfx('burst');sfx(b.kind==='captain'?'thud':'gemBreak');break;
   case'calm':b.calm=true;tune(PEAK_SONG);break;
   case'crumble':go('heap');sfx('crumbleBig');G.shake=6;break;
   case'piece':b.piece=0;sfx('charm');break;
@@ -3984,7 +4980,7 @@ function endTalk(G){
 }
 const talkText=L=>L.say.replace('{V}',villain||'THIEF');
 function stepTalk(G,inp,dt){
-  const T=G.talk,L=BOSS_TALK[T.k][T.i],b=G.boss,h=G.hero,A=BASE.arena,keys=(inp.l?1:0)|(inp.r?2:0)|(inp.jump?4:0)|(inp.yeet?8:0),tap=inp.talk||(keys&~T.keys)>0;T.keys=keys;T.t+=dt;
+  const T=G.talk,L=talkLines(G)[T.i],b=G.boss,h=G.hero,A=BASE.arena,keys=(inp.l?1:0)|(inp.r?2:0)|(inp.jump?4:0)|(inp.yeet?8:0),tap=inp.talk||(keys&~T.keys)>0;T.keys=keys;T.t+=dt;
   // Yeetus walks to his mark, or turns to the golem
   const mark=T.k==='intro'?A.x0+132:h.x;stepHero(G,{l:false,r:h.x<mark-1&&h.ground,jump:false,yeet:false},dt);h.pj=!!inp.jump;h.py=!!inp.yeet;
   if(h.ground&&Math.abs(h.vx)<5)h.dir=Math.sign(b.x-h.x)||1;
@@ -3992,7 +4988,7 @@ function stepTalk(G,inp,dt){
   if(G.mighty>=0)G.mighty=Math.min(1,G.mighty+dt*1.2);
   if(!L.say){if(T.t>=L.dur)nextTalk(G);return;}
   const n=talkText(L).length,was=Math.floor(T.shown);T.shown=Math.min(n,T.shown+dt*(L.who==='g'?22:34));
-  if(Math.floor(T.shown)!==was&&Math.floor(T.shown)%2)sfx(L.who==='g'?'blipStone':'blip');
+  if(Math.floor(T.shown)!==was&&Math.floor(T.shown)%2)sfx(L.who!=='g'?'blip':b.kind==='captain'?'blipCap':'blipStone');
   if(tap&&T.t>.2){if(T.shown<n)T.shown=n;else{nextTalk(G);return;}}
   if(T.shown>=n&&(T.full+=dt)>1.3+n*.03)nextTalk(G);
 }
@@ -4148,7 +5144,7 @@ function drawGolem(G,b,t){
 }
 /* Behind Yeetus: the golem, the mark of its fist, where crystals will land */
 function drawBossBack(G,t){
-  const b=G.boss,A=BASE.arena,P=PHYS;
+  const b=G.boss,A=BASE.arena,P=PHYS;if(b.kind==='captain'){drawCaptainBack(G,b,t);return;}
   for(const d of[...b.drops,...G.ents.filter(e=>e.gem&&e.st==='drop').map(e=>({x:e.x+7,t:P.CHUNK_WARN}))])if(d.t>0){      // glitter trickles down, a shadow grows and stays until the crystal lands
     const k=d.t/P.CHUNK_WARN,w=3+k*8;g.globalAlpha=.25+.4*k;const y=golemFloor(G,d.x);rect(d.x-w,y-2,w*2,3,C.ink);g.globalAlpha=1;
     for(let i=0;i<5;i++){const u=(t*2.3+i*.2)%1;rect(d.x-3+(i*37%7),A.floor-170+u*(y-A.floor+168),1,3,i%2?C.cream:C.aqua);}
@@ -4161,7 +5157,7 @@ function drawBossBack(G,t){
 const golemFloor=(G,x)=>{const A=BASE.arena;for(let ty=Math.floor((A.floor-170)/T);ty*T<A.floor;ty++)if(ty>=0&&isSolid(tileAt(G,Math.floor(x/T),ty)))return ty*T;return A.floor;};
 /* In front of Yeetus: waves and thorns from the floor, and an arrow over the spot to hit */
 function drawBossFront(G,t){
-  const b=G.boss,A=BASE.arena,P=PHYS,K=LOOK.decor.gems,f=(x,y,w,h,c)=>rect(x,y,w,h,c);
+  const b=G.boss,A=BASE.arena,P=PHYS,K=LOOK.decor.gems,f=(x,y,w,h,c)=>rect(x,y,w,h,c);if(b.kind==='captain'){drawCaptainFront(G,b,t);return;}
   for(const w of b.waves)for(let i=0;i<4;i++){const h=[13,10,7,4][i]*Math.min(1,w.t*9+.3)|0;if(h>1)gem((x,y,W,H,c)=>f(w.x-w.d*i*7+x,A.floor+1+y,W,H,c),0,0,[7,6,5,4][i],h,w.d*.25,K[i%2]);}
   if(b.spikes>=0){
     const s=b.spikes-P.SPIKE_WARN,up=s<0?0:Math.min(1,s/.05)*Math.min(1,(P.SPIKE_TIME-s)/.12+.05);
@@ -4190,9 +5186,9 @@ function drawMightyHero(G,t){
 /* The golem's strength: one crystal for every hit, in the color of its phase */
 function drawBossBar(G){
   const b=G.boss;if(!b.shut||b.st==='sleep'||b.st==='rise')return;const n=golemLeft(0),w=n*14+6,x=Math.round((VW+ui.safe.l-ui.safe.r)/2-w/2),y=VH-Math.round(ui.safe.b*.6)-21;
-  panel(x,y,w,17);text(g,'CRYSTAL GOLEM',x+w/2,y-9,GLOW[2],.5);
+  panel(x,y,w,17);const cap=b.kind==='captain';text(g,cap?'CAPTAIN SKARL':'CRYSTAL GOLEM',x+w/2,y-9,cap?C.gold:GLOW[2],.5);
   for(let i=0;i<n;i++){
-    const left=n-1-i,v=Math.max(0,Math.min(1,b.hp-left)),X=x+4+i*14,c=['#ff64a8','#54ccf4','#7cf04c'][left>=golemLeft(1)?0:left>=golemLeft(2)?1:2];rect(X,y+4,12,9,C.ink);
+    const left=n-1-i,v=Math.max(0,Math.min(1,b.hp-left)),X=x+4+i*14,c=(cap?['#f05a48','#3c9cf0','#fbc04c']:['#ff64a8','#54ccf4','#7cf04c'])[left>=golemLeft(1)?0:left>=golemLeft(2)?1:2];rect(X,y+4,12,9,C.ink);
     rect(X+1,y+5,10,7,'#3a3060');if(v>0){rect(X+1,y+5,10*v,7,c);rect(X+1,y+5,10*v,2,'#ffffff');}if(b.flash>0&&v<1&&b.hp>left-1)rect(X+1,y+5,10,7,'#ffffff');
   }
 }
@@ -4204,10 +5200,10 @@ function drawBossHint(G){
 /* ---- the talking scenes on screen: the camera moves close, black bars, speech clouds ---- */
 const talkView={at:-9,v:[0,0,1]};
 function drawTalk(G){
-  const T=G.talk,L=BOSS_TALK[T.k][T.i],b=G.boss,h=G.hero,A=BASE.arena,V=talkView;
+  const T=G.talk,L=talkLines(G)[T.i],b=G.boss,h=G.hero,A=BASE.arena,V=talkView,cap=b.kind==='captain',gh=cap?[8,-40]:golemNow.head||[15,-79];
   if(L.see)V.see=L.see;const[who,z0]=V.see||['both',1],hx=h.x+5,mid=(A.x0+A.x1+16)/2;
   if(clock-V.at>.4)V.v=[cam.x+VW/2,cam.y+VH/2,1];
-  const z=wholeZoom(z0),to=who==='golem'?[b.x+b.dir*6,b.y-(b.st==='heap'||b.st==='sleep'?30:64),z]:who==='hero'?[hx+b.dir*-14,Math.min(h.y-14,b.y-40),z]:[z>1?(b.x*.5+hx*.5):Math.max(A.x0-16+VW/2,Math.min(A.x1+32-VW/2,mid)),z>1?b.y-62:A.floor-165+VH/2,z];
+  const z=wholeZoom(z0),to=who==='golem'?[b.x+b.dir*6,b.y-(cap?38:b.st==='heap'||b.st==='sleep'?30:64),z]:who==='hero'?[hx+b.dir*-14,Math.min(h.y-14,b.y-40),z]:[z>1?(b.x*.5+hx*.5):Math.max(A.x0-16+VW/2,Math.min(A.x1+32-VW/2,mid)),z>1?b.y-(cap?44:62):A.floor-165+VH/2,z];
   const k=calm?1:1-Math.exp(-Math.min(.1,Math.max(0,clock-V.at))*3.4);V.at=clock;V.v=V.v.map((v,i)=>v+(to[i]-v)*k);if(Math.abs(V.v[2]-z)<.012)V.v[2]=z;
   const[wx,wy,zz]=V.v,fit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   cam.x=Math.round(fit(wx-VW/2,0,LW*16-VW));cam.y=Math.round(fit(wy-VH/2,0,LH*16-VH));cam.base=h.y+h.h;
@@ -4217,15 +5213,16 @@ function drawTalk(G){
   const main=g;g=og;g.clearRect(0,0,VW,VH);const on=(x,y)=>[(x-cam.x-sx)*zz,(y-cam.y-sy)*zz];
   const inn=T.i===0?ease(T.t,0,.4):1;barNow=Math.round(BAR*inn);const bb=barNow+Math.round(ui.safe.b*.7*inn);rect(0,0,VW,barNow,'#0c0624');rect(0,VH-bb,VW,bb,'#0c0624');
   if(T.k==='end'&&T.i===0&&!calm){const a=Math.max(0,.85-T.t*1.6);if(a>0){g.globalAlpha=a;rect(0,0,VW,VH,'#fffdf0');g.globalAlpha=1;}}
-  if(L.do==='card')bandCard('CRYSTAL GOLEM',T.t,.05,L.dur,ICY);
+  if(L.do==='card')bandCard(cap?'CAPTAIN SKARL':'CRYSTAL GOLEM',T.t,.05,L.dur,cap?BRASS:ICY);
   if(L.say&&T.t>.05){
-    const s=talkText(L),gl=L.who==='g',side=gl&&b.dir<0&&T.k==='intro',q=side?bubble(s,'g').cv:0,p=side?on(b.x-(golemNow.head[0]+16),b.y+golemNow.head[1]+9):gl?on(b.x+b.dir*(golemNow.head[0]+4),b.y+golemNow.head[1]-22):on(hx,h.y-13);
-    drawBubble(s,L.who,p[0],p[1],T.shown,T.t,/!/.test(s)&&gl,.42,side?[Math.max(ui.safe.l+4,p[0]-q.width-3),Math.max(barNow+2,p[1]-q.height+14)]:undefined);
+    const s=talkText(L),gl=L.who==='g',side=gl&&b.dir<0&&T.k==='intro',q=side?bubble(s,cap?'c':'g').cv:0,p=side?on(b.x-(gh[0]+16),b.y+gh[1]+9):gl?on(b.x+b.dir*(gh[0]+4),b.y+gh[1]-22):on(hx,h.y-13);
+    drawBubble(s,gl&&cap?'c':L.who,p[0],p[1],T.shown,T.t,/!/.test(s)&&gl,.42,side?[Math.max(ui.safe.l+4,p[0]-q.width-3),Math.max(barNow+2,p[1]-q.height+14)]:undefined);
   }
   const q=skipAt();g.globalAlpha=.85;panel(q.x-19,q.y-8,38,16);text(g,'SKIP',q.x,q.y-4,C.cream,.5);g.globalAlpha=1;
   if(screen==='pause')drawPause();
   g=main;pg.drawImage(over,0,0,VW,VH,0,0,cv.width,cv.height);
 }
+const BRASS=['#fffdf0','#fff0b8','#ffe08c','#fcc458','#f4a03c','#e8743c','#c84c3c','#541c34'];
 const ICY=['#ffffff','#e0fcff','#b8f0ff','#84dcfc','#54c0f4','#349ce0','#2478bc','#14305c'];
 /* A band with big letters slides through, like the villain's name in the story */
 function bandCard(s,t,from,to,cols){
@@ -4236,10 +5233,256 @@ function bandCard(s,t,from,to,cols){
 }
 
 /* =====================================================================
-   15. MAIN LOOP
+   15. CAPTAIN SKARL   the boss at the end of chapter 2
+   Phase 1: kegs land on the deck with a burning fuse, pick one up and throw it back. Phase 2: the captain flies a small boat and
+   two winds blow up from the deck, so ride one, glide over and come down on the captain's hat. Phase 3: a gale blows across the deck
+   and the captain cuts kegs in half; only when the sword is stuck in a wall after a charge does a slam or a keg count.
+   Shares its beginning, the talking scenes, the bar and the restart rule with the golem (section 14), where the names of the
+   shared states come from: sleep, rise, roar, idle, dizzy (sword stuck), hit, break, dead, heap (kneeling).
+   CAPTAIN_PLAN is the order of attacks in every phase, the numbers are in PHYS (CAP_*, KEG_*, BALL_*, GALE_*).
+   ===================================================================== */
+const CAPTAIN_PLAN=[['toss','shoot','toss','charge'],[],['charge','toss','charge','shoot']];
+const CAPTAIN_HINTS=['GRAB A KEG AND THROW IT BACK','RIDE THE WIND, LAND ON THE HAT','SWORD STUCK? HIT THE CAPTAIN'];
+/* Where the captain can be touched */
+function captainBoxes(b){const low=b.st==='dizzy'?7:b.st==='charge'?12:0;return{body:{x:b.x-11,y:b.y-42+low,w:22,h:42-low},head:{x:b.x-14,y:b.y-56+low,w:28,h:18}};}
+const captainOpen=b=>b.phase===2||b.st==='dizzy';                       // can a slam or a landing hurt the captain now?
+
+function stepCaptain(G,b,dt){
+  const P=PHYS,h=G.hero,A=BASE.arena,k=b.phase-1,hx=h.x+h.w/2,lo=A.x0+20,hi=A.x1-20,mid=(A.x0+A.x1)/2,at=s=>b.t>=s-1e-9&&b.t-dt<s-1e-9,go=st=>{b.st=st;b.t=0;};
+  if(G.mode==='talk'){b.gale=0;return;}
+  stepBalls(G,b,dt);
+  if(G.mode!=='play'){b.gale=0;return;}
+  if(golemUp(b)&&(b.still+=dt)>14&&b.hintT<=0){b.still=0;golemSays(b,CAPTAIN_HINTS[k]);}
+  stepGale(G,b,dt);
+  const face=()=>{b.dir=Math.sign(hx-b.x)||b.dir;};
+  switch(b.st){
+  case'sleep':{                                        // pacing up and down
+    const was=b.x;b.x=A.x+Math.sin(G.t*.8)*34;b.dir=Math.sign(b.x-was)||b.dir;b.step+=Math.abs(b.x-was);
+    if(hx>A.x0-215&&Math.floor(b.step/15)!==Math.floor((b.step-Math.abs(b.x-was))/15))sfx('boot');
+    if(h.ground&&hx>A.x0+62){b.shut=true;b.t=0;if(h.held>=0)release(G,0,0,G.ents[h.held].foe?'stun':'idle');
+      if(G.met){go('rise');sfx('boot');}else startTalk(G,'intro');}
+    return;}
+  case'rise':face();if(b.t>.7){go('roar');sfx('capLaugh');tune(BOSS_SONG);}return;
+  case'roar':if(b.t>.8)wakeGolem(G);return;
+  case'idle':{
+    if(b.phase===2){go('board');break;}
+    if(b.t>.1)face();
+    const far=Math.abs(hx-b.x),want=far>150?1:far<74?-1:0;if(want&&b.t>0){const x=Math.max(lo,Math.min(hi,b.x+want*b.dir*P.CAP_WALK[k]*dt));b.step+=Math.abs(x-b.x);b.x=x;}
+    if(b.t>P.CAP_REST[k]){
+      const plan=CAPTAIN_PLAN[k],a=plan[b.n++%plan.length];go(a);face();
+      if(a==='charge'){sfx('blade');if(!b.told.c){b.told.c=1;golemSays(b,'JUMP OVER! THEN HIT THE CAPTAIN');}}
+      if(a==='shoot')sfx('fuse');
+    }break;}
+  case'toss':{                                         // kegs in a high curve: one at Yeetus, one beside him
+    const n=P.KEGS[k];if(b.t<.3)face();
+    for(let i=0;i<n;i++)if(at(.45+i*.42)){const s=b.n&1?1:-1;throwKeg(G,b,hx+(i?70*s:h.vx*.3),P.KEG_FUSE[k]);}
+    if(b.t>.45+n*.42+.35)go('idle');break;}
+  case'shoot':{
+    const n=P.BALLS[k],w=P.BALL_AIM[k];if(b.t<w-.3)face();
+    for(let i=0;i<n;i++)if(at(w+i*P.BALL_EVERY)){b.balls.push({x:b.x+b.dir*24,d:b.dir,t:0});G.shake=4;sfx('cannon');dust(b.x+b.dir*26,A.floor-6,6);}
+    if(b.t>w+n*P.BALL_EVERY+.1)go('idle');break;}
+  case'charge':{
+    const w=P.CAP_WINDUP[k];if(b.t<w){if(b.t<w-.35)face();if(at(w-.3))sfx('blade');break;}
+    const x=Math.max(lo,Math.min(hi,b.x+b.dir*P.CAP_DASH[k]*dt));b.step+=Math.abs(x-b.x);b.x=x;
+    if(Math.floor(b.t*18)!==Math.floor((b.t-dt)*18))dust(b.x-b.dir*10,A.floor,1);
+    if(x===lo||x===hi){go('dizzy');G.shake=7;G.stop=.06;sfx('stuck');burst(b.x+b.dir*20,b.y-26,12,[...WL.slice(1),C.cream],130,-40);}
+    break;}
+  case'dizzy':if(at(P.CAP_STUCK[k]-.5))sfx('stomp');if(b.t>P.CAP_STUCK[k]){go('idle');b.t=-.35;}break;
+  case'hit':if(b.t>.45){if(b.phase===2)go('fly');else{go('leap');b.from=b.x;b.to=hx<mid?hi-26:lo+26;sfx('jump');}}break;
+  case'leap':{const u=Math.min(1,b.t/.8);b.x=b.from+(b.to-b.from)*u;b.y=A.floor-Math.sin(u*Math.PI)*78;if(u>=1){b.y=A.floor;go('idle');b.t=-.35;dust(b.x,b.y,5);sfx('thud');}break;}
+  case'break':
+    if(b.y<A.floor&&b.t>.3){b.y=Math.min(A.floor,b.y+230*dt);if(b.y===A.floor){G.shake=6;sfx('thud');dust(b.x,b.y,7);}}
+    if(at(.55)){sfx('charm');G.loot.push({x:b.x-8,y:b.y-64,w:16,h:8,vx:85*(Math.sign(mid-b.x)||1),vy:-P.CHARM_RISE,hx:mid-8,hy:A.floor-60,t:0,hang:false});}
+    if(at(1.3)){sfx('capLaugh');face();}
+    if(b.t>2.1){b.phase++;b.n=0;b.inv=0;b.still=0;go(b.phase===2?'board':'idle');if(b.phase===3){b.t=-.6;b.y=A.floor;b.galeT=0;}golemSays(b,CAPTAIN_HINTS[b.phase-1]);}
+    break;
+  case'board':{                                        // the boat comes down, the captain jumps on
+    if(at(dt)){b.from=b.x;sfx('propeller');}const u=ease(b.t,.5,1.4);b.x=b.from+(mid-b.from)*u;b.y=A.floor-P.BOAT_HIGH*u-Math.sin(u*Math.PI)*22;
+    if(b.t>1.5){go('fly');b.y=A.floor-P.BOAT_HIGH;b.fly=0;b.next=.9;setVents(G,true);sfx('wind');}break;}
+  case'fly':{                                          // to and fro, dropping kegs
+    const R=(A.x1-A.x0)/2-104,was=b.x,v=P.BOAT_SPEED[Math.min(2,3-Math.ceil(b.hp-golemLeft(2)))]||P.BOAT_SPEED[0];b.fly+=dt*v;b.x=mid+Math.sin(b.fly)*R;b.y=A.floor-P.BOAT_HIGH+Math.sin(b.fly*2.3)*5;if(Math.abs(b.x-was)>.05)b.dir=Math.sign(b.x-was);
+    if((b.next-=dt)<=0){b.next=P.BOAT_EVERY;dropKeg(G,b.x,b.y+6,0,20,P.KEG_FUSE[1]);sfx('fuse');}
+    if(Math.floor(b.fly*3)!==Math.floor((b.fly-dt*v)*3))sfx('propeller');break;}
+  }
+  if(b.phase!==2||b.st==='break')setVents(G,false);
+  touchCaptain(G,b);
+}
+/* The two winds of phase 2 */
+function setVents(G,on){
+  const b=G.boss,A=BASE.arena;if(!!b.vents===on)return;b.vents=on;
+  for(const c of ventsOf(A))for(let ty=A.ty-PHYS.VENT_HIGH;ty<=A.ty;ty++){const i=ty*LW+c;if(ty>=0&&(G.tiles[i]===0||G.tiles[i]===TILE.WIND))G.tiles[i]=on?TILE.WIND:0;}
+}
+const ventsOf=A=>{const l=A.x0/T,r=A.x1/T;return[l+3,l+4,r-5,r-4];};
+/* Phase 3: calm, a warning, then wind across the deck, each time from the other side */
+function stepGale(G,b,dt){
+  const P=PHYS;if(b.phase!==3||b.st==='break'){b.gale=0;return;}
+  if(b.st==='charge'){b.gale=0;if(b.galeT>P.GALE_REST)b.galeT=0;return;}      // the wind rests during a charge, so the jump stays fair
+  const was=b.galeT;b.galeT+=dt;const a=P.GALE_REST,w=a+P.GALE_WARN,e=w+P.GALE_TIME;
+  if(was<a&&b.galeT>=a)sfx('gale');b.gale=b.galeT>=w&&b.galeT<e?b.side||1:0;
+  if(b.galeT>=e){b.galeT=0;b.side=-(b.side||1);}
+}
+/* A keg flies to x in a high curve, or falls out of the boat */
+function throwKeg(G,b,x,fuse){
+  const A=BASE.arena,X=b.x+b.dir*8,Y=b.y-54,t=.95;x=Math.max(A.x0+14,Math.min(A.x1-14,x));if(Math.abs(x-b.x)<34)x=b.x+34*b.dir;
+  dropKeg(G,X,Y,(x-X)/t,(A.floor-14-Y-PHYS.THROW_GRAVITY*t*t/2)/t,fuse);sfx('yeet');
+}
+function dropKeg(G,x,y,vx,vy,fuse){const e=G.ents.find(e=>e.keg&&e.st==='gone')||oldGem(G);if(e)Object.assign(e,{x:x-7,y,vx,vy,st:'drop',t:0,ride:-1,fuse});}
+/* Kegs burn down once they lie on the deck, also in Yeetus's hands. True: it is gone */
+function stepKeg(G,e,dt){
+  if(e.st!=='idle'&&e.st!=='held'&&e.st!=='thrown')return false;
+  const was=e.fuse;e.fuse-=dt;if(e.fuse<1.2&&Math.floor(e.fuse*6)!==Math.floor(was*6))sfx('tick');
+  if(e.fuse>0)return false;blast(G,e);return true;
+}
+function blast(G,e){
+  const h=G.hero,x=e.x+7,y=e.y+7,near=Math.hypot(h.x+5-x,(h.y+12-y)*.8)<PHYS.KEG_BLAST;if(h.held===e.id)h.held=-1;
+  vanish(e);G.shake=Math.max(G.shake,6);sfx('kaboom');burst(x,y,26,[C.gold,C.orange,C.coral,C.cream,'#6a4a5c'],190,-40);
+  if(near)hurt(G,Math.sign(x-h.x-5)||1);
+}
+/* Cannonballs roll along the deck, slowly at first */
+function stepBalls(G,b,dt){
+  const P=PHYS,A=BASE.arena,h=G.hero;
+  for(const o of b.balls){
+    o.t+=dt;o.x+=o.d*P.BALL_SPEED[b.phase-1]*Math.min(1,.45+o.t*1.4)*dt;if(o.x<A.x0+6||o.x>A.x1-6){o.end=true;burst(o.x,A.floor-6,6,[C.s1,C.s3,C.cream],80,-30);sfx('knock');}
+    else if(o.t>.1&&overlap(h,{x:o.x-5,y:A.floor-11,w:10,h:11},-1))hurt(G,-o.d);
+  }
+  if(b.balls.some(o=>o.end))b.balls=b.balls.filter(o=>!o.end);
+}
+function touchCaptain(G,b){
+  const h=G.hero;if(!golemUp(b)||h.slam||b.st==='leap'||b.st==='board'||b.st==='break')return;const q=captainBoxes(b),on=overlap(h,q.head,-2)?q.head:overlap(h,q.body,-2)?q.body:null;if(!on)return;
+  if(h.vy>0&&h.y+h.h-q.head.y<20){
+    h.vy=-(h.pj?PHYS.BOP_HELD:PHYS.BOP);h.cut=h.pj;h.y=q.head.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;h.ride=-1;h.glide=0;
+    if(captainOpen(b))hitCaptain(G);else{sfx('bop');burst(h.x+5,q.head.y,5,[C.cream,C.gold],70,-10);}
+  }else if(b.st==='fly'){h.vx=(Math.sign(h.x+5-b.x)||1)*110;            // in the boat only the kegs hurt, the captain just pushes
+  }else if(b.inv<=0&&(b.st==='charge'||b.st==='toss'||b.st==='shoot'||(b.st==='idle'&&b.t>0)))hurt(G,Math.sign(b.x-h.x-5)||1);
+}
+function hitCaptain(G){
+  const b=G.boss;if(b.inv>0){deflect(G,b.x,b.y-40);return;}
+  b.hp=Math.max(0,b.hp-1);b.still=0;b.flash=.22;b.inv=1.5;b.balls=[];G.stop=.12;G.shake=8;sfx('capHit');
+  burst(b.x,b.y-40,20,['#e8484c',C.gold,C.cream,'#54ccf4'],170,-50);b.t=0;
+  if(b.hp<=0){b.st='dead';b.y=BASE.arena.floor;b.gale=0;b.hintT=0;setVents(G,false);G.stop=.3;G.slow=1.4;G.shake=12;for(const e of G.ents)if(e.keg&&e.st!=='gone'&&e.st!=='held')shatter(G,e);if(G.hero.held>=0){vanish(G.ents[G.hero.held]);G.hero.held=-1;}startTalk(G,'end');}
+  else if(b.hp<=golemLeft(b.phase)){b.st='break';b.inv=9;G.slow=.5;for(const e of G.ents)if(e.keg&&e.st==='drop')shatter(G,e);}
+  else b.st='hit';
+}
+const CAPTAIN_TALK={
+  intro:[
+    {do:'shut',dur:1,see:['both',1]},{do:'turn',who:'g',say:'WHO IS STOMPING ON MY DECK?',see:['golem',1.8]},
+    {who:'y',say:"CAPTAIN SKARL. YOU HAVE A PIECE OF MY CLOAK.",see:['both',1.4]},
+    {who:'g',say:'{V} PAID ME WELL TO KEEP IT.',see:['golem',1.8]},
+    {who:'g',say:'A THIEF WITH NERVE... I SAILED WITH ONE LIKE YOU ONCE.'},
+    {do:'laugh',who:'g',say:'KEGS UP! SINK THIS ONE!'},
+    {do:'card',dur:1.7,see:['both',1]}],
+  end:[
+    {do:'fall',dur:1.9,see:['golem',1.4]},
+    {do:'calm',who:'g',say:'THAT THROW... I KNOW THAT THROW.',see:['golem',1.8]},
+    {who:'g',say:'YEARS AGO I HAD A YOUNG THIEF IN MY CREW. FOUGHT JUST LIKE YOU.'},
+    {who:'y',say:'WHAT HAPPENED TO THEM?',see:['hero',1.8]},
+    {who:'g',say:'THEN CAME A CLOAK, AND THE THIEF I KNEW WAS GONE.',see:['golem',1.8]},
+    {do:'piece',dur:2.6,see:['both',1]},
+    {do:'wear',dur:1.3,see:['hero',1.8]},
+    {who:'g',say:'BE CAREFUL WITH THAT THING, KID.',see:['golem',1.8]},
+    {do:'',dur:.8,see:['both',1]}]
+};
+
+/* ---- looks: painted in code, one picture per pose ---- */
+const CAP_W=92,CAP_H=92,capCache=new Map();
+/* pose: idle walk toss aim wind dash stuck hurt laugh kneel air. n: 0-3 for the walk, 0-1 for breathing */
+function capFrame(pose,n,calm2){
+  const key=pose+n+(calm2?1:0);let q=capCache.get(key);if(q)return q;
+  const cv=mk(CAP_W,CAP_H),x=c2d(cv),f=pen(x),cx=42,G0=84,a=n/4*Math.PI*2;
+  const K={coat:'#c4303c',lite:'#ee6452',deep:'#84203c',gold:C.gold,brass:'#d89038',brass2:'#ffd884',brass0:'#8c5424',boot:'#3a2440',boot2:'#5c3c5c',skin:'#e0a074',skin2:'#b87450',beard:'#3c64a4',beard2:'#6c98d4',beard0:'#26406c',hat:'#26427c',hat2:'#4470b8',hat0:'#182850',pant:'#ecdcc0',pant2:'#c4ac94'};
+  const limb=(x0,y0,x1,y1,t,c)=>{const m=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1));for(let i=0;i<=m;i++)f(x0+(x1-x0)*i/m-t/2,y0+(y1-y0)*i/m-t/2,t,t,c);};
+  let bob=0,lean=0,feet=[[cx-7,G0],[cx+8,G0]],gun=[cx+19,G0-25],hand=[cx-15,G0-26],blade=[-.5,.86],jaw=0,head=0;
+  switch(pose){
+  case'idle':bob=n&1;hand[1]+=bob;gun[1]+=bob;break;
+  case'walk':bob=-Math.abs(Math.sin(a))*1.5;feet=[[cx-Math.cos(a)*9,G0-Math.max(0,Math.sin(a))*5],[cx+Math.cos(a)*9,G0-Math.max(0,-Math.sin(a))*5]];gun[0]-=Math.cos(a)*2;break;
+  case'toss':lean=-2;hand=[cx-8,G0-60];blade=[-.9,-.4];gun=[cx+20,G0-34];jaw=2;break;
+  case'aim':lean=-2;gun=[cx+25,G0-20];hand=[cx-19,G0-32];blade=[-.8,-.6];feet=[[cx-12,G0],[cx+10,G0]];break;
+  case'wind':lean=-5;bob=7;hand=[cx-20,G0-34];blade=[-.95,-.3];gun=[cx+8,G0-24];feet=[[cx-13,G0],[cx+11,G0]];jaw=1;break;
+  case'dash':lean=12;bob=9;hand=[cx+28,G0-25];blade=[1,-.03];gun=[cx-12,G0-32];feet=n&1?[[cx-16,G0-3],[cx+14,G0]]:[[cx+6,G0-4],[cx-6,G0]];jaw=2;break;
+  case'stuck':lean=9;bob=6;hand=[cx+20,G0-26+(n&1)];blade=[1,0];gun=[cx+13,G0-18];feet=[[cx-15+(n&1),G0],[cx+4,G0]];head=(n&1)*1.5;break;
+  case'hurt':lean=-8;hand=[cx-22,G0-42];blade=[-.6,-.8];gun=[cx+18,G0-46];feet=[[cx-10,G0-2],[cx+12,G0-4]];jaw=3;break;
+  case'laugh':lean=-4;head=-2-(n&1);jaw=2+(n&1);hand=[cx-19,G0-46];blade=[-.35,-.94];gun=[cx+16,G0-24];break;
+  case'air':feet=[[cx-8,G0-6],[cx+10,G0-10]];hand=[cx-20,G0-44];blade=[-.7,-.7];gun=[cx+20,G0-38];break;
+  case'kneel':bob=15;lean=3;hand=[cx-13,G0-15];blade=[-.95,.3];gun=[cx+15,G0-8];feet=[[cx-13,G0],[cx+9,G0]];break;
+  }
+  const hip=G0-19+bob,sh=G0-39+bob,X=cx+lean;
+  // sword arm behind the body
+  const sword=()=>{const[ux,uy]=blade,[hx,hy]=hand;limb(hx+ux*2,hy+uy*2,hx+ux*25,hy+uy*25,3,'#dcecf8');limb(hx+ux*3-uy,hy+uy*3+ux,hx+ux*22-uy,hy+uy*22+ux,1,'#8cb0d0');f(hx+ux*3-Math.abs(uy)*4,hy+uy*3-Math.abs(ux)*4,2+Math.abs(uy)*7,2+Math.abs(ux)*7,K.gold);f(hx-2,hy-2,5,5,K.skin);};
+  if(pose!=='dash'&&pose!=='stuck'){limb(X-9,sh+4,hand[0],hand[1],6,K.deep);f(hand[0]-3,hand[1]-3,6,3,K.gold);sword();}
+  // legs in wide boots
+  for(const[i,[fx,fy]]of feet.entries()){limb(cx+(i?5:-5)+lean*.3,hip,fx,fy-8,6,i?K.pant:K.pant2);f(fx-4,fy-11,9,4,i?K.boot2:K.boot);f(fx-3,fy-8,7,8,i?K.boot2:K.boot);f(fx-3,fy-3,11,3,i?K.boot2:K.boot);f(fx-4,fy-11,9,1,K.gold);}
+  // long coat
+  for(let j=0;j<33;j++){const u=j/32,y=sh+j,w=j<20?12-Math.sin(u*3)*1.5:12+(j-20)*.45,c=X+(cx-X)*u,flare=pose==='dash'?-u*u*13:0;if(y>G0-5)break;
+    f(c-w+flare,y,w*2+(flare?-flare*.4:0),1,K.coat);f(c-w+flare,y,3,1,K.deep);f(c+w-4+flare*.6,y,3,1,K.lite);if(j>17)f(c-1+(j-17)*.3,y,2+(j-17)*.35,1,K.deep);}
+  f(X-3,sh+1,9,16,K.pant);f(X-3,sh+1,1,16,K.gold);f(X+6,sh+1,1,16,K.gold);for(let i=0;i<3;i++)f(X+1,sh+4+i*5,2,2,K.gold);
+  f(cx-12+lean*.5,sh+18,25,4,'#1f8c8c');f(cx-12+lean*.5,sh+18,25,1,'#5cc8bc');f(cx+1+lean*.5,sh+17,6,6,K.gold);f(cx+3+lean*.5,sh+19,2,2,K.deep);
+  // head: beard in two braids, one brass eye
+  const hx=X+2,hy=sh-9+head;
+  f(hx-8,hy-6,17,13,K.skin);f(hx-8,hy-6,4,13,K.skin2);f(hx+8,hy-1,4,4,K.skin);f(hx+8,hy+2,4,1,K.skin2);
+  f(hx-9,hy+3,18,5+jaw,K.beard);f(hx-10,hy-4,3,10,K.beard0);f(hx-3,hy+2,13,2,K.beard2);f(hx+1,hy+4,6,1+jaw,'#401828');if(jaw)f(hx+2,hy+4,4,1,'#fff4e0');
+  for(const q of[-4,4]){for(let j=0;j<11;j++){const w=5-(j>7?j-7:0);f(hx+q-w/2+(j&2?0:1)+(pose==='dash'?-j*.7:0),hy+8+jaw+j,w,1,j%4===3?K.beard0:j%4===1?K.beard2:K.beard);}f(hx+q-2+(pose==='dash'?-6:0),hy+16+jaw,5,2,K.gold);}
+  f(hx-1,hy-2,3,3,calm2?'#ffffff':'#fff4e0');f(hx+1,hy-1,1,2,C.ink);f(hx-3,hy-5,6,2,K.beard0);
+  f(hx+3,hy-5,8,8,K.brass0);f(hx+4,hy-4,6,6,K.brass);f(hx+5,hy-3,4,4,calm2?'#a4d8ec':'#7cf04c');f(hx+5,hy-3,2,2,calm2?'#ffffff':'#e4ffc4');
+  // a hat like a little ship, with a sail of its own
+  const H=hy-7;for(let j=0;j<8;j++)f(hx-14+j*.7-(j<3?1:0),H-7+j,31-j*1.5+(j<3?2:0),1,j<2?K.hat2:j>5?K.hat0:K.hat);f(hx-15,H-8,33,1,K.gold);f(hx-10,H,22,2,K.gold);f(hx+16,H-11,3,4,K.hat);f(hx+16,H-11,3,1,K.gold);
+  for(const q of[-6,1,8]){f(hx+q,H-4,3,3,K.gold);f(hx+q+1,H-3,1,1,C.ink);}
+  f(hx,H-24,2,17,K.brass0);for(let j=0;j<11;j++){const w=4+Math.sin((j+2)/13*3.14)*7;f(hx-w*.7,H-22+j,w*1.7,1,(j>>1)&1?'#fff0dc':'#ee5c4c');}for(let j=0;j<3;j++)f(hx+2,H-26+j,5-j,1,'#5cc8bc');
+  // epaulettes and the cannon arm
+  for(const q of[-11,9]){f(X+q-3,sh-1,9,4,K.gold);for(let i=0;i<4;i++)f(X+q-3+i*2.4,sh+3,1,3,K.brass);}
+  limb(X+9,sh+4,gun[0]-5,gun[1],6,K.lite);{const d=pose==='toss'||pose==='hurt'?-.5:pose==='kneel'?.6:0,ux=Math.cos(d),uy=Math.sin(d);if(pose!=='dash'){limb(gun[0]-4,gun[1],gun[0]+ux*8,gun[1]+uy*8,9,K.brass);limb(gun[0]-4,gun[1]-3,gun[0]+ux*8,gun[1]+uy*8-3,2,K.brass2);limb(gun[0]-4,gun[1]+4,gun[0]+ux*8,gun[1]+uy*8+4,2,K.brass0);limb(gun[0]+ux*8,gun[1]+uy*8-5,gun[0]+ux*8,gun[1]+uy*8+5,3,K.brass2);f(gun[0]+ux*10,gun[1]+uy*10-2,2,5,C.ink);}}
+  if(pose==='dash'||pose==='stuck'){limb(X+6,sh+5,hand[0],hand[1],6,K.lite);f(hand[0]-4,hand[1]-3,3,7,K.gold);sword();}
+  outline(cv);const w=mk(CAP_W,CAP_H),y=c2d(w);y.drawImage(cv,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#ffffff';y.fillRect(0,0,CAP_W,CAP_H);
+  q={cv,w};capCache.set(key,q);return q;
+}
+function capPose(b,t){
+  switch(b.st){
+  case'sleep':return['walk',Math.floor(b.step/7)&3];case'rise':case'board':return b.st==='board'&&b.t>.5?['air',0]:['idle',Math.floor(t*2)&1];
+  case'roar':return['laugh',Math.floor(t*9)&1];case'toss':return b.t<.4||Math.floor((b.t-.45)/.21)&1?['toss',0]:['aim',0];case'shoot':return['aim',0];
+  case'charge':return b.t<PHYS.CAP_WINDUP[b.phase-1]?['wind',0]:['dash',Math.floor(b.step/14)&1];case'dizzy':return['stuck',Math.floor(t*9)&1];
+  case'hit':return['hurt',0];case'leap':return['air',0];case'break':return b.t<1.2?['hurt',0]:['laugh',Math.floor(t*9)&1];
+  case'dead':return b.t<1.3?['hurt',0]:['kneel',0];case'heap':return['kneel',0];case'fly':return Math.floor(t*2.2)%5===0?['laugh',1]:['idle',Math.floor(t*2)&1];}
+  return Math.abs(b.step-(b.stepWas||0))>.01?['walk',Math.floor(b.step/9)&3]:['idle',Math.floor(t*2)&1];
+}
+function drawCaptain(G,b,t){
+  const[p,n]=capPose(b,t),q=capFrame(p,n,b.calm),white=b.flash>0&&Math.floor(b.flash*30)%2===0&&!calm;b.stepWas=b.step;
+  if(b.phase===2&&['fly','hit','board'].includes(b.st)||b.st==='break'&&b.phase===2&&b.t<1.2)drawBoat(b,t);
+  if(b.inv>0&&b.st!=='break'&&b.st!=='dead'&&b.st!=='heap'&&!white&&Math.floor(t*16)%3===0)return;
+  const sh=(b.st==='charge'&&p==='wind')||(b.st==='shoot'&&b.t>.3)?Math.round(Math.sin(t*60)):0;
+  g.save();g.translate(Math.round(b.x)+sh,Math.round(b.y));if(b.dir<0)g.scale(-1,1);g.drawImage(white?q.w:q.cv,-42,-84);g.restore();
+  if(b.st==='shoot'&&b.t<PHYS.BALL_AIM[b.phase-1]){const k=b.t/PHYS.BALL_AIM[b.phase-1];glow(b.x+b.dir*35,b.y-20,5+8*k,C.orange,.35);rect(b.x+b.dir*35-2,b.y-22,4,4,C.cream);}
+  if(b.st==='dizzy')for(let i=0;i<4;i++){const a=t*4+i*1.57;rect(b.x+b.dir*10+Math.cos(a)*17-1,b.y-70+Math.sin(a)*4,3,3,i%2?C.gold:C.cream);}
+}
+function drawBoat(b,t){
+  const land=b.st==='board'?1-ease(b.t,.2,1.2):b.st==='break'?-ease(b.t,.2,1.2):0,x=Math.round(b.st==='board'?(BASE.arena.x0+BASE.arena.x1)/2:b.x),y=Math.round((b.st==='board'?BASE.arena.floor-PHYS.BOAT_HIGH:b.st==='break'?BASE.arena.floor-PHYS.BOAT_HIGH:b.y)-Math.abs(land)*150),K=LOOK.decor.wood;
+  for(let j=0;j<16;j++){const a=33-Math.max(0,j-4)*1.5;rect(x-a-1,y-3+j,a*2+2,1,C.ink);rect(x-a,y-3+j,a*2,1,j<2?K[0]:j<5?'#e8484c':j%4===3?K[2]:K[1]);}
+  rect(x-35,y-4,70,1,C.ink);rect(x-10,y+13,20,3,C.ink);
+  const s=Math.abs(Math.sin(t*30));for(const d of[-1,1]){rect(x+d*40-1,y-14,3,18,C.ink);rect(x+d*40,y-13,1,16,K[0]);rect(x+d*34-2,y+1,8,3,C.ink);const q=3+s*11;rect(x+d*40-q,y-15,q*2,2,'#fff6dc');}
+}
+function drawCaptainBack(G,b,t){
+  const A=BASE.arena;
+  for(const e of G.ents)if(e.keg&&e.st==='drop'){const k=Math.max(.2,1-(A.floor-e.y)/190),w=4+k*6;g.globalAlpha=.4;rect(e.x+7-w,A.floor-2,w*2,3,C.ink);g.globalAlpha=1;}
+  if(b.phase===2&&!b.vents&&b.st==='board')for(const c of ventsOf(A))if(Math.floor(t*8)%2)rect(c*T+2,A.floor-3,12,2,C.gold);
+  drawCaptain(G,b,t);if(b.piece>=0)drawPiece(G,b,t);
+}
+function drawCaptainFront(G,b,t){
+  const A=BASE.arena,P=PHYS;
+  for(const o of b.balls){const x=Math.round(o.x),y=A.floor-6,a=o.x/5;for(let j=-6;j<=6;j++){const q=Math.round(Math.sqrt(38-j*j));rect(x-q,y+j,q*2,1,C.ink);}for(let j=-4;j<=4;j++){const q=Math.round(Math.sqrt(19-j*j));rect(x-q,y+j,q*2,1,'#5c5478');}rect(x-3+Math.cos(a)*2,y-3+Math.sin(a)*2,3,2,'#c8c0e4');rect(x-o.d*9,y+3,4,1,C.cream);}
+  for(const e of G.ents)if(e.keg&&(e.st==='idle'||e.st==='held'||e.st==='thrown')){                // fuse, and a red ring shortly before it goes off
+    const x=e.x+7,y=e.y-3,f=Math.floor(t*20)%2;rect(x-1,y,2,4,C.ink);rect(x-2-f,y-2,4+f,3,C.orange);rect(x-1,y-2-f,2,3,C.cream);
+    if(e.fuse<1.2&&Math.floor(e.fuse*10)%2){g.globalAlpha=.8;for(let i=0;i<16;i++){const a=i*Math.PI/8;rect(x+Math.cos(a)*P.KEG_BLAST*.8-1,e.y+7+Math.sin(a)*P.KEG_BLAST*.8-1,2,2,C.red);}g.globalAlpha=1;}
+  }
+  if(b.phase===3&&golemUp(b)){                          // wind across the deck: faint while it warns, then strong
+    const a=b.galeT-P.GALE_REST,d=b.side||1;if(a>0){const on=a>P.GALE_WARN;g.globalAlpha=on?.75:.35*(.5+.5*Math.sin(t*20));for(let i=0;i<26;i++){const v=on?430:150,w=on?26:14,X=((i*97+t*v)%(VW+60))-30;rect(cam.x+(d>0?X:VW-X),cam.y+34+(i*53%150),w,1,'#ffffff');}g.globalAlpha=1;}}
+  if(G.mode==='play'&&golemUp(b)&&b.inv<=0&&captainOpen(b)){const y=b.y-86+Math.round(Math.sin(t*8)*2)+(b.st==='dizzy'?6:0),x=b.x+(b.st==='dizzy'?b.dir*10:0);
+    for(let i=0;i<6;i++)rect(x-7+i,y+i-1,14-i*2,1,C.ink);rect(x-1,y+5,2,2,C.ink);for(let i=0;i<5;i++)rect(x-5+i,y+i,10-i*2,1,i<2?C.cream:C.gold);}
+}
+SPR.keg=(()=>{const c=mk(16,16),f=pen(c2d(c));for(let j=0;j<14;j++){const q=5+Math.round(Math.sin((j+.5)/14*3.14)*2);f(8-q,1+j,q*2,1,'#6c3a50');f(8-q,1+j,3,1,'#a4607c');f(8+q-3,1+j,3,1,'#44243c');}for(const y of[3,11]){f(2,y,12,1,C.gold);}f(5,5,6,5,C.cream);f(6,6,1,2,C.ink);f(9,6,1,2,C.ink);f(6,9,4,1,C.ink);return outline(c);})();
+
+/* =====================================================================
+   16. MAIN LOOP
    ===================================================================== */
 let screen=ownLook?'title':'create',game=newGame(),newBest=false,last=0,acc=0;
-function dress(){paintLevel();paintLayers();if(BASE.arena)golemArt();Art.sky=paintSky(VW,LOOK);}       // paints the level that was just loaded
+function dress(){paintLevel();paintLayers();if(BASE.arena&&BASE.arena.kind==='golem')golemArt();Art.sky=paintSky(VW,LOOK);}       // paints the level that was just loaded
 function setScreen(s){screen=s;Snd.duck(s==='pause'?.25:1);sfx('tap');last=0;}
 function begin(n=levelNo){
   if(n!==levelNo){loadLevel(n);dress();}
@@ -4284,7 +5527,7 @@ function paintLayers(){
     paintFar(760,120,5,6,LOOK.far),
     paintClouds(700,110,23,40,6,15,...c[1]),
     paintFar(900,130,31,6,LOOK.near),
-    paintCaps(820,120,47,42,11,LOOK.caps),
+    SCENERY[LOOK.scenery].front(820,120,47,42,11,LOOK.caps),
     paintClouds(760,170,59,30,6,16,...LOOK.mist)
   ];
 }

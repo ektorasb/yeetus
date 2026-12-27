@@ -19,4 +19,6 @@ The opening story plays before the first level and can be replayed with the Stor
 
 Chapter 1 ends with level 4 and its boss, the crystal golem. Its rules, talking scenes and drawing are in section 14; its numbers (hits, speeds, warning times, where a lost fight goes on) are at the end of the physics values in section 1. `test/boss.js` checks the rules, `test/bossbot.js` and `test/bosshuman.js` fight it.
 
+Chapter 2, levels 5 to 8, is the sky harbor. In its levels Yeetus can glide (keep holding Jump) and fire energy balls without a pause (keep holding Ability); chapter 1 is played without both. The map has one page per chapter. New map characters: `V` a flying ship (its size and path are in the part's `ships` list), `<` `>` side wind, `r` a rolling barrel, `k` a kite. Level 8 ends with Captain Skarl, section 15 of the script, numbers `CAP_*`, `KEG_*`, `BALL_*`, `BOAT_*`, `GALE_*` in section 1. `test/plan5.js` finds winning runs, `test/goals5.js` checks the idols, `test/gift.js` the two powers, `test/captain.js`, `test/capbot.js` and `test/caphuman.js` the fight, `test/plan8.js` plays level 8 whole.
+
 Progress is stored on the phone only. The Backup button on the map gives a code to move it elsewhere.

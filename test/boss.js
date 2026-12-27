@@ -28,5 +28,5 @@ const a1=await p.evaluate(()=>game.mode+':'+game.talk.k);await tap(await p.evalu
 await p.evaluate(()=>{held.clear();readInput();const b=game.boss;b.phase=3;b.hp=1;b.st='idle';b.t=0;b.inv=0;const h=game.hero,q=golemBoxes(b).head;h.x=q.x+15;h.y=q.y-60;h.vy=0;h.slam=1;h.slamT=0;h.ground=false;__f(30)});const a3=await p.evaluate(()=>game.mode+':'+game.talk.k+' best '+(best[3]>0)+' form '+formOf[3]);
 await p.evaluate(()=>{setScreen('pause');__f(2)});await p.screenshot({path:'/tmp/boss-pause.png'});await p.evaluate(()=>{setScreen('play');__f(20)});
 await tap(await p.evaluate(()=>skipAt()));await p.evaluate(()=>__f(200));await p.screenshot({path:'/tmp/boss-results.png'});const a4=await p.evaluate(()=>game.mode+' '+Object.keys(menuRows()));
-await tap(await p.evaluate(()=>menuRows().levels));const a5=await p.evaluate(()=>screen+' level song '+(SONG===SONGS[3]));await p.screenshot({path:'/tmp/boss-map.png'});
+await tap(await p.evaluate(()=>menuRows().next));await p.evaluate(()=>{setScreen('pause');__f(2)});await tap(await p.evaluate(()=>menuRows().levels));const a5=await p.evaluate(()=>screen+' level song '+(SONG===SONGS[4]));await p.screenshot({path:'/tmp/boss-map.png'});
 console.log(JSON.stringify([a1,a2,a3,a4,a5]),p.errs);await b.close()})()
