@@ -2820,14 +2820,14 @@ function hairTop(p,e,s){
 function beard(p,e,jaw){
   const[lo,mid,hi]=ME.hair;
   if(ME.beard&2){
-    const b=[-57,0,-46,12,-32,30,-14,42,-6,53+jaw*.9,14,59+jaw*.9,31,51+jaw*.7,41,30,45,30+jaw*.4,40,56+jaw,30,78+jaw,8,94+jaw,-2,85+jaw,-14,88+jaw,-24,74+jaw,-38,58+jaw*.6,-50,34,-58,12];
-    p.fill(b,mid);p.fill([-58,12,-50,34,-38,58+jaw*.6,-24,74+jaw,-14,88+jaw,-2,85+jaw,8,94+jaw,30,78+jaw,8,80+jaw,-16,66+jaw,-36,46+jaw*.5],lo);
-    p.line([-46,26,-34,42+jaw*.4],hi,5,3);p.line([-20,48+jaw*.6,-8,64+jaw],hi,5,3);p.line([14,64+jaw,26,58+jaw],hi,5,3);p.ring(b,C.ink,BOLD);
+    const b=[-57,0,-47,14,-36,31,-23,40,-15,51+jaw*.95,5,55+jaw,23,50+jaw*.9,31,38+jaw*.3,42,22,43,32+jaw*.4,37,54+jaw,25,75+jaw,14,86+jaw,6,94+jaw,-3,86+jaw,-14,84+jaw,-30,70+jaw,-45,51+jaw*.6,-54,30,-58,12];
+    p.fill(b,mid);p.fill([-58,12,-54,30,-45,51+jaw*.6,-30,70+jaw,-14,84+jaw,-3,86+jaw,6,94+jaw,25,75+jaw,6,80+jaw,-20,68+jaw,-40,44+jaw*.5],lo);
+    p.line([-47,27,-37,42+jaw*.4],hi,5,3);p.line([-28,50+jaw*.6,-16,64+jaw],hi,5,3);p.line([8,67+jaw,22,60+jaw],hi,5,3);p.ring(b,C.ink,BOLD);
   }
 }
 function mustache(p,e){
-  if(!(ME.beard&1))return;const[lo,mid,hi]=ME.hair,m=[-8,49,-8,49,1,43,8,34,18,33,28,33,37,38,41,45,41,45,34,43,27,41,18,40,9,45,0,49];
-  p.fill(m,mid);p.line([0,46,9,42,18,37,28,39,35,42],lo,3,3);p.line([7,38,14,35],hi,3,2);p.ring(m,C.ink,2.8);
+  if(!(ME.beard&1))return;const[lo,mid,hi]=ME.hair,up=e.mouth==='grit'||e.mouth==='shout'?7:e.mouth==='awe'?4:0,at=a=>a.map((v,i)=>i%2?v-up:v),m=at([-22,53,-22,53,-17,41,-3,31,7,34,17,31,30,40,35,52,35,52,25,48,15,45,7,46,-1,45,-12,49]);      // lifted by an open mouth
+  p.fill(m,mid);p.line(at([-16,48,-7,45,1,42,7,43,13,42,22,44,30,48]),lo,4,4);p.line(at([-11,40,-2,35]),hi,4,3);p.line(at([17,35,24,39]),hi,4,3);p.ring(m,C.ink,2.6);
 }
 /* The mask is a little lighter close up, so the lids and lashes show on it */
 const MASK2='#33264f';
@@ -2835,8 +2835,8 @@ const MASK2='#33264f';
 const JAW=.8;
 const shorter=p=>{const m=a=>a.map((v,i)=>i%2&&v>12?12+(v-12)*JAW:v);return{fill:(a,...q)=>p.fill(m(a),...q),line:(a,...q)=>p.line(m(a),...q),ring:(a,...q)=>p.ring(m(a),...q)};};
 /* Her face, where it differs from his: chin (across, half width, down), eyes when relaxed (near, far), nose, lips and lashes */
-const HER={chin:[17,9,62],eyes:[[-41,-10,-24,-13,-6,-1,-13,9,-32,7],[13,-1,24,-13,37,-10,34,7,20,9]],nose:[7,8,12,6,20,25,17,28,10,28],lips:[9,46,15,43,19,44,24,43,27,45,21,50,14,50],lipInk:['#c04058',.5],mouth:[8,46,17,46,27,44],lash:.8};
-const HIS={chin:[15,12,68],eyes:[[-44,-11,-23,-7,-4,4,-18,8,-35,3],[11,4,24,-7,40,-11,35,4,23,8]],nose:[5,8,12,6,24,27,20,32,8,32]};
+const HER={chin:[7,10,62],eyes:[[-41,-10,-24,-13,-6,-1,-13,9,-32,7],[13,-1,24,-13,37,-10,34,7,20,9]],nose:[3,8,9,6,16,25,13,28,5,28],lips:[-1,46,5,43,9,44,14,43,17,45,11,50,4,50],lipInk:['#c04058',.5],mouth:[-3,46,8,46.5,18,45],lash:.8};
+const HIS={chin:[7,14,67],eyes:[[-44,-11,-23,-7,-4,4,-18,8,-35,3],[11,4,24,-7,40,-11,35,4,23,8]],nose:[2,8,9,6,19,27,15,32,3,32]};
 const WIDE=[[-43,-8,-24,-15,-5,-4,-13,10,-34,10],[11,-4,24,-15,39,-8,34,10,19,10]];      // both, wide open
 /* Yeetus close up, looking right: his little figure from the game seen from near by, with the same big cap and short face.
    (0,0) lies between his eyes; one pixel of the small figure is 11 wide here.
@@ -2869,12 +2869,13 @@ function paintHero(p,e){
   const F=ME.girl?HER:HIS,[cx,cw,c0]=F.chin,cy=c0+jaw,bare=ME.hat?0:-32,[S0,S1,S2,S3]=ME.skin,side=ME.girl?-18:-23;
   p.fill([-60,0,-20,20,20,50,20,84,-60,84],mix(S2,'#2a1630',.45),0);            // neck
   const low=shorter(p);
-  const face=[-58,-40+bare,38,-40+bare,43,-22,42,8,44,20,ME.girl?36:40,40+jaw*.5,cx+cw+2,cy-7,cx+cw,cy-2,cx-cw,cy,cx-cw-2,cy,side,52+jaw*.6,-45,31,-55,10,-58,2];
+  const jx=ME.girl?-42:-46,jy=(ME.girl?33:37)+jaw*.5,kx=ME.girl?37:39;           // the corners of the jaw: near side, height, far side
+  const face=[-58,-40+bare,38,-40+bare,43,-22,42,8,43,20,kx,jy,kx-5,jy+10,cx+cw,cy-1,cx+cw-4,cy,cx-cw+4,cy,cx-cw,cy-1,jx+9,jy+11,jx,jy,-54,14,-58,2];
   low.fill(face,S1);if(ME.hat)low.fill([-58,-40,38,-40,41,-24,-58,-22],S2,0);
-  low.fill([-55,10,-38,14,-28,34,-8,50+jaw*.6,cx-cw,cy-9,cx+cw,cy-10,cx+cw,cy-2,cx-cw-2,cy,side,52+jaw*.6,-45,31,-55,10],S2,0);
-  low.fill([-28,20,-15,22,-4,42,-17,35],S2,0);low.fill([26,24,41,16,39,24,30,29],S0,0);
-  low.fill([-58,-10,43,-10,43,18,20,34,-10,30,-46,27,-55,10],S2,0);
-  if(e.gold)low.fill([-20,48+jaw*.6,cx-cw,cy-10,cx+cw,cy-12,38,30,43,24,40,40+jaw*.5,cx+cw,cy-2,cx-cw,cy,side,52+jaw*.6],C.gold,0);
+  low.fill([-54,10,-44,14,jx+11,jy-2,jx+20,jy+7,cx-cw+3,cy-9,cx+cw-3,cy-9,cx+cw,cy,cx-cw,cy,jx+9,jy+12,jx,jy],S2,0);       // under the jaw
+  low.fill([-32,20,-21,22,-13,40,-24,33],S2,0);low.fill([41,18,40,28,kx-4,36,28,39,33,29],S2,0);low.fill([24,25,40,17,37,25,28,30],S0,0);   // cheeks
+  low.fill([-58,-10,43,-10,43,17,28,25,16,33,-3,33,-20,27,-44,25,-55,10],S2,0);
+  if(e.gold)low.fill([jx+18,jy+4,cx-cw,cy-10,cx+cw,cy-10,kx-6,jy-6,43,22,kx,jy,cx+cw,cy-1,cx-cw,cy-1,jx+9,jy+11],C.gold,0);
   low.ring(face,INK,BOLD);
   // scarf up to his chin
   const j=jaw*.75*JAW+10-56*(1-JAW),sc=[-64,40+j*.3,-34,54+j,4,57+j,34,46+j,47,52+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3];p.fill(sc,C.red);p.fill([-68,62+j*.3,-38,72+j,0,75+j,34,66+j,48,58+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3],C.red0);
@@ -2882,12 +2883,12 @@ function paintHero(p,e){
   beard(low,e,jaw);
   // mouth
   if(e.mouth==='shout'){
-    const m=[-4,36,12,31,28,32,33,41,27,59,10,65,-4,56,-9,44];low.fill(m,'#4a1626');low.fill([-2,57,12,50,26,54,21,61,10,64],C.red);low.fill([-3,37,12,32,28,33,30,40,12,40,-5,43],'#fffaf0');low.ring(m,INK,BOLD);
-  }else if(e.mouth==='awe'){const m=[10,37,19,35,27,39,27,48,19,53,10,49];low.fill(m,'#4a1626');low.fill([12,49,19,45,26,48,19,52],C.red);low.ring(m,INK,BOLD);
-  }else if(e.mouth==='grit'){const m=[-4,37,14,33,30,32,34,39,30,47,13,51,-3,49];low.fill(m,'#fffaf0');for(const q of[5,14,23])low.line([q,33,q,50],INK,2,2,0);low.line([-3,43,31,40],INK,2,2,0);low.ring(m,INK,BOLD);
+    const m=[-12,35,6,31,22,33,28,42,21,58,5,65,-10,57,-16,43];low.fill(m,'#4a1626');low.fill([-8,58,5,51,19,55,14,62,4,64],C.red);low.fill([-11,36,6,32,21,34,25,41,6,40,-13,42],'#fffaf0');low.ring(m,INK,BOLD);
+  }else if(e.mouth==='awe'){const m=[-1,37,8,35,16,39,16,48,8,53,-1,49];low.fill(m,'#4a1626');low.fill([1,49,8,45,15,48,8,52],C.red);low.ring(m,INK,BOLD);
+  }else if(e.mouth==='grit'){const m=[-13,37,5,34,21,35,25,42,21,48,5,51,-11,49];low.fill(m,'#fffaf0');for(const q of[-4,6,15])low.line([q,33,q,50],INK,2,2,0);low.line([-13,43,24,42],INK,2,2,0);low.ring(m,INK,BOLD);
   }else{                                    // closed and serious
     if(F.lips)low.fill(F.lips,mix(S1,...F.lipInk));
-    low.line(F.mouth||[3,48,15,48,30,45],INK,F.lips?2.6:3.4,F.lips?2.6:3.4);if(!F.lips)low.line([10,55,21,54],S2,3,3);
+    low.line(F.mouth||[-8,48,8,48.5,21,46],INK,F.lips?2.6:3.4,F.lips?2.6:3.4);if(!F.lips&&!(ME.beard&2))low.line([1,55.5,13,55],S2,3,3);
   }
   mustache(low,e);
   // mask
