@@ -17,4 +17,6 @@ The home screen is a map: tap a level to walk there, tap PLAY (or the level agai
 
 The opening story plays before the first level and can be replayed with the Story button on the map. Its scenes are in section 12 of the script, cut to the bars of the villain's theme (`BOSS_SONG`, section 7).
 
+Chapter 1 ends with level 4 and its boss, the crystal golem. Its rules, talking scenes and drawing are in section 14; its numbers (hits, speeds, warning times, where a lost fight goes on) are at the end of the physics values in section 1. `test/boss.js` checks the rules, `test/bossbot.js` and `test/bosshuman.js` fight it.
+
 Progress is stored on the phone only. The Backup button on the map gives a code to move it elsewhere.

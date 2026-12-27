@@ -1,7 +1,7 @@
 // Boxes: every one breaks from below and by a slam and pays out; also by a throw. Expect notOk [], ground boxes only by slam or throw
 const {open}=require('./lib');(async()=>{const{b,p}=await open({d:2});
 console.log(JSON.stringify(await p.evaluate(()=>{QUIET=true;const o={};const st=(G,n,i={})=>{for(let k=0;k<n;k++)stepGame(G,{l:0,r:0,jump:0,yeet:0,...i})};
-for(const lv of[0,1,2]){loadLevel(lv);const bad=[];let cn=0,my=0,left=0;for(let i=0;i<LW*LH;i++)if(BASE.tiles[i]>10){const tx=i%LW,ty=i/LW|0;BASE.tiles[i]===11?cn++:my++;let f=ty+1;while(f<LH&&!isSolid(BASE.tiles[f*LW+tx])&&BASE.tiles[f*LW+tx]!==2)f++;
+for(const lv of[0,1,2,3]){loadLevel(lv);const bad=[];let cn=0,my=0,left=0;for(let i=0;i<LW*LH;i++)if(BASE.tiles[i]>10){const tx=i%LW,ty=i/LW|0;BASE.tiles[i]===11?cn++:my++;let f=ty+1;while(f<LH&&!isSolid(BASE.tiles[f*LW+tx])&&BASE.tiles[f*LW+tx]!==2)f++;
  {const G=newGame(),h=G.hero;G.ents.forEach(e=>{if(e.foe)e.st='gone',e.t=-1e9});h.x=tx*16+3;h.y=ty*16-24-52;h.ground=false;h.coyote=0;
   if(boxFree(G,h.x,h.y,10,24)){st(G,2);st(G,1,{jump:1});let hop=0;for(let q=0;q<60;q++){st(G,1);if(h.vy<-150)hop=1}if(G.tiles[i]||!hop)bad.push(['slam',tx,ty,h.slam,hop]);st(G,400);if(BASE.tiles[i]===12&&h.form!==2)bad.push(['slam item',tx,ty,G.loot.length])}else bad.push(['no room to slam',tx,ty])}
  if(f===ty+1)continue;

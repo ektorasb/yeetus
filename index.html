@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Yeetus</title>
-<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, the last with an energy ball ability, chasing a villain you name yourself after an opening cutscene. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, three levels on a drawn treasure map, with hidden idols and a best time.">
+<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, the last with an energy ball ability, chasing a villain you name yourself after an opening cutscene. Run and jump across crystal and mushroom covered floating sky islands, grab crates and stunned enemies and yeet them. Touch buttons or keyboard, chiptune music, four levels on a drawn treasure map, a boss fight with a giant crystal golem, hidden idols and a best time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -59,7 +59,8 @@ body{position:fixed;inset:0}
     11. SAVED PROGRESS      best times, idols, Yeetus's form, backup code; and creating Yeetus on the first launch
     12. OPENING STORY       the cutscene and the villain's name
     13. LEVEL MAP           the home screen: a papyrus map with a dotted trail
-    14. MAIN LOOP
+    14. THE CRYSTAL GOLEM   the boss at the end of chapter 1, and its talking scenes
+    15. MAIN LOOP
    ===================================================================== */
 
 /* =====================================================================
@@ -162,7 +163,27 @@ const PHYS = {
   BOX_COINS: 3,           // coins in a coin box
   CHARM_COINS: 10,        // coins for a cloak fragment when Yeetus can't evolve any further
   CHARM_RISE: 70,         // the fragment hops out of its box...
-  CHARM_FALL: 42          // ...then floats down this fast
+  CHARM_FALL: 42,         // ...then floats down this fast
+
+  // --- the crystal golem. Lists hold one number for each of its three phases
+  BOSS_RETRY: true,       // losing to it goes back to the fire in front of its hall; false: back to the start of the level
+  GOLEM_HITS: [3, 3, 2],  // hits it takes
+  GOLEM_ORB: 8,           // energy balls that count as one hit
+  GOLEM_REST: [0.6, 0.45, 0.35],      // seconds between two attacks
+  GOLEM_WALK: [36, 46, 54],
+  GOLEM_REACH: 104,       // px from its middle to where a fist can land
+  GOLEM_RAISE: [0.85, 0.7, 0.6],      // the fist hangs in the air this long before it comes down...
+  GOLEM_LOCK: [0.38, 0.32, 0.28],     // ...and stops following Yeetus this long before that
+  GOLEM_STUCK: [1.1, 0.9, 0.75],      // it leans on its fist this long
+  GOLEM_WINDUP: [1, 1, 0.85],         // it paws the ground this long before a charge
+  GOLEM_CHARGE: 205,
+  GOLEM_DIZZY: [3, 3.4, 4.4],         // seconds after it ran into a pillar
+  WAVE_SPEED: [118, 130, 140],        // shock waves from its fist; they need half a second to get this fast
+  WAVE_HIGH: 11,          // px: jump over this
+  CHUNKS: [2, 3, 3],      // crystals it shakes down at once
+  CHUNK_WARN: 0.8,        // their shadow shows this long before they fall
+  SPIKE_WARN: 1.35,       // the floor glows this long before thorns shoot out...
+  SPIKE_TIME: 0.6         // ...and stay up
 };
 
 /* =====================================================================
@@ -188,6 +209,7 @@ const PHYS = {
      D  door                  e  Emberjar (stays put, lobs embers, can be bopped)
      o  sun shard            I  lost idol
      P  start                i  hint tablet, texts in `hints`
+     Z  the boss, in a part with `boss` (section 14). Its hall needs a door, which stays open until the fight starts
      c  tall   a  wide   s  small scenery, drawn to suit the level's look   (background only)
    ===================================================================== */
 const LEVELS = [{
@@ -559,6 +581,116 @@ const LEVELS = [{
       '################@@',
       '################@@'] }
   ]
+}, {
+  name: 'THE SLEEPING GIANT', clear: 'CHAPTER 1 CLEAR!',
+  rows: 46, look: 'crystalBlaze',
+  map: { x: .86, y: 126, land: 'giant', props: [['giant', 0, -13]] },     // the end of chapter 1: a climb, then the crystal golem (section 14)
+  parts: [
+    { name: "The giant's foot", width: 42, top: 30,
+      hints: ['SOMETHING BIG SLEEPS UP THERE'],
+      map: [
+      '                                $$',
+      '                  @@',
+      '                  @@   o',
+      '                  @@         c    u   a',
+      '                  @@    @@################',
+      '                  @@ o  @@################',
+      '       $?$        @@    @@################',
+      '                  @@  o @@################',
+      '                        @@',
+      '                     o  @@',
+      '  P  s   c   i          @@',
+      '########################@@',
+      '########################@@'] },
+
+    { name: "The drum shaft", width: 46, top: 16,
+      hints: ['RIDE THE DRUM, THEN THE WALLS'],
+      map: [
+      '',
+      '            @@@@@@',
+      '            @@@@@@',
+      '            @@@@@@         ?',
+      '            @@                      o',
+      '            @@                     o o',
+      '            @@I     o     s  u            c',
+      '            @@@@@@    @@########## %%% #######',
+      '            @@@@@@    @@##########     #######',
+      '            @@@@@@  o @@######',
+      '            @@@@@@    @@',
+      '            @@@@@@    @@',
+      '            @@@@@@ o  @@',
+      '            @@@@@@    @@',
+      '            @@@@@@    @@',
+      '                    o @@',
+      '                      @@',
+      '  K   c  i          d @@',
+      '######################@@',
+      '######################@@'] },
+
+    { name: "Ember chimney", width: 50, top: 15,
+      hints: ['WAIT FOR THE FIRE, THEN CLIMB'],
+      map: [
+      '',
+      '                          @@',
+      '                          @@                B@@@@',
+      '                          @@   o            B   @',
+      '                          @@          e  C  B I @',
+      '                          @@ o   @@###############',
+      '                          @@     @@###############',
+      '  K  s                    @@   o @@',
+      '########@@                @@     @@',
+      '########@@                @@   ==@@',
+      '        @@        $?      @@     @@',
+      '        @@                       @@',
+      '        @@                   o   @@',
+      '        @@   c   u   t  i        @@',
+      '        @@#######################@@',
+      '        @@#######################@@'] },
+
+    { name: "The held door", width: 52, top: 8,
+      hints: ['A CRATE CAN HOLD THE DOOR OPEN'],
+      map: [
+      '',
+      '                                 @@        m  $$',
+      '                                 @@',
+      '                                 @@',
+      '                                 @@ o       s    c',
+      '                                 @@    @@###########',
+      '                                 @@    @@###########',
+      '               I                 @@   o@@',
+      '              ===                @@    @@',
+      '                                 @@    @@',
+      '                                 @@ o  @@',
+      '   K c             $             @@    @@',
+      '########@@                       @@    @@',
+      '########@@                       D   o @@',
+      '        @@               @       D     @@',
+      '        @@ d   i C C     @   t   D     @@',
+      '        @@############ W ##############@@',
+      '        @@#############################@@',
+      ''] },
+
+    { name: "The giant's hall", width: 46, top: 0, boss: 'golem',
+      hints: ['THE GROUND IS SNORING'],
+      map: [
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@                            @@@@',
+      '            @@    @@                @@    @@@@',
+      '            @@    @@                @@    @@@@',
+      '            @@    @@                @@    @@@@',
+      '        ?   @@    @@                @@    @@@@',
+      '            D                             @@@@',
+      '            D                             @@@@',
+      '   K  i   s D                Z            @@@@',
+      '##############################################',
+      '##############################################',
+      '##############################################',
+      '##############################################'] }
+  ]
 }];
 
 /* =====================================================================
@@ -604,6 +736,15 @@ const LOOKS={
     near:{rock:'#2c98a0',rock2:'#4cb8b4',lite:'#bc90fc',stem:'#fff2e0',caps:[['#ff6c80','#ffa8a8'],['#9460ec','#c4a0ff'],['#ff944c','#ffc490']],gem:['#ff78b0','#ffd4e8','#d8508c']},
     decor:{stem:['#fff2e0','#dcc8d4'],caps:[['#9054ec','#c8a0ff','#6838bc'],['#ff6478','#ffa8a8','#cc3c60'],['#ff8c48','#ffc48c','#d8604c']],spore:'#fffac8',
       gems:[['#ff70a8','#ffd4e4','#cc4080'],['#a06cff','#e4d4ff','#7444d4'],['#30a8ec','#c8f0ff','#1c78bc']]}},
+  crystalBlaze:{scenery:'crystal',                 // chapter 1, level 4: blazing sunset, indigo earth, turquoise grass, icy walls
+    sky:['#e8407e','#f65c80','#fd7e80','#ff9e80','#ffbe88','#ffda9a','#fff0ba','#fffbe0'],sun:[.5,96,24],
+    ground:['#26246c','#3c3c9c','#5f64c8','#98a4f0','#e0e6ff'],moss:['#0a6478','#10a0a4','#44e4cc','#d4fff0'],
+    wall:['#2a6494','#58a4cc','#94d8ec','#ccf6fa','#ffffff'],crack:['#8c3c94','#e07cd4','#ffd8f6'],
+    clouds:[['#fff8ec','#ffe4d8','#ffc4bc'],['#fff0e4','#ffd0c4','#fcaab0']],caps:['#54dcd4','#2cb4c4','#2088ac','#6c5cc8'],mist:['#c45cb8','#a048ac','#7c3c9c'],
+    far:{rock:'#e88cac',rock2:'#f6a8b8',lite:'#b4f4e4',stem:'#ffe4d4',caps:[['#c098ec','#dcbcf8'],['#ff9c94','#ffc0ac']],gem:['#a4d8f4','#d8f6fc','#8cbce4']},
+    near:{rock:'#a84c9c',rock2:'#c868b0',lite:'#5cecd0',stem:'#fff0dc',caps:[['#8c60e8','#bc9cfc'],['#24b8c0','#80f0dc'],['#ff6c94','#ffa8b8']],gem:['#54ccf4','#c8f6ff','#2c94d0']},
+    decor:{stem:['#fff2e0','#e4c0cc'],caps:[['#7c50e4','#b894ff','#5434b4'],['#18a8b4','#74ecd8','#0c7894'],['#ff5c90','#ff9cb8','#cc3870']],spore:'#fffac8',
+      gems:[['#30b8f0','#c4f4ff','#1c80c4'],['#ff64a8','#ffcce4','#c83c80'],['#9870fc','#e0d0ff','#6c48cc']]}},
   storyNight:{scenery:'crystal',stars:['#48f0b8','#58b0ff'],   // only in the opening story: moon, stars and northern lights
     sky:['#1a1660','#2a2284','#4032a4','#6044bc','#8856c8','#b86ccc','#e488c4','#ffb0b4'],sun:[.7,54,15],
     ground:['#1c2c78','#2c4cac','#4880d4','#84bcf0','#d8f4ff'],moss:['#0c5c74','#189890','#44d8a8','#d8ffd4'],
@@ -952,7 +1093,7 @@ function loadLevel(n){
 function buildLevel(){
   const tiles=new Uint8Array(LW*LH),ents=[],decor=[],start={x:0,y:0},partOf=new Uint8Array(LW),bridgeX={},doors={};
   const tileOf={'#':1,'=':2,'%':3,'B':4,'^':5,'-':6,'@':7,'|':8,'D':9,'$':11,'?':12};
-  let ox=0;const totals={shards:0,idols:0};
+  let ox=0,boss=null;const totals={shards:0,idols:0};
   LEVEL.parts.forEach((p,pi)=>{
     let hint=0;partOf.fill(pi,ox,ox+p.width);
     const found=[];
@@ -967,6 +1108,7 @@ function buildLevel(){
       if(tileOf[ch]){tiles[ty*LW+tx]=tileOf[ch];if(ch==='-'&&!(pi in bridgeX))bridgeX[pi]=tx;
         if(ch==='D'){const d=doors[pi]=doors[pi]||{x:tx*T,y:ty*T,h:0,list:[]};d.y=Math.min(d.y,ty*T);d.h+=T;d.list.push(ty*LW+tx);}}
       else if(ch==='P'){start.x=cx-5;start.y=by-24;}
+      else if(ch==='Z')boss={part:pi,x:cx,floor:by,tx,ty};
       else if(ch==='C')add('crate',14,14,{st:'idle'});
       else if(ch==='u')add('urn',12,15,{st:'walk',dir:-1,foe:1});
       else if(ch==='m')add('mask',14,12,{st:'walk',dir:-1,foe:1});
@@ -996,17 +1138,26 @@ function buildLevel(){
       for(let k=1;k<=d&&ty+k<LH;k++)if(!src[(ty+k)*LW+tx+i])tiles[(ty+k)*LW+tx+i]=1;
     }
   }
-  return{tiles,ents,decor,start,partOf,bridgeX,doors,totals};
+  return{tiles,ents,decor,start,partOf,bridgeX,doors,totals,arena:boss&&measureArena(boss,tiles,ents)};
+}
+/* The hall around the boss: x0 and x1 are the walls at the floor, l and r the pillars as seen from the middle.
+   Also adds the crystals that will fall in there: they are crates that wait for their turn */
+function measureArena(b,tiles,ents){
+  const scan=(ty,s)=>{let tx=b.tx;while(!isSolid(tiles[ty*LW+tx]))tx+=s;return(s<0?tx+1:tx)*T;};
+  for(let i=0;i<6;i++)ents.push({id:ents.length,k:'crate',gem:1,x:b.x,y:-99,w:14,h:14,vx:0,vy:0,part:b.part,hx:b.x,hy:-99,st:'gone',t:0});
+  return{...b,x0:scan(b.ty,-1),x1:scan(b.ty,1),l:scan(b.ty-4,-1),r:scan(b.ty-4,1)};
 }
 loadLevel(0);
 
 function newGame(form=1){                 // form: the one Yeetus starts the level in
-  const s=BASE.start;
-  return{t:0,time:0,tiles:BASE.tiles.slice(),ents:BASE.ents.map(e=>({...e})),
+  const s=BASE.start,G={t:0,time:0,tiles:BASE.tiles.slice(),ents:BASE.ents.map(e=>({...e})),
     hero:{x:s.x,y:s.y,w:10,h:24,vx:0,vy:0,dir:1,ground:false,coyote:0,jbuf:0,ybuf:0,cut:false,held:-1,ride:-1,
       safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,slam:0,slamT:0,slamOk:false,pow:0,orbT:0,abuf:0,pa:false,pj:false,py:false,idle:0},
     orbs:[],cp:{x:s.x,y:s.y},lit:{},crumble:{},plate:{},door:{},shards:0,idols:[0,0,0],yeets:0,coins:0,loot:[],toss:[],
-    mode:'play',mt:0,stop:0,shake:0};
+    mode:'play',mt:0,stop:0,shake:0,slow:0,
+    boss:null,talk:null,mighty:-1,met:false,snap:null};      // boss: section 14; met: he has talked to it; snap: how everything was at the fire in front of its hall
+  if(BASE.arena){const p=BASE.arena.part;G.boss=newBoss();G.door[p]=1;for(const i of BASE.doors[p].list)G.tiles[i]=TILE.DOORWAY;}
+  return G;
 }
 
 /* =====================================================================
@@ -1060,18 +1211,22 @@ function moveY(G,b,dy,nudge=0){
 const boxFree=(G,x,y,w,h)=>{for(let ty=Math.floor(y/T);ty<=Math.floor((y+h-.01)/T);ty++)for(let tx=Math.floor(x/T);tx<=Math.floor((x+w-.01)/T);tx++)if(isSolid(tileAt(G,tx,ty)))return false;return true;};
 
 function stepGame(G,inp){
-  const dt=PHYS.STEP;
+  let dt=PHYS.STEP;
   G.shake=Math.max(0,G.shake-dt*14);
   if(G.stop>0){G.stop-=dt;                       // short freeze on big hits; presses are kept
     if(inp.jump&&!G.hero.pj)G.hero.jbuf=PHYS.JUMP_BUFFER+.05;if(inp.yeet&&!G.hero.py)G.hero.ybuf=PHYS.GRAB_BUFFER+.05;if(inp.ability&&!G.hero.pa)G.hero.abuf=.17;
     G.hero.pj=inp.jump;G.hero.py=inp.yeet;G.hero.pa=!!inp.ability;return;}
+  if(G.slow>0){G.slow-=dt;dt*=SLOW;}
   G.t+=dt;G.mt+=dt;
   stepWorld(G,dt);stepPlates(G,dt);
   if(G.mode==='play'){G.time+=dt;stepHero(G,inp,dt);}
   else if(G.mode==='out'&&G.mt>.55)comeBack(G);
   else if(G.mode==='win')stepWin(G,dt);
+  else if(G.mode==='talk')stepTalk(G,inp,dt);
+  if(G.boss)stepBoss(G,dt);
   stepThings(G,dt);stepLoot(G,dt);stepOrbs(G,dt);
 }
+const SLOW=.3;                            // speed of the world while G.slow runs
 
 function stepWorld(G,dt){
   for(const e of G.ents)if(e.k==='mover'){
@@ -1098,7 +1253,8 @@ function stepPlates(G,dt){
   }
   for(const p in BASE.doors){
     const d=BASE.doors[p],was=G.door[p]||0,box={x:d.x,y:d.y,w:T,h:d.h};
-    let v=G.plate[p]?Math.min(1,was+dt*PHYS.DOOR_OPEN):Math.max(0,was-dt*PHYS.DOOR_CLOSE);
+    const open=G.boss&&+p===BASE.arena.part?!G.boss.shut:G.plate[p];
+    let v=open?Math.min(1,was+dt*PHYS.DOOR_OPEN):Math.max(0,was-dt*PHYS.DOOR_CLOSE);
     if(v<was&&(overlap(G.hero,box,1)||G.ents.some(e=>(e.k==='crate'||e.foe)&&e.st!=='gone'&&overlap(e,box))))v=Math.max(v,Math.min(was,.55));   // never closes on anyone
     if(v>=.5!==was>=.5)for(const i of d.list)G.tiles[i]=v>=.5?TILE.DOORWAY:TILE.DOOR;
     G.door[p]=v;
@@ -1216,6 +1372,7 @@ function canSlam(G,h,want){
 function slamTarget(G,h){
   const q=PHYS.SLAM_REACH,feet=h.y+h.h;let gap=1e9;
   for(const e of G.ents)if(e.foe&&(e.st==='stun'||(e.st==='walk'&&e.k!=='thorn'))&&e.y+4>feet&&e.x<h.x+h.w+q&&e.x+e.w>h.x-q)gap=Math.min(gap,Math.max(0,e.y-feet));
+  if(golemUp(G.boss))for(const e of Object.values(golemBoxes(G.boss)))if(e.y+4>feet&&e.x<h.x+h.w+q&&e.x+e.w>h.x-q)gap=Math.min(gap,Math.max(0,e.y-feet));
   for(let ty=Math.floor(feet/T);ty<LH&&ty*T-feet<gap;ty++){
     if(ty*T>=feet-6&&boxNear(G,h,PHYS.BOX_SIDE,ty)>=0)return Math.max(0,ty*T-feet);
     let floor=false;
@@ -1228,6 +1385,7 @@ function slamTarget(G,h){
 function slamFoes(G){
   const h=G.hero,q=PHYS.SLAM_REACH,box={x:h.x-q,y:h.y+h.h-10,w:h.w+q*2,h:12};let hit=false;
   for(const e of G.ents)if(e.foe&&(e.st==='stun'||(e.st==='walk'&&e.k!=='thorn'))&&overlap(box,e)){shatter(G,e);hit=true;}
+  if(G.boss&&slamGolem(G,box))hit=true;
   if(hit)slamHop(G);return hit;
 }
 function slamFloor(G,landed){
@@ -1236,7 +1394,7 @@ function slamFloor(G,landed){
   if(!hit&&by*T<=feet+2)hit=breakBox(G,boxNear(G,h,PHYS.BOX_SIDE,by),by);      // a box beside the feet counts too
   if(hit)slamHop(G);return hit;
 }
-function slamHop(G){const h=G.hero;h.slam=0;h.vy=-PHYS.SLAM_BOUNCE;h.cut=false;h.jbuf=0;h.jumpT=.12;h.ride=-1;G.stop=.07;G.shake=4;}
+function slamHop(G){const h=G.hero;h.slam=0;h.vy=-PHYS.SLAM_BOUNCE;h.cut=false;h.jbuf=0;h.jumpT=.12;h.ride=-1;G.stop=Math.max(G.stop,.07);G.shake=Math.max(G.shake,4);}
 /* A wall counts only if it covers both the shoulders and the knees */
 function wallBeside(G,h,s){
   const tx=Math.floor((s>0?h.x+h.w+1.5:h.x-1.5)/T);
@@ -1313,6 +1471,7 @@ function stepOrbs(G,dt){
       if(e.k==='ember'&&e.st==='fly'&&overlap(o,e,2)){puff(e);o.end=true;break;}
       if(e.k==='seal'&&e.st!=='lit'&&overlap(o,e,-2)){o.end=true;break;}
     }
+    if(!o.end&&G.boss&&orbAtGolem(G,o))o.end=true;
     if(o.end){burst(o.x+4,o.y+4,7,[C.aqua,C.cream,'#b57bff'],70,-20);if(Math.abs(o.x-G.hero.x)<260)sfx('orbHit');}
     else if(o.y>LH*T+20||Math.abs(o.x-G.hero.x)>P.ORB_FAR)o.end=true;
     else if(!QUIET&&Math.random()<.16)bit(o.x+4,o.y+4,-o.vx*.1,0,.25,Math.random()<.5?C.aqua:'#b57bff',2,0);
@@ -1332,21 +1491,27 @@ function leave(G,lost){                   // lost: he was in form 1, so the leve
   sfx('fall');
 }
 function comeBack(G){
-  if(G.lost){Object.assign(G,newGame(1));G.again=true;sfx('back');return;}
+  if(G.lost){
+    const{snap,met,cp,t,time,yeets}=G;Object.assign(G,newGame(1));G.again=true;G.met=met;
+    if(!snap||!PHYS.BOSS_RETRY){sfx('back');return;}
+    Object.assign(G,{cp,t,time,yeets});backToFire(G,snap);     // lost to the boss: on from the fire
+  }
   const h=G.hero,p=G.cp;
   Object.assign(h,{x:p.x,y:p.y,top:p.y,vx:0,vy:0,ground:true,held:-1,ride:-1,slide:0,wCoy:0,lock:0,slam:0,slamOk:false,safeT:PHYS.SAFE_TIME-.3,jbuf:0,ybuf:0,cut:false});
   G.mode='play';G.mt=0;sfx('back');
 }
 function vanish(e){e.st='gone';e.t=0;e.vx=e.vy=0;e.ride=-1;}
 function stepWin(G,dt){
-  const h=G.hero,g=G.ents.find(e=>e.k==='gate'),cx=g.x+g.w/2-h.w/2;
+  const h=G.hero,g=G.ents.find(e=>e.k==='gate');
+  if(!g){G.mighty=Math.min(1,G.mighty+dt*1.2);stepHero(G,{},dt);return;}         // after a boss there is no gate, he stays where he is
+  const cx=g.x+g.w/2-h.w/2;
   h.vy=Math.min(PHYS.MAX_FALL,h.vy+PHYS.GRAVITY_DOWN*dt);h.ground=moveY(G,h,h.vy*dt)===1;if(h.ground)h.vy=0;
   h.vx=Math.abs(cx-h.x)>2?Math.sign(cx-h.x)*70:0;h.x+=h.vx*dt;if(h.vx)h.dir=Math.sign(h.vx);h.runA+=Math.abs(h.vx)*dt;
 }
 
 function shatter(G,e){
-  const cols=e.k==='crate'?[C.wood0,C.wood1,C.wood2,C.gold]:e.k==='urn'?[C.clay0,C.clay1,C.clay2,C.gold]:e.k==='jar'?[C.s1,C.s2,C.orange,C.gold]:[C.s2,C.s3,C.s4,e.k==='thorn'?C.m2:C.aqua];
-  burst(e.x+e.w/2,e.y+e.h/2,14,cols,130,-70);vanish(e);sfx(e.k==='crate'?'crack':'smash');
+  const cols=e.gem?LOOK.decor.gems[e.id%3]:e.k==='crate'?[C.wood0,C.wood1,C.wood2,C.gold]:e.k==='urn'?[C.clay0,C.clay1,C.clay2,C.gold]:e.k==='jar'?[C.s1,C.s2,C.orange,C.gold]:[C.s2,C.s3,C.s4,e.k==='thorn'?C.m2:C.aqua];
+  burst(e.x+e.w/2,e.y+e.h/2,14,cols,130,-70);vanish(e);sfx(e.k==='crate'&&!e.gem?'crack':'smash');
 }
 /* Breaks the box in this tile, whatever hit it, and hands out what is inside. False when there is no box. */
 function breakBox(G,tx,ty){
@@ -1386,6 +1551,7 @@ function stepLoot(G,dt){
     e.t+=dt;
     if(!e.hang){
       e.vy=approach(e.vy,PHYS.CHARM_FALL,240*dt);
+      if(e.vx){moveX(G,e,e.vx*dt);e.vx=approach(e.vx,0,40*dt);}                          // only the golem's fly off to one side
       if(moveY(G,e,e.vy*dt))e.vy=0;
       if(e.y>LH*T)Object.assign(e,{x:e.hx,y:e.hy,hang:true});       // never lost: goes back to where its box was
     }
@@ -1415,7 +1581,7 @@ function stepThings(G,dt){
     switch(e.k){
     case'shard':if(!e.st&&play&&overlap(h,e,2)){e.st='got';G.shards++;burst(e.x+5,e.y+6,4,[C.gold,C.cream],50,-20);sfx('shard');}break;
     case'idol':if(!e.st&&play&&overlap(h,e,2)){e.st='got';G.idols[e.n]=1;G.stop=.08;burst(e.x+6,e.y+7,18,[C.gold,C.cream,C.orange],110,-40);sfx('idol');}break;
-    case'fire':if(!e.st&&play&&overlap(h,e)){e.st='lit';e.t=0;G.cp.x=e.x+3;G.cp.y=e.y+e.h-h.h;burst(e.x+8,e.y+4,14,[C.gold,C.orange,C.coral],80,-70);sfx('fire');}break;
+    case'fire':if(!e.st&&play&&overlap(h,e)){e.st='lit';e.t=0;G.cp.x=e.x+3;G.cp.y=e.y+e.h-h.h;burst(e.x+8,e.y+4,14,[C.gold,C.orange,C.coral],80,-70);sfx('fire');if(G.boss&&e.part===BASE.arena.part)keepSnap(G);}break;
     case'gate':if(play&&G.lit[e.part]!==undefined&&G.t-G.lit[e.part]>.7&&h.ground&&Math.abs(h.x+5-e.x-24)<9&&h.y+h.h<=e.y+e.h+1){
       if(h.held>=0)release(G,0,0,G.ents[h.held].foe?'stun':'idle');G.mode='win';G.mt=0;sfx('win');}break;
     case'drum':if(play&&h.vy>=0&&overlap(h,e)){
@@ -1429,8 +1595,9 @@ function stepThings(G,dt){
 }
 function stepCrate(G,e,dt){
   if(e.st==='held')return;
+  if(e.gem&&e.st==='drop'){stepDrop(G,e,dt);return;}
   if(e.st==='gone'){
-    if(e.t>PHYS.CRATE_RETURN){Object.assign(e,{x:e.hx,y:e.hy,vx:0,vy:0,st:'idle',t:0});burst(e.x+7,e.y+7,8,[C.cream,C.gold,C.s4],45,-20);if(Math.abs(e.x-G.hero.x)<260)sfx('pop');}
+    if(!e.gem&&e.t>PHYS.CRATE_RETURN){Object.assign(e,{x:e.hx,y:e.hy,vx:0,vy:0,st:'idle',t:0});burst(e.x+7,e.y+7,8,[C.cream,C.gold,C.s4],45,-20);if(Math.abs(e.x-G.hero.x)<260)sfx('pop');}
     return;
   }
   e.vy=Math.min(PHYS.MAX_FALL,e.vy+PHYS.THROW_GRAVITY*dt);
@@ -1445,12 +1612,13 @@ function stepCrate(G,e,dt){
   }else if(hit===-1)e.vy=0;
   if(e.y>LH*T+30)vanish(e);
   // a crate left far behind goes home, so a puzzle can never run out of crates
-  else if(e.st==='idle'&&!(G.t-e.rest<.1)&&Math.hypot(e.x-e.hx,e.y-e.hy)>220&&Math.abs(e.x-G.hero.x)>110)vanish(e);
+  else if(e.st==='idle'&&!e.gem&&!(G.t-e.rest<.1)&&Math.hypot(e.x-e.hx,e.y-e.hy)>220&&Math.abs(e.x-G.hero.x)>110)vanish(e);
 }
 /* A flying crate or enemy: hits boxes, enemies and sun seals */
 function stepThrown(G,e){
   const q=PHYS.BOX_THROW;
   for(let ty=Math.floor(e.y/T);ty<=Math.floor((e.y+e.h+q)/T);ty++)if(breakBox(G,boxNear(G,e,q,ty),ty)){shatter(G,e);return;}
+  if(G.boss&&throwAtGolem(G,e))return;
   for(const o of G.ents){
     if(o===e)continue;
     if(o.foe&&(o.st==='walk'||o.st==='stun')&&overlap(e,o,2)){
@@ -1575,6 +1743,14 @@ const SONGS=[{                            // one tune per level
         'A5 1 C6 1 E6 2 D6 1 C6 1 A5 2|C6 2 A5 1 F5 2 A5 3|D6 1 C6 1 A5 1 F#5 2 E5 1 F#5 2|G5 5 - 3').split('|'),
   chords:'G+ F+ C+ G+ G+ F+ A- D+ E- B- C+ G+ A- F+ D+ G+'.split(' '),
   bass:[0,0,-1,7,-1,12,-1,7]
+},{
+  bpm:140,                                 // restless and daring, for the way up the giant
+  lead:('D5 1 F5 1 A5 2 G5 1 F5 1 E5 2|F5 3 D5 1 A4 4|C5 1 F5 1 A5 2 C6 2 A5 2|G5 3 E5 1 C5 2 E5 2|'+
+        'D5 1 F5 1 A5 2 D6 2 C6 1 A5 1|D6 3 C6 1 A5 4|A#5 2 A5 1 G5 2 D5 1 G5 2|A5 2 C#6 2 E6 2 C#6 1 A5 1|'+
+        'F5 2 A5 1 C6 2 A5 1 F5 2|E5 1 G5 1 C6 2 G5 2 E5 2|D5 1 G5 1 A#5 2 A5 1 G5 1 D5 2|F5 2 E5 1 D5 1 A4 4|'+
+        'A5 1 C6 1 F6 2 E6 1 C6 1 A5 2|G5 1 C6 1 E6 2 D6 1 C6 1 G5 2|A5 1 E5 1 C#5 1 E5 1 A5 2 C#6 2|E6 4 C#6 2 A5 2').split('|'),
+  chords:'D- D- F+ C+ D- D- G- A+ F+ C+ G- D- F+ C+ A+ A+'.split(' '),
+  bass:[0,-1,0,7,-1,0,12,7]
 }];
 /* The villain's theme, for the opening story and for fights. 26 bars: intro (i, played once), riff (a), stare (m), slow (s), riff (a),
    hero's answer (b). The scenes of the story are cut to these bars, so keep the order and the lengths.
@@ -1745,6 +1921,19 @@ const Snd=(()=>{
     orb:()=>{const v=vary();tone({type:'thin',f:1250*v,to:420*v,dur:.09,vol:.2});tone({type:'tri',f:330*v,to:660*v,dur:.08,vol:.3});},
     orbHit:()=>{hiss({f:2800,to:700,dur:.08,vol:.3});tone({type:'tri',f:520,to:170,dur:.07,vol:.3});},
     start:()=>run([329.6,493.9,659.3,987.8],.06,{vol:.18}),
+    // --- the crystal golem
+    rumble:()=>{hiss({kind:'lowpass',f:160,to:420,dur:1.9,vol:.9,rise:1});for(let i=0;i<7;i++)tone({type:'tri',f:62+i*5,to:44,t:at(i*.27),dur:.16,vol:.5+i*.05});},
+    roar:()=>{for(const[f,v]of[[82,.3],[87,.24],[123,.16]])tone({type:'pulse',f:f*1.5,to:f*.72,dur:.75,vol:v});hiss({f:420,to:1500,dur:.4,vol:.5});hiss({kind:'lowpass',f:900,to:140,dur:.8,vol:.6});},
+    tread:()=>{const v=vary();tone({type:'tri',f:92*v,to:38,dur:.14,vol:.6});hiss({kind:'lowpass',f:500*v,to:140,dur:.12,vol:.4});},
+    heave:()=>{hiss({f:260,to:1300,dur:.4,vol:.4,rise:1});tone({type:'tri',f:70,to:150,dur:.4,vol:.4,rise:1});},
+    pound:()=>{tone({type:'tri',f:130,to:30,dur:.34,vol:.9});hiss({kind:'lowpass',f:1500,to:110,dur:.34,vol:.8});for(let i=0;i<3;i++)tone({type:'thin',f:(1480+i*420)*vary(),t:at(.05+i*.035),dur:.06,vol:.1});},
+    golemHit:()=>{tone({type:'tri',f:190,to:44,dur:.26,vol:.8});[1864.7,1396.9,2489,1174.7].forEach((f,i)=>tone({type:'thin',f:f*vary(),to:f*.8,t:at(i*.03),dur:.12,vol:.16}));hiss({f:3200,to:600,dur:.24,vol:.5});tone({type:'pulse',f:150,to:78,t:at(.06),dur:.36,vol:.24});},
+    gemBreak:()=>{hiss({kind:'highpass',f:2600,to:5200,dur:.4,vol:.4});[2637,1976,3136,1760,2349,1480,1174.7].forEach((f,i)=>tone({type:'tri',f:f*vary(),to:f*.7,t:at(i*.05),dur:.11,vol:.26}));tone({type:'tri',f:110,to:40,dur:.4,vol:.6});},
+    gemLand:()=>{const v=vary();tone({type:'tri',f:170*v,to:60,dur:.1,vol:.5});tone({type:'thin',f:1568*v,t:at(.02),dur:.09,vol:.12});tone({type:'thin',f:2093*v,t:at(.06),dur:.08,vol:.08});},
+    deflect:()=>{const v=vary();tone({type:'thin',f:1244.5*v,dur:.09,vol:.2});tone({type:'thin',f:1318.5*v,dur:.11,vol:.18});tone({type:'tri',f:260,to:140,dur:.06,vol:.4});},
+    thorns:()=>{for(let i=0;i<6;i++)tone({type:'thin',f:700+i*260,to:1400+i*330,t:at(i*.018),dur:.07,vol:.14});hiss({f:900,to:5200,dur:.16,vol:.55});tone({type:'tri',f:120,to:50,dur:.16,vol:.6});},
+    crumbleBig:()=>{hiss({kind:'lowpass',f:1500,to:90,dur:1.5,vol:.9});for(let i=0;i<9;i++)tone({type:'tri',f:(150-i*9)*vary(),to:40,t:at(i*.12+(i%3)*.03),dur:.13,vol:.55-i*.03});},
+    blipStone:()=>{tone({type:'tri',f:104*vary(),to:74,dur:.05,vol:.34});tone({type:'pulse',f:98,to:80,dur:.04,vol:.07});},
     // --- opening story
     chest:()=>{for(let i=0;i<4;i++)tone({type:'thin',f:120+i*14,to:96+i*20,t:at(i*.07),dur:.07,vol:.2});tone({type:'tri',f:96,to:60,dur:.2,vol:.5});run([440,587.3,880,1174.7,1760],.07,{type:'thin',vol:.16,t:at(.25)});},
     swoop:()=>{hiss({f:420,to:3600,dur:.42,vol:.45});tone({type:'tri',f:160,to:620,dur:.4,vol:.25});},
@@ -1765,8 +1954,8 @@ const Snd=(()=>{
     blip:()=>tone({type:'thin',f:620*vary(),dur:.022,vol:.1}),
     blipLow:()=>tone({type:'tri',f:190*vary(),to:150,dur:.035,vol:.22})
   };
-  const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:0.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37};                          // loudness of each effect, set by measuring them against the music
-  const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25};     // music steps back for these
+  const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:0.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4};                          // loudness of each effect, set by measuring them against the music
+  const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25,roar:.6,golemHit:.3,gemBreak:.5,crumbleBig:1};     // music steps back for these
   /* iPhones silence web sound when the ringer switch is off. Asking for the "playback"
      kind of sound, plus a silent looping clip for older iOS, makes the game audible. */
   function loud(){
@@ -1969,6 +2158,14 @@ let ui={touch:false,safe:{l:0,r:0,t:0,b:0}},clock=0,shownHint=null,hintT=0;
 
 function moveCamera(G,dt,snap){
   const h=G.hero,feet=h.y+h.h;
+  if(G.boss&&G.boss.shut){                   // in the hall: keeps both fighters in view
+    if(G.mode==='talk')return;
+    if(G.mode==='win'){                      // the results stand in the middle, Yeetus beside them
+      const off=(VW-196)/4,a=h.x+5-off,end=LW*T-VW;cam.x+=((a<=end?a:h.x+5-VW+off)-cam.x)*Math.min(1,dt*3);return;
+    }
+    const A=BASE.arena,lo=A.x0-16,hi=A.x1+32-VW,k=snap?1:Math.min(1,dt*4.5),x=(h.x+5)*.62+G.boss.x*.38-VW/2,y=A.floor-165-26*Math.max(0,Math.min(1,(A.floor-h.y-112)/56));
+    cam.x+=((lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,x)))-cam.x)*k;cam.y+=(y-cam.y)*k;cam.look=0;cam.base=feet;return;
+  }
   const want=h.dir*22*Math.min(1,Math.abs(h.vx)/80);
   cam.look+=(want-cam.look)*Math.min(1,dt*(want?2.4:.9));
   if(h.ground||h.wind||h.slide||feet>cam.base+14||feet<cam.base-78)cam.base+=(feet+(feet<cam.base-78&&!h.ground&&!h.wind?50:0)-cam.base)*Math.min(1,dt*(feet>cam.base+30?11:6));
@@ -2022,19 +2219,21 @@ function drawWorld(G){
     rect(d.x,d.y,16,q,C.ink);rect(d.x+1,d.y,14,q-1,WL[2]);rect(d.x+13,d.y,2,q-1,WL[4]);
     for(let yy=q-13;yy>-12;yy-=14){const a=Math.max(0,yy);rect(d.x+3,d.y+a,9,Math.max(0,yy+10-a),WL[1]);if(yy>=0){rect(d.x+3,d.y+yy,9,1,WL[0]);rect(d.x+6,d.y+yy+3,3,4,G.plate[p]?C.gold:C.red);}}
   }
+  if(G.boss)drawBossBack(G,t);
   if(G.behind)G.behind(t);                          // the opening story puts its own things on stage
   for(const e of G.ents)if(see(e))drawThing(G,e,t);
   for(const e of G.loot){const b=Math.round(Math.sin(e.t*4)*1.5)-1,cx=e.x+8;glow(cx,e.y+2+b,15,C.gold,.26);glow(cx,e.y+2+b,11,C.cream,.45);for(let i=0;i<3;i++){const a=e.t*2.4+i*2.1,k=Math.floor(e.t*6+i*2)%3;rect(cx+Math.cos(a)*14-k/2,e.y+2+b+Math.sin(a)*10,1+k,1+k,i?C.gold:'#fffbe6');}g.drawImage(SPR.charm[Math.floor(e.t*9)%8],Math.round(e.x)-3,Math.round(e.y)-9+b);}
   if(G.hero.pow>0&&G.mode==='play'&&(G.hero.pow>3||calm||Math.floor(G.hero.pow*6)%2)){          // the ability glows, and blinks before it runs out
     const cx=G.hero.x+5,cy=G.hero.y+11;glow(cx,cy,21,'#b57bff',.2);glow(cx,cy,14,C.aqua,.24);
     for(let i=0;i<4;i++){const a=t*5+i*Math.PI/2;rect(cx-1+Math.cos(a)*15,cy-1+Math.sin(a)*17,2,2,i%2?C.cream:C.aqua);}}
-  if(G.actor)G.actor(t);else if(G.mode!=='win'||G.mt<1.5)drawHero(G,t);
+  if(G.actor)G.actor(t);else if(G.mighty>=0)drawMightyHero(G,t);else if(G.mode!=='win'||G.mt<1.5)drawHero(G,t);
   for(const o of G.orbs){const cx=Math.round(o.x)+4,cy=Math.round(o.y)+4,f=Math.floor(o.t*16)%2;glow(cx,cy,9,C.aqua,.28);
     rect(cx-2,cy-5,4,10,C.ink);rect(cx-5,cy-2,10,4,C.ink);rect(cx-4,cy-4,8,8,C.ink);rect(cx-2,cy-4,4,8,'#b57bff');rect(cx-4,cy-2,8,4,'#b57bff');rect(cx-3,cy-3,6,6,C.aqua);
     if(f){rect(cx-1,cy-3,2,6,C.cream);rect(cx-3,cy-1,6,2,C.cream);}else{rect(cx-2,cy-2,4,4,C.cream);}}
   if(G.hero.held>=0)drawThing(G,G.ents[G.hero.held],t,true);
   for(const c of G.toss)if(c.t>0&&c.t<.55)g.drawImage(SPR.coin[Math.floor(c.t*16)%4],Math.round(c.x)-5,Math.round(c.y-150*c.t+250*c.t*c.t)-5);
   for(const p of parts){g.fillStyle=p.col;const s=p.life<p.max*.35?1:p.s;g.fillRect(Math.round(p.x),Math.round(p.y),s,s);}
+  if(G.boss)drawBossFront(G,t);
   if(G.front)G.front(t);
   if(G.hero.near>=0&&G.mode==='play'){const e=G.ents[G.hero.near],y=e.y-9+Math.round(Math.sin(t*9));   // "grab me" arrow
     for(let i=0;i<4;i++){rect(e.x+e.w/2-4+i-1,y+i-1,10-i*2,1,C.ink);}rect(e.x+e.w/2-1,y+3,2,2,C.ink);
@@ -2070,7 +2269,7 @@ function drawThing(G,e,t,held){
   case'shard':g.drawImage(SPR.shard[Math.floor(t*7+e.id*.6)%4],x-1,y-1+Math.round(Math.sin(t*3+e.id)*1.4));break;
   case'idol':{const b=Math.round(Math.sin(t*2.4)*2);glow(cx,y+7+b,14,C.gold,.22);glow(cx,y+7+b,9,C.cream,.2);g.drawImage(SPR.idol,x-1,y-1+b);
     if(Math.floor(t*6)%5===0)rect(cx-8+(Math.floor(t*6)*7%16),y+(Math.floor(t*6)*5%13),1,1,C.cream);}break;
-  case'crate':g.drawImage(SPR.crate,x-1,y-1);break;
+  case'crate':g.drawImage(e.gem?SPR.chunk[e.id%2]:SPR.crate,x-1,y-1);break;
   case'hint':rect(x-1,y+1,14,15,C.ink);rect(x,y+2,12,14,WL[3]);rect(x+1,y,10,2,C.ink);rect(x+1,y+1,10,1,WL[4]);rect(x,y+2,1,14,WL[4]);
     rect(x+3,y+5,6,1,WL[0]);rect(x+3,y+8,4,1,WL[0]);rect(x+3,y+11,6,1,WL[0]);break;
   case'fire':{const l=e.st==='lit';
@@ -2213,7 +2412,7 @@ function drawRows(){const m=menuRows();for(const k in m){const q=m[k],h=q.h||20;
   if(q.big){const t=textSprite(q.label,C.gold);g.drawImage(t,Math.round(q.x-t.width),q.y-9,t.width*2,t.height*2);}else text(g,q.label,q.x,q.y-4,q.hot?C.gold:C.cream,.5);}}
 function choose(k){
   if(k==='resume')setScreen('play');else if(k==='music'||k==='fx'){Snd.toggle(k);sfx('tap');}
-  else if(k==='levels'){game=newGame(startForm(levelNo));parts.length=0;moveCamera(game,0,true);trip.at=trip.to=levelNo;setScreen('title');}
+  else if(k==='levels'){game=newGame(startForm(levelNo));parts.length=0;moveCamera(game,0,true);trip.at=trip.to=levelNo;Snd.song(levelNo);setScreen('title');}
   else if(k==='next')begin(levelNo+1);else if(k==='play')enter(trip.to);else if(k==='story')startStory(-1);else if(k==='backup')openBackup();
   else if(k.startsWith('level'))pickSpot(+k.slice(5));else begin(levelNo);
 }
@@ -2224,7 +2423,7 @@ function drawPause(){
 function drawResults(G){
   const k=Math.min(1,(G.mt-1.9)*3);if(k<=0)return;
   const w=196,h=120,x=VW/2-w/2,y=Math.round(34+(1-k)*30);g.globalAlpha=k;panel(x,y,w,h);
-  text(g,'LEVEL CLEAR!',VW/2,y+9,C.gold,.5);
+  text(g,LEVEL.clear||'LEVEL CLEAR!',VW/2,y+9,C.gold,.5);
   const row=(i,a,b,c=C.cream)=>{text(g,a,x+18,y+28+i*14,C.s4);text(g,b,x+w-18,y+28+i*14,c,1);};
   row(0,'TIME',clockText(G.time));row(1,'BEST',clockText(best[levelNo]||G.time),newBest?C.gold:C.cream);
   row(2,'SUN SHARDS',G.shards+'/'+BASE.totals.shards);row(3,'THROWS',String(G.yeets));row(4,'COINS',String(G.coins));
@@ -2238,12 +2437,13 @@ function wipe(k){                             // closing circle around Yeetus; k
 }
 function draw(){
   if(screen==='story'){drawStory();return;}
+  if(game.mode==='talk'&&(screen==='play'||screen==='pause')){drawTalk(game);return;}
   drawBack();
   if(screen==='create')drawCreator();
   else if(screen==='title')drawTitle();
   else{
     drawWorld(game);layer(Art.layers[5],.8,194-(backY()-76)*.6,clock*6);
-    if(game.mode!=='win'){drawStatus(game);drawButtons(game);}
+    if(game.mode!=='win'){drawStatus(game);if(game.boss)drawBossBar(game);drawButtons(game);if(game.boss)drawBossHint(game);}
     if(game.mode==='win')drawResults(game);
     if(game.mode==='out')wipe(Math.min(1,game.mt/.45));else if(game.mode==='play'&&game.mt<.35&&(game.t>.5||game.again))wipe(1-game.mt/.35);
     if(screen==='pause')drawPause();
@@ -2257,7 +2457,7 @@ function draw(){
 const cv=document.getElementById('screen');let pg=cv.getContext('2d',{alpha:false});
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const input={left:false,right:false,jump:false,yeet:false,ability:false};
-const tapped={jump:false,yeet:false,ability:false};           // a tap shorter than one frame still counts
+const tapped={jump:false,yeet:false,ability:false,talk:false};           // a tap shorter than one frame still counts
 const keys={},used=new Set(),held=new Map();                   // held: finger id -> what it is pressing
 let view={left:0,top:0,scale:1,rot:false};
 
@@ -2307,6 +2507,10 @@ function menuTap(p){
   const m=menuRows();
   for(const k in m)if(Math.abs(p.y-m[k].y)<=(m[k].h||20)/2+2&&Math.abs(p.x-m[k].x)<m[k].w/2+4){choose(k);return true;}
   if(screen!=='play'||game.mode==='win')return true;
+  if(game.mode==='talk'){                    // SKIP ends the scene, a tap anywhere else goes on
+    const q=skipAt();if(Math.abs(p.x-q.x)<34&&p.y<q.y+18){sfx('tap');endTalk(game);return true;}
+    tapped.talk=true;return false;
+  }
   const q=buttons().pause;if(Math.hypot(p.x-q.x,p.y-q.y)<24){setScreen('pause');return true;}
   return false;
 }
@@ -2597,7 +2801,7 @@ function runTo(x){
 function poseHero(pose,ph,x,feet,dir,form,t,hair=0){
   const cv=heroFrame(pose,ph,false,hair,pose==='idle'&&t%3.1<.13,Math.floor(t*(pose==='idle'?4:9))%4,form);
   g.save();g.translate(Math.round(x),Math.round(feet)+1);if(dir<0)g.scale(-1,1);g.drawImage(cv,-Math.round(HERO_W/2)+1,-HERO_H+1);g.restore();
-  story.head=[x,feet-34];
+  if(story)story.head=[x,feet-34];
 }
 /* Cloth: a waving strip from (x,y) in direction (dx,dy). w0, w1: half width at both ends */
 function cloth(x,y,dx,dy,len,w0,w1,t,wild,rag){
@@ -3232,15 +3436,15 @@ function wrapText(s,n){const out=[''];for(const w of s.split(' ')){const l=out[o
 /* A cloud with room for the text */
 function bubble(s,who){
   const key=who+s;let b=bubbles.get(key);if(b)return b;if(bubbles.size>30)bubbles.clear();
-  const dark=who==='v',lines=balance(s,22),w=Math.max(...lines.map(l=>l.length))*6+15,h=lines.length*11+9,P=9,cv=mk(w+P*2,h+P*2),x=c2d(cv),r=rng(s.length*31+7),f=pen(x);
-  const[fill,shade]=dark?['#2c1a54','#170c34']:['#fffaf0','#dccdf0'],puffs=[];
-  const side=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/11));for(let i=0;i<=n;i++)puffs.push([x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,(5.2+r()*2.4)*(i%2?1:.85)]);};
+  const dark=who==='v',rock=who==='g',lines=balance(s,22),w=Math.max(...lines.map(l=>l.length))*6+15,h=lines.length*11+9,P=9,cv=mk(w+P*2,h+P*2),x=c2d(cv),r=rng(s.length*31+7),f=pen(x);
+  const[fill,shade]=dark?['#2c1a54','#170c34']:rock?['#3a3488','#1c1850']:['#fffaf0','#dccdf0'],line=dark?'#7cf04c':rock?'#5fd8e8':'#2a1a45',puffs=[];
+  const side=(x0,y0,x1,y1)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.round(L/11));for(let i=0;i<=n;i++)puffs.push([x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,(5.2+r()*2.4)*(rock?.62:i%2?1:.85)]);};
   const i=3;side(P+i,P+i,P+w-i,P+i);side(P+i,P+h-i,P+w-i,P+h-i);side(P+i,P+i,P+i,P+h-i);side(P+w-i,P+i,P+w-i,P+h-i);
   const disc=(X,Y,R,c)=>{for(let j=-Math.floor(R);j<=R;j++){const q=Math.sqrt(R*R-j*j);f(X-q,Y+j,q*2,1,c);}};
   for(const[X,Y,R]of puffs)disc(X,Y+(Y>P+h/2?1:0),R,shade);for(const[X,Y,R]of puffs)disc(X-.6,Y-(Y>P+h/2?1.4:.4),R-.4,fill);f(P+1,P+1,w-2,h-3,fill);
-  outline(cv,dark?'#0a0518':'#2a1a45');if(dark)outline(cv,'#7cf04c');
-  const ink=dark?'#c8ff9c':'#2a1a45',rows=lines.map(l=>{const c=mk(l.length*6,7),q=c2d(c);q.fillStyle=ink;[...l].forEach((ch,k)=>(GLYPH[ch]||GLYPH['?']).forEach((v,cx)=>{for(let y=0;y<7;y++)if(v>>y&1)q.fillRect(k*6+cx,y,1,1);}));return c;});
-  b={cv,w,h,P,rows,lines,fill,line:dark?'#7cf04c':'#2a1a45'};bubbles.set(key,b);return b;
+  outline(cv,dark||rock?'#0a0518':line);if(dark||rock)outline(cv,line);
+  const ink=dark?'#c8ff9c':rock?'#e0fcff':line,rows=lines.map(l=>{const c=mk(l.length*6,7),q=c2d(c);q.fillStyle=ink;[...l].forEach((ch,k)=>(GLYPH[ch]||GLYPH['?']).forEach((v,cx)=>{for(let y=0;y<7;y++)if(v>>y&1)q.fillRect(k*6+cx,y,1,1);}));return c;});
+  b={cv,w,h,P,rows,lines,fill,line};bubbles.set(key,b);return b;
 }
 /* (hx,hy): the speaker's head on screen. at: puts the cloud there, with its tail pointing sideways */
 function drawBubble(s,who,hx,hy,shown,age,loud,side=.42,at){
@@ -3364,17 +3568,25 @@ function drawStory(){
    ===================================================================== */
 const PAPYRUS=['#f0dfae','#e3cb92','#d0b074','#b08a54','#8a6440'],SEPIA=['#6a4634','#96704c','#b8935f','#d0b078','#e6d09a'],mapInk='#573a34';
 /* Land nobody has mapped yet: room for the next levels. Remove one when a level takes its place. */
-const UNCHARTED=[{x:.86,y:112}];
+const UNCHARTED=[];
 /* Extra height at (i,j) from the level's spot; j below 0 is behind it */
 const LANDS={
   stairs(i,j){return j<-9&&j>-30&&i>-34&&i<20?Math.min(6,Math.floor((i+34)/8)+1)*3.4:0;},                    // steps climbing to the right
   mesa(i,j){const d=Math.hypot(i/31,(j+17)/11);return d<.72?9:d<1?5:0;},                                         // two broad terraces
   chimneys(i,j){for(const[a,b,w,h]of[[-25,-20,3,30],[-14,-20,3,23],[-1,-27,3,34],[9,-27,3,26]])if(Math.abs(i-a)<=w&&Math.abs(j-b)<=2)return h;   // pairs of tall stacks
-    return i>16&&i<40&&j>-26&&j<-6?14+(i>24&&j<-14?6:0):0;}
+    return i>16&&i<40&&j>-26&&j<-6?14+(i>24&&j<-14?6:0):0;},
+  giant(i,j){                                                                                                      // a mountain that sits there with hanging shoulders, its fists beside it
+    if(Math.hypot(i/9,(j+17)/5)<1)return 26-Math.max(0,Math.abs(i)-5)*1.2;const a=Math.abs(i);
+    if(a<25&&j>-25&&j<-11)return 17-Math.max(0,a-15)**2*.09;return Math.hypot((a-25)/6,(j+8)/5)<1?7:0;}
 };
 const worn=(c,k=.42)=>mix(c,'#d8bc84',k);
 /* f: pen, L: the level's look. live: the part that moves */
 const PROPS={
+  giant:{paint(f,x,y,L){                             // crystals on its shoulders, a brow and a mouth
+      const G=L.decor.gems.map(c=>c.map(q=>worn(q,.3))),spike=(a,b,w,h,l,c)=>{gem((X,Y,W,H)=>f(X-1,Y-1,W+2,H+2,mapInk),x+a,y+b,w,h,l,c);gem(f,x+a,y+b,w,h,l,c);};
+      spike(-17,9,4,10,-.25,G[0]);spike(-12,8,5,14,-.05,G[1]);spike(12,8,4,11,.1,G[2]);spike(17,9,4,8,.3,G[0]);
+      f(x-7,y+3,14,2,mapInk);f(x-6,y+5,5,3,mapInk);f(x+1,y+5,5,3,mapInk);f(x-4,y+11,8,1,mapInk);},
+    live(f,x,y,t){if(t%4.6<.16)return;const c=Math.sin(t*2)>-.2?'#8cf45c':'#64c840';f(x-5,y+5,3,2,c);f(x+2,y+5,3,2,c);}},      // it is not quite asleep
   gate:{paint(f,x,y,L){const a=L.wall.map(c=>worn(c,.3));f(x-5,y-9,11,10,mapInk);f(x-4,y-12,9,3,mapInk);f(x-2,y-13,5,1,mapInk);f(x-4,y-9,9,9,a[2]);f(x-3,y-12,7,3,a[3]);f(x-4,y-9,2,9,a[3]);f(x-2,y-8,5,8,worn(C.orange,.15));f(x-1,y-9,3,9,worn(C.gold,.1));}},
   wind:{live(f,x,y,t){for(const[a,b,o]of[[0,0,0],[8,7,1.7]]){const k=(t*.35+o)%2;if(k>1.5)continue;const n=Math.min(13,k*22|0);for(let i=0;i<n;i++){const q=i<8?[i,0]:[[8,-1],[8,-2],[7,-3],[6,-3],[5,-2]][i-8];f(x+a+q[0]+k*5,y+b+q[1],1,1,'#fbf4dc');f(x+a+q[0]+k*5,y+b+q[1]+1,1,1,'#7f9ca0');}}}},
   vault:{paint(f,x,y,L){const a=L.wall.map(c=>worn(c,.35));f(x-13,y-15,27,16,mapInk);for(let i=0;i<4;i++)f(x-14+i*8,y-19,5,6,mapInk);f(x-14,y-16,29,4,mapInk);
@@ -3541,16 +3753,500 @@ function drawMap(){
 }
 
 /* =====================================================================
-   14. MAIN LOOP
+   14. THE CRYSTAL GOLEM   the boss at the end of chapter 1
+   Phase 1: a thrown crystal hits its heart. Phase 2: only its crown, so jump and throw. Phase 3: only a slam on its bare head,
+   so climb a pillar first. GOLEM_PLAN is the order of its attacks in every phase, its numbers are in PHYS (GOLEM_* and below).
+   A level part with `boss: 'golem'` and a Z in its map gets one. The fight needs a flat floor between two walls and two hanging
+   pillars; buildLevel measures them into BASE.arena: floor, x0 and x1 (the walls), l and r (the pillars, seen from the middle).
+   G.boss holds its state: st is what it is doing for t seconds. Talking happens in G.mode 'talk', see BOSS_TALK.
+   ===================================================================== */
+const GOLEM_PLAN=[['rain','slam','slam'],['rain','charge','slam'],['charge','spikes','charge','slam','rain']];
+const GOLEM_HINTS=['THROW CRYSTALS AT ITS HEART','NOW ITS CROWN! JUMP AND THROW','CLIMB UP, THEN SLAM ITS HEAD'];
+/* Hits left once phase n is over */
+const golemLeft=n=>PHYS.GOLEM_HITS.slice(n).reduce((a,b)=>a+b,0);
+const newBoss=()=>({x:BASE.arena.x,y:BASE.arena.floor,dir:-1,st:'sleep',t:0,phase:1,hp:golemLeft(0),n:0,inv:0,flash:0,shut:false,step:0,arm:0,combo:0,aim:0,waves:[],drops:[],spikes:-1,hint:'',hintT:0,told:{},still:0,calm:false,piece:-1});
+const tune=s=>{if(!QUIET)Snd.song(s);};
+/* Where it can be touched: d is the side it looks to. When it is dizzy its head hangs lower */
+function golemBoxes(b){const low=b.st==='dizzy'?14:0;
+  return{body:{x:b.x-26,y:b.y-76+low,w:52,h:76-low},head:{x:b.x+b.dir*13-24,y:b.y-(b.phase===2?106:96)+low,w:48,h:b.phase===2?46:34}};}
+const golemUp=b=>b&&!['sleep','rise','roar','dead','heap'].includes(b.st);
+/* Can it hurt by touch right now? */
+const golemMean=b=>b.st==='idle'?b.t>0:['walk','slam','rain','spikes','charge'].includes(b.st);
+const golemSays=(b,s)=>{b.hint=s;b.hintT=3.4;};
+
+function stepBoss(G,dt){
+  const b=G.boss;if(!b)return;
+  const P=PHYS,h=G.hero,A=BASE.arena,k=b.phase-1,hx=h.x+h.w/2,lo=A.l+28,hi=A.r-28,at=s=>b.t>=s-1e-9&&b.t-dt<s-1e-9,go=st=>{b.st=st;b.t=0;};
+  b.t+=dt;b.inv=Math.max(0,b.inv-dt);b.flash=Math.max(0,b.flash-dt);b.hintT=Math.max(0,b.hintT-dt);
+  if(G.mode==='talk')return;
+  stepHazards(G,dt);
+  if(G.mode!=='play')return;
+  if(golemUp(b)&&(b.still+=dt)>14&&b.hintT<=0){b.still=0;golemSays(b,GOLEM_HINTS[k]);}            // nothing has hit it for a while
+  switch(b.st){
+  case'sleep':
+    if(hx>A.x0-215&&at(1.7)){G.shake=1.7;sfx('tread');}if(b.t>3)b.t=0;                          // it snores
+    if(h.ground&&hx>A.x0+62){b.shut=true;b.t=0;if(h.held>=0)release(G,0,0,G.ents[h.held].foe?'stun':'idle');
+      if(G.met){go('rise');b.fast=true;sfx('rumble');}else startTalk(G,'intro');}
+    return;
+  case'rise':if(b.t>.9){go('roar');sfx('roar');G.shake=5;tune(BOSS_SONG);}return;               // only when he has met it before
+  case'roar':if(b.t>.8)wakeGolem(G);return;
+  case'idle':
+    if(b.t>.12)b.dir=Math.sign(hx-b.x)||b.dir;
+    if(b.t>P.GOLEM_REST[k]){
+      const plan=GOLEM_PLAN[k];let a=plan[b.n%plan.length];
+      if(a==='slam'&&k<2&&!G.ents.some(e=>e.gem&&(e.st==='idle'||e.st==='held')))a='rain';else b.n++;      // there is always something to throw
+      go(a==='slam'?'walk':a);
+      if(a==='charge'&&!b.told.c&&b.phase<3){b.told.c=1;golemSays(b,'RUN! HIDE BEHIND A PILLAR');}
+      if(a==='spikes'){sfx('growl');if(!b.told.s){b.told.s=1;golemSays(b,'OFF THE GROUND! UP THE WALLS');}}
+      if(a==='charge')sfx('growl');
+    }break;
+  case'walk':{
+    b.dir=Math.sign(hx-b.x)||b.dir;const far=Math.abs(hx-b.x),want=far>92?1:far<54?-1:0,was=b.x;
+    if(want)walkGolem(G,b,want*b.dir*P.GOLEM_WALK[k]*dt,lo,hi);
+    if(!want||b.x===was||b.t>1.5){go('slam');b.combo=k?2:1;b.arm=b.n&1;b.aim=golemAim(b,hx);}
+    break;}
+  case'slam':{
+    const last=b.combo===1,up=P.GOLEM_RAISE[k]*(k&&last?.72:1),hit=up+.1;
+    if(at(dt))sfx('heave');
+    if(b.t<up-P.GOLEM_LOCK[k])b.aim=approach(b.aim,golemAim(b,hx),260*dt);
+    if(b.t>=up&&b.t<=hit+.03){const y=A.floor-24-90*(1-(b.t-up)/.1);if(overlap(h,{x:b.aim-14,y:Math.min(y,A.floor-26),w:28,h:26},-1))hurt(G,Math.sign(b.aim-hx)||b.dir);}
+    if(at(hit)){
+      G.shake=6;sfx('pound');dust(b.aim,A.floor,8);burst(b.aim,A.floor-4,9,[ROCK[3],ROCK[4],C.aqua],110,-60);
+      for(const d of[-1,1])b.waves.push({x:b.aim+d*12,d,t:0});
+      for(const e of G.ents)if(e.gem&&e.st==='idle'&&Math.abs(e.x+7-b.aim)<20&&e.y+e.h>A.floor-30)shatter(G,e);
+    }
+    if(b.t>hit+(last?P.GOLEM_STUCK[k]:.3)){if(last)go('idle');else{b.combo--;b.arm^=1;b.t=0;b.dir=Math.sign(hx-b.x)||b.dir;b.aim=golemAim(b,hx);}}
+    break;}
+  case'rain':{
+    const n=P.CHUNKS[k];if(at(.15)){sfx('roar');G.shake=3;}
+    if(at(.6))golemDrops(G,n);
+    if(b.t>.6+P.CHUNK_WARN+n*.24+(k?.35:.9))go('idle');break;}
+  case'charge':{
+    const w=P.GOLEM_WINDUP[k];
+    if(b.t<w){if(b.t<.2)b.dir=Math.sign(hx-b.x)||b.dir;b.x=Math.max(lo,Math.min(hi,b.x-b.dir*24*dt));if(at(.35)||at(.6))sfx('stomp');break;}
+    walkGolem(G,b,b.dir*P.GOLEM_CHARGE*dt,lo,hi);
+    if(b.x===(b.dir>0?hi:lo)){
+      go('dizzy');G.shake=9;G.stop=.09;sfx('wall');sfx('pound');const X=b.x+b.dir*30;burst(X,b.y-60,16,[...WL.slice(1),C.cream],150,-50);dust(X,A.floor,6);
+      golemDrop(G,b.x-b.dir*62,.1);golemDrop(G,b.x-b.dir*108,.35);
+    }break;}
+  case'dizzy':if(b.t>P.GOLEM_DIZZY[k]){go('idle');b.t=-.4;}break;
+  case'spikes':
+    if(at(.45)){G.shake=7;sfx('pound');b.spikes=0;}
+    if(b.t>.8+P.SPIKE_WARN+P.SPIKE_TIME)go('idle');break;
+  case'hit':if(b.t>.8){go('idle');b.t=-.4;}break;                                        // time to get away from it
+  case'break':
+    if(at(.55)){G.shake=6;sfx('gemBreak');const q=golemBoxes(b).head;G.loot.push({x:b.x-8,y:q.y-6,w:16,h:8,vx:95*(Math.sign(hx-b.x)||1),vy:-PHYS.CHARM_RISE,hx:b.x-8,hy:q.y-6,t:0,hang:false});sfx('charm');}
+    if(at(1.2)){sfx('roar');G.shake=5;}
+    if(b.t>2){b.phase++;b.n=0;b.inv=0;go('idle');b.t=-.9;golemSays(b,GOLEM_HINTS[b.phase-1]);}
+    break;
+  }
+  if(['walk','charge'].includes(b.st))for(const e of G.ents)if(e.gem&&e.st==='idle'&&overlap(e,golemBoxes(b).body,-4))shatter(G,e);
+  touchGolem(G,b);
+}
+function walkGolem(G,b,dx,lo,hi){
+  const was=Math.floor(b.step/27);b.x=Math.max(lo,Math.min(hi,b.x+dx));b.step+=Math.abs(dx);
+  if(Math.floor(b.step/27)!==was){sfx('tread');G.shake=Math.max(G.shake,2.2);dust(b.x,b.y,2);}
+}
+/* Its fist reaches this far, and never into the shafts behind the pillars */
+const golemAim=(b,x)=>Math.max(BASE.arena.l+13,Math.min(BASE.arena.r-13,b.dir>0?Math.max(b.x+36,Math.min(b.x+PHYS.GOLEM_REACH,x)):Math.min(b.x-36,Math.max(b.x-PHYS.GOLEM_REACH,x))));
+/* Crystals from the sky: the first where Yeetus stands, the others beside it. Never onto the golem */
+function golemDrops(G,n){
+  const b=G.boss,hx=G.hero.x+5,s=b.n&1?1:-1,put=[];
+  for(const o of[0,66*s,-66*s,124*s,-124*s,190*s,-190*s]){
+    if(put.length>=n)break;const x=golemSpot(G,hx+o,!o);
+    if(Math.abs(x-b.x)<40||put.some(q=>Math.abs(q-x)<26))continue;
+    golemDrop(G,x,put.length*.24);put.push(x);
+  }
+}
+/* Moves a landing spot off the pillars, unless Yeetus stands on one */
+function golemSpot(G,x,own){
+  const A=BASE.arena;x=Math.max(A.x0+12,Math.min(A.x1-12,x));
+  if(own&&G.hero.y<A.floor-100)return x;
+  if(x>A.l-40&&x<A.l+9)return A.l+9;if(x<A.r+40&&x>A.r-9)return A.r-9;return x;
+}
+/* All crystals are in use: the one that has been lying around longest makes room */
+function oldGem(G){const e=G.ents.filter(e=>e.gem&&e.st==='idle').sort((a,b)=>b.t-a.t)[0];if(e)shatter(G,e);return e;}
+function golemDrop(G,x,wait){
+  const A=BASE.arena;x=Math.max(A.x0+9,Math.min(A.x1-9,x));while(!boxFree(G,x-8,A.floor-206,16,40))x+=x<A.x?4:-4;       // not inside a wall
+  G.boss.drops.push({x,t:-wait});
+}
+
+/* Shock waves, falling crystals and the thorns that shoot out of the floor */
+function stepHazards(G,dt){
+  const b=G.boss,P=PHYS,A=BASE.arena,h=G.hero,k=b.phase-1;
+  for(const w of b.waves){
+    w.t+=dt;w.x+=w.d*P.WAVE_SPEED[k]*Math.min(1,.3+w.t*1.5)*dt;if(w.x<A.x0+4||w.x>A.x1-4||w.t>3.2)w.end=true;
+    else if(w.t>.12&&overlap(h,{x:w.x-6,y:A.floor-P.WAVE_HIGH,w:12,h:P.WAVE_HIGH},-1))hurt(G,-w.d);
+  }
+  if(b.waves.some(w=>w.end))b.waves=b.waves.filter(w=>!w.end);
+  for(const d of b.drops){
+    d.t+=dt;if(d.t<P.CHUNK_WARN)continue;d.end=true;
+    const e=G.ents.find(e=>e.gem&&e.st==='gone')||oldGem(G);if(e)Object.assign(e,{x:d.x-7,y:A.floor-206,vx:0,vy:150,st:'drop',t:0,ride:-1});
+  }
+  if(b.drops.some(d=>d.end))b.drops=b.drops.filter(d=>!d.end);
+  if(b.spikes>=0){
+    const was=b.spikes;b.spikes+=dt;
+    if(was<P.SPIKE_WARN&&b.spikes>=P.SPIKE_WARN){G.shake=6;sfx('thorns');for(const e of G.ents)if(e.gem&&e.st==='idle'&&e.y+e.h>A.floor-4)shatter(G,e);}
+    if(b.spikes>=P.SPIKE_WARN&&h.y+h.h>A.floor-13)hurt(G,h.dir);
+    if(b.spikes>P.SPIKE_WARN+P.SPIKE_TIME)b.spikes=-1;
+  }
+}
+/* A crystal on its way down. It hurts until it lands, then it can be picked up like a crate */
+function stepDrop(G,e,dt){
+  const h=G.hero,c=h.held>=0?G.ents[h.held]:null;
+  e.vy=Math.min(PHYS.MAX_FALL,e.vy+PHYS.THROW_GRAVITY*dt);
+  if(c&&c.lift>=1&&overlap(e,c)){shatter(G,e);return;}                       // a crystal held overhead is a shield
+  if(G.mode==='play'&&overlap(h,e,-2)){shatter(G,e);hurt(G,Math.sign(e.x+7-h.x-5)||1);return;}
+  if(golemUp(G.boss)&&overlap(e,golemBoxes(G.boss).body)){shatter(G,e);return;}
+  if(moveY(G,e,e.vy*dt)===1){e.vy=0;e.st='idle';e.t=0;e.hx=e.x;e.hy=e.y;G.shake=Math.max(G.shake,2);dust(e.x+7,e.y+14,3);sfx('gemLand');}
+}
+/* Yeetus against the golem: from above he bounces off, from the side it hurts */
+function touchGolem(G,b){
+  const h=G.hero;if(!golemUp(b)||h.slam)return;const q=golemBoxes(b),on=overlap(h,q.head,-3)?q.head:overlap(h,q.body,-3)?q.body:null;if(!on)return;
+  if(h.vy>0&&h.y+h.h-on.y<16){
+    h.vy=-(h.pj?PHYS.BOP_HELD:PHYS.BOP);h.cut=h.pj;h.y=on.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;h.ride=-1;sfx('deflect');burst(h.x+5,on.y,5,[ROCK[4],C.aqua],70,-10);
+  }else if(golemMean(b))hurt(G,Math.sign(b.x-h.x-5)||1);
+}
+/* Something thrown reached the golem. True: it is used up */
+function throwAtGolem(G,e){
+  const b=G.boss;if(!golemUp(b))return false;const q=golemBoxes(b),head=overlap(e,q.head),body=overlap(e,q.body);
+  if(!head&&!body)return false;
+  shatter(G,e);
+  if(b.phase===1||(b.phase===2&&head))hitGolem(G);else deflect(G,e.x+7,e.y+7);
+  return true;
+}
+function orbAtGolem(G,o){
+  const b=G.boss;if(!golemUp(b))return false;const q=golemBoxes(b);if(!overlap(o,q.body,2)&&!overlap(o,q.head,2))return false;
+  if(b.phase===3||b.inv>0)return true;
+  const was=Math.ceil(b.hp);b.hp-=1/PHYS.GOLEM_ORB;b.flash=.08;if(Math.ceil(b.hp)<was){b.hp+=1;hitGolem(G);}return true;
+}
+/* box: what is under Yeetus's feet in a slam. True: he hit it and bounces off */
+function slamGolem(G,box){
+  const b=G.boss;if(!golemUp(b))return false;const q=golemBoxes(b),head=overlap(box,q.head);if(!head&&!overlap(box,q.body))return false;
+  if(head&&b.phase>1)hitGolem(G);else deflect(G,G.hero.x+5,box.y+box.h);return true;
+}
+function deflect(G,x,y){sfx('deflect');burst(x,y,6,[ROCK[4],C.cream,C.aqua],100,-30);}
+function hitGolem(G){
+  const b=G.boss;if(b.inv>0){deflect(G,b.x,b.y-70);return;}
+  b.hp=Math.max(0,b.hp-1);b.still=0;b.flash=.22;b.inv=1.6;b.waves=[];G.stop=.12;G.shake=8;sfx('golemHit');
+  const q=b.phase===1?[b.x+b.dir*10,b.y-48]:[b.x+b.dir*13,b.y-92];burst(q[0],q[1],20,['#7cf04c','#dcffb0',C.aqua,C.cream],170,-50);
+  b.x=Math.max(BASE.arena.l+28,Math.min(BASE.arena.r-28,b.x-b.dir*8));b.t=0;b.spikes=b.spikes>=PHYS.SPIKE_WARN?b.spikes:-1;
+  if(b.hp<=0){b.st='dead';b.drops=[];b.spikes=-1;b.hintT=0;G.stop=.3;G.slow=1.4;G.shake=12;for(const e of G.ents)if(e.gem&&e.st!=='gone'&&e.st!=='held')shatter(G,e);startTalk(G,'end');}
+  else if(b.hp<=golemLeft(b.phase)){b.st='break';b.inv=9;b.drops=[];G.slow=.5;}
+  else b.st='hit';
+}
+function wakeGolem(G){const b=G.boss;Object.assign(b,{st:'idle',t:0,shut:true,fast:false});G.met=true;golemSays(b,GOLEM_HINTS[0]);}
+
+/* ---- talking before and after the fight ----
+   who and say: a speech cloud, y Yeetus, g the golem ({V}: the villain's name); do: something happens; dur: seconds of a step without words;
+   see: where the camera looks (golem, hero or both) and how close */
+const BOSS_TALK={
+  intro:[
+    {do:'shut',dur:1.1,see:['golem',1]},{do:'rise',dur:2.5,see:['golem',1.4]},
+    {who:'g',say:'MASTER? IS THAT YOU?',see:['both',1.4]},
+    {who:'y',say:"MASTER? I'M HERE FOR MY CLOAK."},
+    {who:'g',say:'SAME POWER... BUT SO SMALL...'},
+    {do:'roar',who:'g',say:'NO! THIEF! CRUSH THIEF!',see:['golem',1.8]},
+    {do:'card',dur:1.7,see:['both',1]}],
+  end:[
+    {do:'fall',dur:2.2,see:['golem',1.4]},
+    {do:'calm',who:'g',say:'ONLY MASTER... FIGHTS LIKE THAT...',see:['golem',1.8]},
+    {do:'crumble',dur:1.7},
+    {who:'y',say:'WHY DID IT CALL ME MASTER?',see:['hero',1.8]},
+    {do:'piece',dur:2.6,see:['both',1.4]},
+    {do:'wear',dur:1.3,see:['hero',1.8]},
+    {who:'y',say:'A BIG PIECE OF MY CLOAK!'},
+    {who:'y',say:"YOU'RE NEXT, {V}!"},
+    {do:'',dur:.8,see:['both',1]}]
+};
+function startTalk(G,k){G.mode='talk';G.mt=0;G.talk={k,i:-1,t:0,shown:0,full:0,keys:15};G.hero.jbuf=G.hero.ybuf=0;nextTalk(G);}
+function nextTalk(G){
+  const T=G.talk,b=G.boss,h=G.hero;T.i++;T.t=0;T.shown=0;T.full=0;const L=BOSS_TALK[T.k][T.i];
+  if(!L){endTalk(G);return;}
+  const go=st=>{b.st=st;b.t=0;};
+  switch(L.do){
+  case'shut':tune(null);sfx('gate');G.shake=4;break;
+  case'rise':go('rise');sfx('rumble');break;
+  case'roar':go('roar');sfx('roar');G.shake=8;break;
+  case'card':tune(BOSS_SONG);break;
+  case'fall':tune(null);sfx('burst');sfx('gemBreak');break;
+  case'calm':b.calm=true;tune(PEAK_SONG);break;
+  case'crumble':go('heap');sfx('crumbleBig');G.shake=6;break;
+  case'piece':b.piece=0;sfx('charm');break;
+  case'wear':b.piece=-1;h.oldForm=h.form;h.form=3;h.evoT=0;h.pow=0;G.mighty=0;G.shake=6;sfx('evolve');sfx('power');burst(h.x+5,h.y+8,40,[C.gold,C.cream,'#b57bff',C.aqua],170,-40);break;
+  }
+}
+/* The end of the scene, also when it is skipped */
+function endTalk(G){
+  const b=G.boss,h=G.hero,k=G.talk.k;G.talk=null;
+  if(k==='intro'){G.mode='play';G.mt=1;tune(BOSS_SONG);wakeGolem(G);return;}
+  Object.assign(b,{st:'heap',t:9,calm:true,piece:-1});h.form=3;h.evoT=h.pow=0;G.mighty=Math.max(0,G.mighty);G.mode='win';G.mt=1.5;tune(PEAK_SONG);sfx('win');
+}
+const talkText=L=>L.say.replace('{V}',villain||'THIEF');
+function stepTalk(G,inp,dt){
+  const T=G.talk,L=BOSS_TALK[T.k][T.i],b=G.boss,h=G.hero,A=BASE.arena,keys=(inp.l?1:0)|(inp.r?2:0)|(inp.jump?4:0)|(inp.yeet?8:0),tap=inp.talk||(keys&~T.keys)>0;T.keys=keys;T.t+=dt;
+  // Yeetus walks to his mark, or turns to the golem
+  const mark=T.k==='intro'?A.x0+132:h.x;stepHero(G,{l:false,r:h.x<mark-1&&h.ground,jump:false,yeet:false},dt);h.pj=!!inp.jump;h.py=!!inp.yeet;
+  if(h.ground&&Math.abs(h.vx)<5)h.dir=Math.sign(b.x-h.x)||1;
+  if(b.piece>=0)b.piece=Math.min(1,b.piece+dt/2.6);
+  if(G.mighty>=0)G.mighty=Math.min(1,G.mighty+dt*1.2);
+  if(!L.say){if(T.t>=L.dur)nextTalk(G);return;}
+  const n=talkText(L).length,was=Math.floor(T.shown);T.shown=Math.min(n,T.shown+dt*(L.who==='g'?22:34));
+  if(Math.floor(T.shown)!==was&&Math.floor(T.shown)%2)sfx(L.who==='g'?'blipStone':'blip');
+  if(tap&&T.t>.2){if(T.shown<n)T.shown=n;else{nextTalk(G);return;}}
+  if(T.shown>=n&&(T.full+=dt)>1.3+n*.03)nextTalk(G);
+}
+
+/* ---- losing to it: back to the fire in front of its hall, everything as it was when the fire was lit ---- */
+function keepSnap(G){
+  G.snap={tiles:G.tiles.slice(),ents:G.ents.map(e=>({...(e.st==='held'?BASE.ents[e.id]:e)})),crumble:Object.fromEntries(Object.entries(G.crumble).map(([k,c])=>[k,{...c}])),
+    lit:{...G.lit},plate:{...G.plate},door:{...G.door},shards:G.shards,idols:[...G.idols],coins:G.coins};
+}
+function backToFire(G,s){
+  Object.assign(G,{tiles:s.tiles.slice(),ents:s.ents.map(e=>({...e})),crumble:Object.fromEntries(Object.entries(s.crumble).map(([k,c])=>[k,{...c}])),
+    lit:{...s.lit},plate:{...s.plate},door:{...s.door},shards:s.shards,idols:[...s.idols],coins:s.coins,snap:s});
+  tune(null);
+}
+
+/* ---- its looks: boulders held together by magic, so it is a set of pictures moved around by a pose ---- */
+const ROCK=['#1c1850','#3a3488','#5f58bc','#988ff0','#e2deff'],GLOW=['#2f9c34','#7cf04c','#dcffb0'],SOFT=['#2088ac','#5fd8e8','#e0fcff'];     // stone; the villain's magic; its own light
+/* A chiselled stone. o: p how square it is, flat cuts its underside */
+function boulder(w,h,seed,o={}){
+  const c=mk(w+2,h+2),x=c2d(c),r=rng(seed),n=Math.max(4,Math.round(w*h/95)),face=[],p=o.p||3.2,l0=r()*6.3,l1=r()*6.3;
+  for(let i=0;i<n;i++)face.push([r()*w,r()*h,(r()-.5)*.34]);
+  const inside=(i,j)=>{if(j<0||i<0||i>=w||j>=h)return false;const a=(i+.5-w/2)/(w/2),b=(j+.5-h/2)/(h/2),q=Math.atan2(b,a);return Math.pow(Math.pow(Math.abs(a),p)+Math.pow(Math.abs(b),p),1/p)<1-.045*(1+Math.sin(q*3+l0))-.03*(1+Math.sin(q*8+l1));};
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(!inside(i,j))continue;
+    let d1=1e9,d2=1e9,f=face[0];for(const q of face){const d=Math.hypot(i-q[0],(j-q[1])*1.15);if(d<d1){d2=d1;d1=d;f=q;}else if(d<d2)d2=d;}
+    let v=.42+(i/w-.5)*.34-(j/h-.5)*.46+f[2]+((i-f[0])-(j-f[1]))*.014;
+    if(d2-d1<1.15)v-=.24;else if(d2-d1<2.4&&i-f[0]<j-f[1])v+=.05;
+    if(!inside(i,j-1))v+=.34;else if(!inside(i+1,j))v+=.2;if(!inside(i,j+1)||!inside(i-1,j))v-=.22;
+    x.fillStyle=ROCK[Math.max(0,Math.min(4,Math.floor(v*5+(BAYER[(j&3)*4+(i&3)]/16-.5)*.55)))];x.fillRect(i+1,j+1,1,1);}
+  return c;
+}
+/* Paints on a stone with (0,0) in its middle, then outlines it. A second copy in white is for the moment it is hit */
+function stone(w,h,seed,o,more){
+  const W=w+(o.pad||0)*2,H=h+(o.pad||0)*2,c=mk(W+2,H+2),x=c2d(c),f=pen(x),b=boulder(w,h,seed,o);
+  x.translate(W/2+1|0,H/2+1|0);if(o.under)o.under(f);x.drawImage(b,-(w>>1)-1,-(h>>1)-1);if(more)more(f);x.setTransform(1,0,0,1,0,0);outline(c);
+  const q=mk(c.width,c.height),y=c2d(q);y.drawImage(c,0,0);y.globalCompositeOperation='source-in';y.fillStyle='#ffffff';y.fillRect(0,0,q.width,q.height);
+  return{c,q,x:-(c.width>>1),y:-(c.height>>1)};
+}
+let GOLEM=null;
+function golemArt(){
+  if(GOLEM)return GOLEM;const M=LOOKS.crystalBlaze.moss,K=LOOKS.crystalBlaze.decor.gems,[ice,pink,lilac]=K;
+  const moss=(f,x,y,w)=>{f(x,y,w,3,M[1]);f(x+1,y-1,w-2,1,M[2]);f(x+2,y-1,w>>1,1,M[3]);for(let i=1;i<w-1;i+=3)f(x+i,y+3,2,1+(i*7%4),M[1]);for(let i=2;i<w-2;i+=5)f(x+i,y+3+(i*7%4),1,1,M[0]);};
+  const fist=(seed,far)=>stone(30,27,seed,{p:3.6,pad:4,under(f){gem(f,-4,-9,6,9,-.2,far?lilac:ice);gem(f,5,-9,6,8,.25,far?lilac:pink);}},f=>{for(const y of[-5,1,7]){f(5,y,9,1,ROCK[0]);f(5,y+1,8,1,ROCK[3]);}f(4,-8,1,18,ROCK[0]);f(-9,-2,8,1,ROCK[1]);});
+  const part={
+    torso:stone(60,46,21,{p:3},f=>{f(0,-10,21,22,ROCK[0]);f(2,-12,17,26,ROCK[0]);f(3,-10,15,22,'#0e0c30');for(const[x,y]of[[-24,2],[-17,9],[-21,13]])f(x,y,6,1,ROCK[1]);moss(f,-26,-20,17);}),
+    hips:stone(38,19,5,{p:3.4}),
+    foot:stone(27,14,8,{p:3.6},f=>{for(const x of[3,8])f(x,1,1,5,ROCK[0]);}),leg:stone(17,17,14,{p:3}),arm:stone(15,14,33,{p:2.8}),arm2:stone(13,12,40,{p:2.8}),
+    shoulder:stone(35,30,61,{p:2.8,pad:15,under(f){gem(f,-10,-7,8,20,-.35,ice);gem(f,3,-10,9,23,.05,pink);gem(f,-4,-9,6,14,-.1,lilac);gem(f,12,-7,6,13,.35,ice);}},f=>moss(f,-14,-12,20)),
+    far:stone(27,24,70,{p:2.8,pad:15,under(f){shroom(f,1,-8,9,8,['#fff2e0','#e4c0cc'],LOOKS.crystalBlaze.decor.caps[0],4);gem(f,11,-6,5,12,.3,lilac);}}),
+    fist:fist(90),fistFar:fist(97,true),
+    head:stone(37,27,103,{p:2.7},f=>{f(-3,-3,20,8,'#0e0c30');f(-1,-4,18,1,'#0e0c30');f(-5,-7,24,4,ROCK[2]);f(-5,-7,24,1,ROCK[4]);f(-5,-4,24,1,ROCK[0]);f(6,-3,2,4,ROCK[1]);f(-13,2,5,1,ROCK[1]);f(-14,-3,4,1,ROCK[1]);}),
+    jaw:stone(27,11,111,{p:3.4,pad:3,under(f){for(let i=0;i<4;i++)gem(f,-8+i*6,-4,4,4+(i&1),0,['#dcf4ff','#ffffff','#9cc4e8']);}})
+  };
+  // the crown: whole, glowing with the villain's magic, or broken off
+  const crown=(c,k)=>{const cv=mk(46,30),x=c2d(cv),f=pen(x);x.translate(22,28);for(const[a,w,h,l]of[[-13,6,11,-.35],[13,6,12,.35],[-7,8,17,-.16],[7,8,18,.16],[0,9,24,0]])gem(f,a,0,w,Math.round(h*k),l,c);return outline(cv);};
+  GOLEM={part,crown:[crown(ice,.8),crown([GLOW[1],GLOW[2],GLOW[0]],1),null],spike:[ice,pink,lilac].map(c=>{const cv=mk(14,24),x=c2d(cv);x.translate(7,23);gem(pen(x),0,0,8,21,0,c);return outline(cv);})};
+  return GOLEM;
+}
+/* The crystals that fall from the sky and can be thrown */
+SPR.chunk=[0,1].map(q=>{const c=mk(16,16),f=pen(c2d(c)),k=[['#30b8f0','#c4f4ff','#1c80c4'],['#ff64a8','#ffcce4','#c83c80']][q];
+  for(let j=0;j<14;j++){const w=[5,8,10,12,13,14,14,14,14,13,12,11,9,7][j],x=1+(14-w)/2+(j<4?1:0);f(x,1+j,w,1,k[0]);f(x,1+j,Math.round(w*.34),1,k[1]);f(x+Math.round(w*.72),1+j,w-Math.round(w*.72),1,k[2]);}
+  f(5,3,1,9,'#ffffff');f(9,2,1,12,k[2]);f(4,9,7,1,k[1]);f(6,5,3,1,'#ffffff');return outline(c);});
+
+/* Where every part is, seen from the ground under its middle, looking right. Fists: [x, y]. All in pixels */
+const GOLEM_STAND={body:0,lean:0,head:[15,-79],jaw:0,near:[-29,-15],far:[37,-16],foot:[-12,0],foot2:[13,0],eye:1};
+const GOLEM_HEAP={body:27,lean:-4,head:[34,-15],jaw:0,near:[-38,-12],far:[24,-8],foot:[-20,-2],foot2:[6,-2],eye:0};
+function golemPose(G,b,t){
+  const S=GOLEM_STAND,H=GOLEM_HEAP,p={...S,head:[...S.head],near:[...S.near],far:[...S.far],foot:[...S.foot],foot2:[...S.foot2],snap:0},breath=Math.sin(t*2.1),q=b.t,ph=b.phase-1;
+  const fromHeap=(k,e)=>{const m=(a,c)=>a+(c-a)*k;p.body=m(H.body,S.body);p.lean=m(H.lean,0);for(const n of['head','near','far','foot','foot2'])p[n]=[0,1].map(i=>m(H[n][i],S[n][i]));p.eye=e;};
+  const arms=(x,y,jit=0)=>{p.near=[-14+x*.6+jit,y];p.far=[24+x+jit,y-3];};
+  p.body+=breath*1.1;p.head[1]+=breath*1.6;p.near[1]+=Math.sin(t*2.1-.8)*1.2;p.far[1]+=Math.sin(t*2.1-.5)*1.2;
+  const aim=(b.aim-b.x)*b.dir;
+  switch(b.st){
+  case'sleep':fromHeap(0,0);p.body+=Math.sin(t*1.3)*1.4;p.head[1]+=Math.sin(t*1.3-.4)*.8;break;
+  case'heap':{const k=1-ease(q,0,.9);if(q<1){fromHeap(k*.55,0);p.eye=0;}else fromHeap(0,0);p.snap=1;break;}
+  case'rise':{const d=b.fast?.85:2.1,j=Math.sin(t*50)*(1-ease(q,d*.7,d))*1.5;fromHeap(ease(q,d*.18,d),q>d*.3?1:0);p.head=[p.head[0]+j,p.head[1]];p.near[0]-=j;p.far[0]+=j;p.lean+=j*.5;p.snap=1;break;}
+  case'roar':{const k=ease(q,0,.25);arms(20*k,-52*k-16,Math.sin(t*40)*1.5);p.head=[15-3*k,-79-5*k+Math.sin(t*55)*1.2];p.jaw=9*k;p.lean=-4*k;break;}
+  case'walk':case'charge':{
+    const run=b.st==='charge'&&q>=PHYS.GOLEM_WINDUP[ph],a=b.step/27*Math.PI,s=Math.sin(a),c=Math.cos(a),lift=run?9:6,len=run?13:9;
+    if(b.st==='charge'&&!run){const k=ease(q,0,.35),scr=Math.max(0,Math.sin(q*13));p.lean=-7*k;p.body+=7*k;p.head=[13+2*k,-79+13*k];p.near=[-36*k-29*(1-k),-24*k-15];p.far=[18,-30*k-12];p.foot2=[13-scr*8,-scr*3];p.jaw=3*k;p.shake=k;break;}
+    if(b.st==='walk'&&q<.02&&!b.step){break;}
+    p.foot=[-1+c*len,-Math.max(0,s)*lift];p.foot2=[1-c*len,-Math.max(0,-s)*lift];p.body-=Math.abs(s)*2.5;p.head[1]-=Math.abs(s)*2;
+    if(run){p.lean=15;p.body+=9;p.head=[38,-62-Math.abs(s)*2];p.near=[24,-40];p.far=[46,-34];p.jaw=6;p.snap=.5;}else{p.near[0]+=c*8;p.far[0]-=c*8;}
+    break;}
+  case'slam':{
+    const last=b.combo===1,up=PHYS.GOLEM_RAISE[ph]*(ph&&last?.72:1),k=ease(q,0,up*.45),n=b.arm?'far':'near',o=b.arm?'near':'far',down=Math.min(1,Math.max(0,(q-up)/.1));
+    const top=[aim*.62+4,-122+Math.sin(t*60)*1.4*k],hit=[aim,-13],stay=q>up+.1;
+    p[n]=down>0?[top[0]+(hit[0]-top[0])*down,top[1]+(hit[1]-top[1])*down*down]:[S[n][0]+(top[0]-S[n][0])*k,S[n][1]+(top[1]-S[n][1])*k-Math.sin(k*Math.PI)*10];
+    if(down>0)p.snap=1;p[o]=[b.arm?-34:32,-20];p.lean=down?11:-6*k;p.head=[15+(down?11:-4*k),-79+(down?11:-3*k)];p.body+=down?6:0;p.jaw=down?5:2;if(stay)p.head[1]+=Math.sin(t*2)*1;
+    break;}
+  case'rain':{const k=ease(q,0,.3)*(1-ease(q,PHYS.CHUNK_WARN+.7,PHYS.CHUNK_WARN+1.1));arms(26*k-3,-16-98*k,Math.sin(t*45)*1.2*k);p.head=[13,-79-5*k];p.jaw=8*k;p.lean=-5*k;break;}
+  case'spikes':{const up=ease(q,0,.35),down=ease(q,.38,.45),back=ease(q,PHYS.SPIKE_WARN+.5,PHYS.SPIKE_WARN+1);arms(24*up,(-16-96*up)*(1-down)-10*down);if(down){p.near=[8,-11];p.far=[50,-11];p.snap=1;}p.lean=-6*up+18*down-12*back*down;p.body+=9*down*(1-back);p.head=[15+13*down*(1-back),-79-4*up+20*down*(1-back)];p.jaw=6*up;if(back>0&&down){p.near=[8-37*back,-13];p.far=[50-13*back,-14];}break;}
+  case'dizzy':{const s=Math.sin(t*3.2),end=ease(q,PHYS.GOLEM_DIZZY[ph]-.35,PHYS.GOLEM_DIZZY[ph]),k=ease(q,0,.12)*(1-end);p.body+=13*k;p.lean=(7+s*3)*k;p.head=[15+(9+s*5)*k,-79+(15+Math.abs(s)*2)*k];p.near=[-31-s*2,-13];p.far=[38+s*2,-13];p.jaw=4*k;p.dizzy=1;break;}
+  case'hit':case'break':{const k=Math.exp(-q*4);p.lean=-13*k;p.head=[15-13*k,-79-3*k];p.near=[-34-9*k,-30*k-15];p.far=[37+9*k,-36*k-16];p.jaw=7*k;
+    if(b.st==='break'){const u=ease(q,.95,1.2)*(1-ease(q,1.75,2)),j=q<.6?Math.sin(t*70)*2:0;p.lean+=j;p.head[0]+=j;if(u>0){arms(20*u,-52*u-16,Math.sin(t*40)*1.5*u);p.jaw=9*u;p.head[1]-=5*u;}}
+    p.snap=q<.08?1:0;break;}
+  case'dead':{const k=ease(q,.1,.7),f=ease(q,1.5,2.1),j=q<1.5?Math.sin(t*64)*2.2:0;p.lean=-12*k*(1-f)+9*f+j;p.body+=20*f;p.head=[15-10*k*(1-f)+11*f+j,-79-5*k*(1-f)+27*f];p.near=[-34-4*f,-15-32*k*(1-f)+3*f];p.far=[37+9*k-2*f,-16-34*k*(1-f)+4*f];p.jaw=8*k*(1-f)+(b.calm?1.5+Math.sin(t*2.2):0);p.eye=b.calm?.55+.3*Math.sin(t*2.6):1;p.snap=1;break;}
+  }
+  return p;
+}
+/* The pose on screen glides after the one above, except for blows */
+const golemNow={at:-9};
+function golemGlide(p){
+  const N=golemNow,dt=Math.min(.1,Math.max(0,clock-N.at)),k=p.snap||clock-N.at>.4?1:Math.min(1,dt*15);N.at=clock;
+  for(const n in GOLEM_STAND)N[n]=Array.isArray(p[n])?p[n].map((v,i)=>N[n]&&k<1?N[n][i]+(v-N[n][i])*k:v):N[n]!==undefined&&k<1?N[n]+(p[n]-N[n])*k:p[n];
+  return N;
+}
+function drawGolem(G,b,t){
+  const A=golemArt(),P=A.part,raw=golemPose(G,b,t),p=golemGlide(raw),white=b.flash>0&&Math.floor(b.flash*30)%2===0&&!calm,ph=b.phase,glowing=!b.calm&&b.st!=='sleep'&&b.st!=='heap';
+  const put=(q,x,y)=>g.drawImage(white?q.q:q.c,Math.round(x)+q.x,Math.round(y)+q.y);
+  const L=p.lean,B=p.body,hx=p.head[0],hy=p.head[1],near=[-17+L*1.1,-65+B],far=[25+L*1.1,-66+B],torso=[1+L*.75,-51+B],hips=[L*.2,-27+B*.55];
+  const [lite,body,deep]=b.calm?[SOFT[2],SOFT[1],SOFT[0]]:[GLOW[2],GLOW[1],GLOW[0]];
+  g.save();g.translate(Math.round(b.x),Math.round(b.y));if(b.dir<0)g.scale(-1,1);
+  const heap=B>20;
+  // an arm: loose stones on a curve between the shoulder and the fist, with light in the gaps
+  const arm=(s,e,a,c,out)=>{const mx=(s[0]+e[0])/2+out,my=(s[1]+e[1])/2-4;for(const[u,q]of[[.3,a],[.66,c]]){const v=1-u,x=v*v*s[0]+2*v*u*mx+u*u*e[0],y=v*v*s[1]+2*v*u*my+u*u*e[1];if(glowing)glow(x,y,7,body,.16);put(q,x,y);}};
+  arm(far,p.far,P.arm,P.arm2,9);put(P.fistFar,...p.far);put(P.far,...far);
+  put(P.leg,13+L*.2,-17+p.foot2[1]*.6+B*.4);put(P.foot,p.foot2[0]+2,p.foot2[1]-7);
+  put(P.hips,...hips);
+  put(P.leg,-11+L*.2,-17+p.foot[1]*.6+B*.4);put(P.foot,p.foot[0],p.foot[1]-7);
+  const thorny=ph===3&&!heap&&b.st!=='dead',spike=(q,x,y,l,r)=>{g.save();g.translate(Math.round(x),Math.round(y));g.rotate(r);g.drawImage(A.spike[q],-7,-l,14,l);g.restore();};
+  if(thorny){                                          // thorns all over, except on top of the head
+    for(const[q,x,y,l,r]of[[1,20,-10,30,1.05],[0,23,2,28,1.45],[2,19,13,27,1.85],[0,-20,2,28,-1.3],[2,-18,13,28,-1.75]])spike(q,torso[0]+x,torso[1]+y,l,r);
+    spike(1,near[0]-6,near[1]+2,30,-1.15);
+  }
+  put(P.torso,...torso);
+  // the heart in its chest
+  const X=torso[0]+10,Y=torso[1]+1,beat=.5+.5*Math.sin(t*(ph===1?7:3));
+  if(!white&&b.st!=='heap'){
+    if(ph===1&&b.st!=='sleep'){if(glowing)glow(X,Y,17,body,.16+.16*beat);const f=(x,y,w,h,c)=>rect(X+x,Y+y,w,h,c);gem(f,0,10,11,19,0,[body,lite,deep]);f(-2,-3,3,6,'#ffffff');const hurtBy=golemLeft(0)-b.hp;if(hurtBy>0){f(1,-6,1,5,ROCK[0]);f(0,-1,1,4,ROCK[0]);f(2,3,1,4,ROCK[0]);}if(hurtBy>1){f(-3,0,3,1,ROCK[0]);f(-4,-3,1,3,ROCK[0]);f(-3,4,2,1,ROCK[0]);}}
+    else if(ph>1){const f=(x,y,w,h,c)=>rect(X+x,Y+y,w,h,c);gem(f,-4,10,5,6,-.3,['#4a4670','#6c68a0','#2c2850']);gem(f,4,10,5,5,.3,['#4a4670','#6c68a0','#2c2850']);}
+  }
+  // head: jaw first, then the skull, eyes, crown
+  if(!heap||p.eye>0||b.st==='sleep'||b.st==='heap'){
+    put(P.jaw,hx+5,hy+13+p.jaw);
+    const cr=A.crown[ph-1];
+    if(cr&&!(b.st==='break'&&ph===2)&&b.st!=='dead'&&!b.calm&&b.st!=='heap'){if(ph===2&&!white)glow(hx,hy-20,20,GLOW[1],.14+.16*beat);g.drawImage(cr,Math.round(hx)-22,Math.round(hy)-38);}
+    put(P.head,hx,hy);
+    if(ph===3||b.st==='break'&&ph===2){                 // its bare head, split and shining
+      const f=(x,y,w,h,c)=>rect(hx+x,hy+y,w,h,c);if(!white&&glowing){glow(hx,hy-13,15,GLOW[1],.18+.2*beat);}
+      for(const[x,y,w,h]of[[-11,-13,22,2],[-7,-11,3,3],[-5,-9,2,4],[3,-11,3,4],[5,-8,2,4],[-1,-11,2,2]])f(x,y,w,h,b.calm?SOFT[1]:GLOW[1]);f(-7,-13,13,1,b.calm?SOFT[2]:GLOW[2]);
+    }
+    if(p.eye>.05&&!white){
+      const f=(x,y,w,h,c)=>rect(hx+x,hy+y,w,h,c),wide=ph===3||p.jaw>6;
+      if(raw.dizzy){for(const x of[1,11]){for(let i=0;i<4;i++){const a=t*9+i*1.57;f(x+1+Math.cos(a)*2.4,-1+Math.sin(a)*2.4,2,2,body);}f(x+1,-1,2,2,lite);}}
+      else{g.globalAlpha=Math.min(1,p.eye);const h=Math.max(1,Math.round((wide?6:4)*Math.min(1,p.eye*1.4)));if(glowing){glow(hx+3,hy,8,body,.22);glow(hx+12,hy,7,body,.2);g.globalAlpha=Math.min(1,p.eye);}
+        f(0,-2,6,h,body);f(10,-2,5,h,body);f(2,-1,3,Math.max(1,h-2),lite);f(11,-1,2,Math.max(1,h-2),lite);if(!b.calm){f(0,-2,2,1,'#0e0c30');f(13,-2,2,1,'#0e0c30');}g.globalAlpha=1;}
+    }
+  }
+  arm(near,p.near,P.arm,P.arm2,-12);put(P.shoulder,...near);put(P.fist,...p.near);
+  g.restore();
+  if(raw.dizzy)for(let i=0;i<4;i++){const a=t*4+i*1.57;rect(b.x+b.dir*hx+Math.cos(a)*22-1,b.y+hy-22+Math.sin(a)*5,3,3,i%2?C.gold:C.cream);}
+  if(b.st==='sleep'&&Math.floor(t*1.3/6.283*2)%2===0&&!QUIET&&Math.random()<.08)bit(b.x-38,b.y-14,-14,-6,.8,C.cream,2,-14);
+}
+/* Behind Yeetus: the golem, the mark of its fist, where crystals will land */
+function drawBossBack(G,t){
+  const b=G.boss,A=BASE.arena,P=PHYS;
+  for(const d of[...b.drops,...G.ents.filter(e=>e.gem&&e.st==='drop').map(e=>({x:e.x+7,t:P.CHUNK_WARN}))])if(d.t>0){      // glitter trickles down, a shadow grows and stays until the crystal lands
+    const k=d.t/P.CHUNK_WARN,w=3+k*8;g.globalAlpha=.25+.4*k;const y=golemFloor(G,d.x);rect(d.x-w,y-2,w*2,3,C.ink);g.globalAlpha=1;
+    for(let i=0;i<5;i++){const u=(t*2.3+i*.2)%1;rect(d.x-3+(i*37%7),A.floor-170+u*(y-A.floor+168),1,3,i%2?C.cream:C.aqua);}
+    if(Math.floor(t*12)%2){rect(d.x-w-3,y-1,2,1,C.red);rect(d.x+w+1,y-1,2,1,C.red);}
+  }
+  if(b.st==='slam'){const last=b.combo===1,k=b.phase-1,up=P.GOLEM_RAISE[k]*(k&&last?.72:1);if(b.t<up+.1){const w=Math.round(8+12*Math.min(1,b.t/up));g.globalAlpha=.5;rect(b.aim-w,A.floor-2,w*2,3,C.ink);g.globalAlpha=1;if(b.t>up-P.GOLEM_LOCK[k]||Math.floor(t*10)%2){rect(b.aim-w-3,A.floor-1,4,2,C.red);rect(b.aim+w-1,A.floor-1,4,2,C.red);}}}
+  drawGolem(G,b,t);
+  if(b.piece>=0)drawPiece(G,b,t);
+}
+const golemFloor=(G,x)=>{const A=BASE.arena;for(let ty=Math.floor((A.floor-170)/T);ty*T<A.floor;ty++)if(ty>=0&&isSolid(tileAt(G,Math.floor(x/T),ty)))return ty*T;return A.floor;};
+/* In front of Yeetus: waves and thorns from the floor, and an arrow over the spot to hit */
+function drawBossFront(G,t){
+  const b=G.boss,A=BASE.arena,P=PHYS,K=LOOK.decor.gems,f=(x,y,w,h,c)=>rect(x,y,w,h,c);
+  for(const w of b.waves)for(let i=0;i<4;i++){const h=[13,10,7,4][i]*Math.min(1,w.t*9+.3)|0;if(h>1)gem((x,y,W,H,c)=>f(w.x-w.d*i*7+x,A.floor+1+y,W,H,c),0,0,[7,6,5,4][i],h,w.d*.25,K[i%2]);}
+  if(b.spikes>=0){
+    const s=b.spikes-P.SPIKE_WARN,up=s<0?0:Math.min(1,s/.05)*Math.min(1,(P.SPIKE_TIME-s)/.12+.05);
+    for(let x=A.x0+5,i=0;x<A.x1-2;x+=9,i++){
+      if(s<0){const on=(Math.floor(t*(6+b.spikes*7))+i)%2;rect(x-4,A.floor,8,2,on?GLOW[1]:GLOW[0]);if(on)rect(x-1,A.floor-1-(i*7%3)-Math.floor(b.spikes*2),2,2+Math.floor(b.spikes*2),GLOW[2]);}
+      else gem((a,c,W,H,q)=>f(x+a,A.floor+2+c,W,H,q),0,0,8,Math.max(2,Math.round((14+(i*5%7))*up)),(i%3-1)*.12,K[i%3]);
+    }
+  }
+  if(G.mode==='play'&&golemUp(b)&&!['hit','break'].includes(b.st)&&b.inv<=0){    // which spot counts
+    const p=golemNow,bob=Math.round(Math.sin(t*8)*2);
+    if(b.phase===3||b.phase===2){const x=b.x+b.dir*p.head[0],y=b.y+p.head[1]-(b.phase===2?46:28)+bob;for(let i=0;i<6;i++)rect(x-6+i-1,y+i*1-1,14-i*2,1,C.ink);rect(x-1,y+5,2,2,C.ink);for(let i=0;i<5;i++)rect(x-5+i,y+i,10-i*2,1,i<2?GLOW[2]:GLOW[1]);}
+    else if(G.hero.held>=0){const x=b.x+b.dir*(p.lean*.75+11),y=b.y-50+p.body,r=13+bob;for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]]){rect(x+i*r-(i>0?5:0),y+j*r,6,2,GLOW[2]);rect(x+i*r+(i>0?-1:0),y+j*r-(j>0?4:0),2,6,GLOW[2]);}}
+  }
+}
+/* What it guarded: a big piece of the cloak rises from the stones and floats over to Yeetus */
+function drawPiece(G,b,t){
+  const h=G.hero,k=b.piece,u=ease(k,.42,1),x=b.x+(h.x+5-b.x)*u,y=b.y-20-46*ease(k,0,.4)+(h.y+4-(b.y-66))*u;
+  glow(x,y+8,30,'#b57bff',.2);glow(x,y+8,18,C.gold,.24);cloth(x,y-8,Math.sin(t*2)*.2,1,26,5,15,t,5,true);rect(x-5,y-11,10,4,C.gold);rect(x-2,y-11,4,4,C.aqua);
+}
+/* Yeetus with it on, floating a little */
+function drawMightyHero(G,t){
+  const h=G.hero,k=G.mighty,x=h.x+5,feet=h.y+h.h-9*k-Math.sin(t*2.4)*1.5*k;
+  glow(x,feet-20,40,'#b57bff',.1*k);glow(x,feet-20,26,C.gold,.13*k);cloth(x-h.dir*3,feet-18,-h.dir*.55,.84,14+14*k,4,8+9*k,t,6,false);
+  poseHero('jump',0,x,feet,h.dir,3,t,1);
+}
+/* The golem's strength: one crystal for every hit, in the color of its phase */
+function drawBossBar(G){
+  const b=G.boss;if(!b.shut||b.st==='sleep'||b.st==='rise')return;const n=golemLeft(0),w=n*14+6,x=Math.round((VW+ui.safe.l-ui.safe.r)/2-w/2),y=VH-Math.round(ui.safe.b*.6)-21;
+  panel(x,y,w,17);text(g,'CRYSTAL GOLEM',x+w/2,y-9,GLOW[2],.5);
+  for(let i=0;i<n;i++){
+    const left=n-1-i,v=Math.max(0,Math.min(1,b.hp-left)),X=x+4+i*14,c=['#ff64a8','#54ccf4','#7cf04c'][left>=golemLeft(1)?0:left>=golemLeft(2)?1:2];rect(X,y+4,12,9,C.ink);
+    rect(X+1,y+5,10,7,'#3a3060');if(v>0){rect(X+1,y+5,10*v,7,c);rect(X+1,y+5,10*v,2,'#ffffff');}if(b.flash>0&&v<1&&b.hp>left-1)rect(X+1,y+5,10,7,'#ffffff');
+  }
+}
+function drawBossHint(G){
+  const b=G.boss,h=G.hero;if(b.hintT<=0)return;const w=b.hint.length*6+15,x=(VW+ui.safe.l-ui.safe.r)/2,over=h.y-cam.y<ui.safe.t+48&&Math.abs(h.x+5-cam.x-x)<w/2+8;      // see-through while Yeetus is behind it
+  g.globalAlpha=Math.min(over?.35:1,b.hintT*4,(3.4-b.hintT)*8+.2);panel(x-w/2,ui.safe.t+27,w,17);text(g,b.hint,x,ui.safe.t+31,GLOW[2],.5);g.globalAlpha=1;
+}
+
+/* ---- the talking scenes on screen: the camera moves close, black bars, speech clouds ---- */
+const talkView={at:-9,v:[0,0,1]};
+function drawTalk(G){
+  const T=G.talk,L=BOSS_TALK[T.k][T.i],b=G.boss,h=G.hero,A=BASE.arena,V=talkView;
+  if(L.see)V.see=L.see;const[who,z0]=V.see||['both',1],hx=h.x+5,mid=(A.x0+A.x1+16)/2;
+  if(clock-V.at>.4)V.v=[cam.x+VW/2,cam.y+VH/2,1];
+  const z=wholeZoom(z0),to=who==='golem'?[b.x+b.dir*6,b.y-(b.st==='heap'||b.st==='sleep'?30:64),z]:who==='hero'?[hx+b.dir*-14,Math.min(h.y-14,b.y-40),z]:[z>1?(b.x*.5+hx*.5):Math.max(A.x0-16+VW/2,Math.min(A.x1+32-VW/2,mid)),z>1?b.y-62:A.floor-165+VH/2,z];
+  const k=calm?1:1-Math.exp(-Math.min(.1,Math.max(0,clock-V.at))*3.4);V.at=clock;V.v=V.v.map((v,i)=>v+(to[i]-v)*k);if(Math.abs(V.v[2]-z)<.012)V.v[2]=z;
+  const[wx,wy,zz]=V.v,fit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  cam.x=Math.round(fit(wx-VW/2,0,LW*16-VW));cam.y=Math.round(fit(wy-VH/2,0,LH*16-VH));cam.base=h.y+h.h;
+  drawBack();drawWorld(G);layer(Art.layers[5],.8,194-(backY()-76)*.6,clock*6);
+  const sw=VW/zz,sh=VH/zz,sx=fit(wx-cam.x-sw/2,0,VW-sw),sy=fit(wy-cam.y-sh/2,0,VH-sh);pg.drawImage(buf,sx,sy,sw,sh,0,0,cv.width,cv.height);
+  if(!over||over.width!==VW){over=mk(VW,VH);og=c2d(over);}
+  const main=g;g=og;g.clearRect(0,0,VW,VH);const on=(x,y)=>[(x-cam.x-sx)*zz,(y-cam.y-sy)*zz];
+  const inn=T.i===0?ease(T.t,0,.4):1;barNow=Math.round(BAR*inn);const bb=barNow+Math.round(ui.safe.b*.7*inn);rect(0,0,VW,barNow,'#0c0624');rect(0,VH-bb,VW,bb,'#0c0624');
+  if(T.k==='end'&&T.i===0&&!calm){const a=Math.max(0,.85-T.t*1.6);if(a>0){g.globalAlpha=a;rect(0,0,VW,VH,'#fffdf0');g.globalAlpha=1;}}
+  if(L.do==='card')bandCard('CRYSTAL GOLEM',T.t,.05,L.dur,ICY);
+  if(L.say&&T.t>.05){
+    const s=talkText(L),gl=L.who==='g',side=gl&&b.dir<0&&T.k==='intro',q=side?bubble(s,'g').cv:0,p=side?on(b.x-(golemNow.head[0]+16),b.y+golemNow.head[1]+9):gl?on(b.x+b.dir*(golemNow.head[0]+4),b.y+golemNow.head[1]-22):on(hx,h.y-13);
+    drawBubble(s,L.who,p[0],p[1],T.shown,T.t,/!/.test(s)&&gl,.42,side?[Math.max(ui.safe.l+4,p[0]-q.width-3),Math.max(barNow+2,p[1]-q.height+14)]:undefined);
+  }
+  const q=skipAt();g.globalAlpha=.85;panel(q.x-19,q.y-8,38,16);text(g,'SKIP',q.x,q.y-4,C.cream,.5);g.globalAlpha=1;
+  if(screen==='pause')drawPause();
+  g=main;pg.drawImage(over,0,0,VW,VH,0,0,cv.width,cv.height);
+}
+const ICY=['#ffffff','#e0fcff','#b8f0ff','#84dcfc','#54c0f4','#349ce0','#2478bc','#14305c'];
+/* A band with big letters slides through, like the villain's name in the story */
+function bandCard(s,t,from,to,cols){
+  const a=ease(t,from,from+.22),b=ease(t,to-.25,to),k=[4,3,2].find(k=>s.length*6*k<VW-ui.safe.l-ui.safe.r-40)||2,c=bigText(s,k,cols),y=VH-BAR-ui.safe.b-56;
+  if(a<=0||b>=1)return;const off=(1-a)*VW-b*VW*1.2;for(let j=0;j<40;j++)rect(off+(20-j)*.9-30,y+j,VW+60,1,j<2||j>37?cols[3]:'#0c0624');
+  for(let i=0;i<9;i++){const X=((i*71+t*260)%(VW+60))-30;rect(VW-X+off,y+5+(i*17%30),26,1,'#2c2a6c');}
+  g.drawImage(c,Math.round(VW/2-c.width/2+(1-a)*VW*1.6-b*VW*1.6-(t-from)*4+4),Math.round(y+20-c.height/2));
+}
+
+/* =====================================================================
+   15. MAIN LOOP
    ===================================================================== */
 let screen=ownLook?'title':'create',game=newGame(),newBest=false,last=0,acc=0;
-function dress(){paintLevel();paintLayers();Art.sky=paintSky(VW,LOOK);}       // paints the level that was just loaded
+function dress(){paintLevel();paintLayers();if(BASE.arena)golemArt();Art.sky=paintSky(VW,LOOK);}       // paints the level that was just loaded
 function setScreen(s){screen=s;Snd.duck(s==='pause'?.25:1);sfx('tap');last=0;}
 function begin(n=levelNo){
   if(n!==levelNo){loadLevel(n);dress();}
   Snd.song(n);
-  shownHint=null;hintT=0;game=newGame(startForm(n));parts.length=0;newBest=false;tapped.jump=tapped.yeet=tapped.ability=false;held.clear();readInput();moveCamera(game,0,true);setScreen('play');sfx('start');}
+  shownHint=null;hintT=0;game=newGame(startForm(n));parts.length=0;newBest=false;tapped.jump=tapped.yeet=tapped.ability=tapped.talk=false;held.clear();readInput();moveCamera(game,0,true);setScreen('play');sfx('start');}
 
+const won=G=>G.mode==='win'||(!!G.talk&&G.talk.k==='end');      // a beaten boss counts at once, not only after its last words
 function frame(now){
   requestAnimationFrame(frame);
   if(!last){last=now;}
@@ -3561,12 +4257,12 @@ function frame(now){
   if(screen==='play'){
     acc+=dt;
     while(acc>=S-1e-6){
-      acc-=S;const was=game.mode;
-      stepGame(game,{l:input.left,r:input.right,jump:input.jump||tapped.jump,yeet:input.yeet||tapped.yeet,ability:input.ability||tapped.ability});
-      tapped.jump=tapped.yeet=tapped.ability=false;
-      if(was!=='win'&&game.mode==='win'){newBest=record(levelNo,game.time,game.idols.reduce((m,on,i)=>m|(on?1<<i:0),0));recordForm(levelNo,formAfter(game.hero));}
+      acc-=S;const was=game.mode,had=won(game);
+      stepGame(game,{l:input.left,r:input.right,jump:input.jump||tapped.jump,yeet:input.yeet||tapped.yeet,ability:input.ability||tapped.ability,talk:tapped.talk});
+      tapped.jump=tapped.yeet=tapped.ability=tapped.talk=false;
+      if(!had&&won(game)){newBest=record(levelNo,game.time,game.idols.reduce((m,on,i)=>m|(on?1<<i:0),0));recordForm(levelNo,formAfter(game.hero));}
       moveCamera(game,S,was==='out'&&game.mode==='play');
-      if(game.stop<=0)stepParts(S);
+      if(game.stop<=0)stepParts(game.slow>0?S*SLOW:S);
     }
   }else if(screen==='story')stepStory(dt);
   else if(screen==='title')stepMap(dt);
