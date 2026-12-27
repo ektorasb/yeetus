@@ -695,8 +695,8 @@ const HERO_HEAD=[                         // the hat, then the face; hair comes 
 '...dddddddddddddd...',
 '.....SSSSSSSSSS.....',
 '....mmmmmmmmmmm.....',
-'....SSmmeemmmee.....',
-'....SSmmmeEmeEm.....',
+'....SSmmeEmmeEm.....',
+'....SSmmeEmmeEm.....',
 '....SSSmmmmsmmm.....',
 '.....SSSsssssss.....',
 '......SSssssks......',
@@ -722,7 +722,7 @@ const HAIRDOS=[[
 const BEARDS=[null,['..........nnbnn.....'],
  ['......nb............','......nbb....bb.....','.......nbbbbBb......','........nbbbb.......'],
  ['......nb..nnbnn.....','......nbbBbkkbb.....','.......nbbbbBb......','........nbbbb.......']];
-const HERO_BLINK=['mmmmmmmmm','mmmeEmeEm'];
+const HERO_BLINK=['mmmmmmmmm','mmeEmmeEm'];
 const HAIR=[                              // tips that lift when falling
  ['.bBbb','.nbBb','..nb.','...n.'],
  ['bBbb.','nbBb.','.nn..'],
@@ -2772,7 +2772,7 @@ function hairFront(p,e,s){
   else{p.fill([-96,-42,-110,-14,-112,20,-106+s(.4,1),46,-94+s(0),70,-94+s(0),70,-92,44,-101,16,-98,-14,-86,-38],lo);p.fill([-62,-40,-46,-40,-54,-16,-56,20,-54+s(1.6,1),48,-54+s(1.6,1),48,-63,36,-66,0],lo);p.line([-80,34,-79+s(1),58],lo,3,2);}
   p.fill([-88,-34,-74,-34,-72,-6,-77,20,-76,40,-84,30,-90,6],hi);p.ring(hr,INK,BOLD);
 }
-/* The full beard, drawn before the mouth, and the mustache, drawn after it. A woman has lips instead */
+/* The full beard, drawn before the mouth, and the mustache, drawn after it. A woman gets a touch of color under the lip */
 function beard(p,e,jaw){
   const[lo,mid,hi]=ME.hair;
   if(ME.beard&2){
@@ -2780,27 +2780,22 @@ function beard(p,e,jaw){
     p.fill(b,mid);p.fill([-62,40,-46,66+jaw*.6,-26,74+jaw,-14,86+jaw,-2,82+jaw,8,90+jaw,28,76+jaw,8,76+jaw,-20,64+jaw,-44,46+jaw*.5],lo);
     p.line([-46,26,-34,42+jaw*.4],hi,5,3);p.line([-20,48+jaw*.6,-8,64+jaw],hi,5,3);p.line([14,64+jaw,26,58+jaw],hi,5,3);p.ring(b,C.ink,BOLD);
   }
-  if(ME.girl){const c='#c8485c',m=e.mouth;
-    if(m==='shout')p.ring([-4,36,12,31,28,32,33,41,27,59,10,65,-4,56,-9,44],c,9);else if(m==='awe')p.ring([10,37,19,35,27,39,27,48,19,53,10,49],c,8);
-    else if(m==='grit')p.ring([-4,37,14,33,30,32,34,39,30,47,13,51,-3,49],c,7);else{p.fill([4,40,12,37,17,39,23,35,30,33,26,42,15,51,7,47],c);p.line([12,47,20,44],'#f08c94',3,2);}}
+  if(ME.girl&&(e.mouth==='smirk'||e.mouth==='shout'))p.line(e.mouth==='shout'?[0,60,10,68,26,62]:[2,49,14,52,26,45],mix(ME.skin[1],'#d83c60',.6),4,3);
 }
 function mustache(p,e){
   if(!(ME.beard&1))return;const[lo,mid,hi]=ME.hair,m=[-14,40,-14,40,-2,37,6,28,18,27,28,26,38,30,46,28,46,28,42,38,30,39,20,35,10,42,-4,45];
   p.fill(m,mid);p.line([-6,42,8,38,18,32,30,36,40,34],lo,3,3);p.line([4,33,14,30],hi,3,2);p.ring(m,C.ink,2.8);
 }
-/* A woman's lashes and eye shadow; they follow the lids from slits (wide 0) to round eyes (wide 1) */
-function lashes(p,e){
-  if(!ME.girl)return;const w=e.wide||0,f=(e.fury||0)*5,mid=(a,b)=>a.map((v,i)=>v+(b[i]-v)*w+(i%2?f-4:0));
-  p.line(mid([-46,-15,-29,-15,-16,-9,-6,2],[-43,-9,-32,-20,-15,-20,-5,-10]),'#c04880',4,3);p.line(mid([12,2,18,-8,29,-14,38,-15],[12,-9,19,-20,31,-20,38,-10]),'#c04880',3,4);
-  p.line([40,-14,48,-18,53,-26],C.ink,5,3);p.line([41,-6,50,-8,56,-14],C.ink,5,3);
-}
-/* Yeetus close up, looking right: his little figure from the game seen from near by, with the same big cap, short face, slit eyes and round bob.
+/* The mask is a little lighter close up, so the lids and lashes show on it */
+const MASK2='#33264f';
+const blush=()=>mix(ME.skin[1],'#e8505c',.32);
+/* Yeetus close up, looking right: his little figure from the game seen from near by, with the same big cap and short face.
    (0,0) lies between his eyes; one pixel of the small figure is 11 wide here.
-   e: form (1 or 3), wide 0 to 1 (slits open to round eyes), fury 0 to 1, look -1 to 1, tiny (pupils), mouth: smirk, grit, shout or awe,
+   e: form (1 or 3), wide 0 to 1 (relaxed to wide open eyes), fury 0 to 1, look -1 to 1, tiny (pupils), mouth: smirk (a friendly grin), grit, shout or awe,
    wave (hair, scarf and plume), gold 0 to 1 (light from below), sweat 0 to 1 (how far the drop has run) */
 function paintHero(p,e){
-  const f3=e.form===3,K=FORMS[f3?2:0],{h:cap,H:capLite,d:capDark}=K.key,w=e.wave||0,s=(k,a=2)=>Math.sin(w+k)*a,wide=e.wide||0,fury=e.fury||0,look=e.look||0,INK=C.ink,mask=HERO_KEY.m;
-  const jaw=e.mouth==='shout'?17:e.mouth==='awe'?7:0,mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+  const f3=e.form===3,K=FORMS[f3?2:0],{h:cap,H:capLite,d:capDark}=K.key,w=e.wave||0,s=(k,a=2)=>Math.sin(w+k)*a,wide=e.wide||0,fury=e.fury||0,look=e.look||0,INK=C.ink;
+  const jaw=e.mouth==='shout'?17:e.mouth==='awe'?7:0;
   // plume of the royal hat
   if(f3){
     const up=[],down=[],at=u=>[-58-u*138,-74-Math.sin(u*2.5)*58+s(u*3,6)*u];
@@ -2825,6 +2820,7 @@ function paintHero(p,e){
   const face=[-58,-40,38,-40,42,-20,42,8,42,24,39,38+jaw*.5,28,54+jaw,4,64+jaw,-34,62+jaw*.5,-58,40];
   p.fill(face,ME.skin[1]);p.fill([-58,-40,38,-40,41,-24,-58,-22],ME.skin[2],0);
   p.fill([-58,10,-38,14,-36,30,-26,46+jaw*.5,-6,60+jaw,-34,64+jaw*.5,-58,44],ME.skin[2]);
+  p.oval(-38,30,10,6,blush());p.oval(36,28,5,5,blush());
   if(e.gold){p.fill([-22,52+jaw,8,55+jaw,30,44+jaw*.7,41,26,41,38+jaw*.5,28,56+jaw,4,66+jaw,-28,64+jaw*.5],C.gold);}
   p.ring(face,INK,BOLD);
   // scarf up to his chin
@@ -2836,27 +2832,31 @@ function paintHero(p,e){
     const m=[-4,36,12,31,28,32,33,41,27,59,10,65,-4,56,-9,44];p.fill(m,'#4a1626');p.fill([-2,57,12,50,26,54,21,61,10,64],C.red);p.fill([-3,37,12,32,28,33,30,40,12,40,-5,43],'#fffaf0');p.ring(m,INK,BOLD);
   }else if(e.mouth==='awe'){const m=[10,37,19,35,27,39,27,48,19,53,10,49];p.fill(m,'#4a1626');p.fill([12,49,19,45,26,48,19,52],C.red);p.ring(m,INK,BOLD);
   }else if(e.mouth==='grit'){const m=[-4,37,14,33,30,32,34,39,30,47,13,51,-3,49];p.fill(m,'#fffaf0');for(const q of[5,14,23])p.line([q,33,q,50],INK,2,2,0);p.line([-3,43,31,40],INK,2,2,0);p.ring(m,INK,BOLD);
-  }else{p.line([2,42,15,44,26,39,31,33],INK,4,4);}
+  }else{                                    // an easy, friendly grin
+    const m=[-9,32,-9,32,8,37,31,31,31,31,27,42,14,48,1,45];p.fill(m,'#4a1626');p.fill([1,41,12,42,25,38,20,46,12,48,3,45],C.red);p.fill([-8,33,8,37,30,32,28,38,10,42,-4,39],'#fffaf0');p.ring(m,INK,2.8);
+    p.line([-13,33,-10,30],INK,2.6,2.6);p.line([31,30,34,29],INK,2.6,2.6);
+  }
   mustache(p,e);
   // mask
-  const up=wide*5,mk=[-60,-25-up,-34,-27-up,0,-23-up*.5,24,-26-up,41,-23-up,42,-4,40,18+up*.6,24,22+up,12,19,6,9,0,9,-6,18,-20,24+up,-60,21+up*.6];
-  p.fill(mk,mask);p.line([-56,-22-up,-34,-24-up,0,-20-up*.5],'#3f2f5c',3);p.line([10,-21-up*.6,24,-23-up,38,-20-up],'#3f2f5c',3);
-  // eyes: slits that fall towards the nose, as in the game, or wide open
+  const up=wide*4,mk=[-60,-24-up,-34,-27-up,-2,-23-up*.5,24,-26-up,40,-22-up,43,-4,39,14+up*.6,27,21+up,15,19,9,11,1,11,-6,19,-20,23+up,-38,22+up,-60,14+up*.6];
+  p.fill(mk,MASK2);p.line([-54,-20-up,-34,-23-up,-4,-19-up*.5],'#54427a',3);p.line([12,-20-up*.6,25,-22-up,36,-18-up],'#54427a',3);
+  // eyes: big and round with a relaxed lid; fury pulls the lids down towards the nose
   const[iris,iris2]=ME.eye,r=e.eye||1;
-  for(const[slit,round,cx,cy,rx,ox,oy]of[
-    [[-43,-14,-29,-14,-16,-8,-4,4,-4,11,-17,11,-29,7,-39,-2],[-40,-10,-31,-19,-15,-19,-6,-9,-6,7,-15,16,-31,16,-40,6],-23,-1,17,-14,3],
-    [[38,-14,29,-13,18,-7,10,3,10,11,20,11,29,7,36,-2],[36,-10,31,-19,19,-19,12,-9,12,7,19,16,31,16,36,6],24,-1,12,18,3]]){
-    let q=mix(slit,round,wide);if(r!==1)q=q.map((v,i)=>i%2?cy+(v-cy)*r:v);
-    if(fury)q=q.map((v,i)=>i%2&&v<cy-3?v+fury*(6+(cx<0?1:-1)*(q[i-1]-cx)*.32):v);
-    p.fill(q,HERO_KEY.e,wide>.5?1:0);
-    const X=ox+(cx+look*rx*.4-ox)*wide,Y=oy+(cy-oy)*wide,R=(e.tiny?6:9)+(e.tiny?0:2)*wide;
-    p.oval(X,Y,R*(cx<0?1:.86),R,iris);p.oval(X,Y+R*.45,R*(cx<0?.86:.72),R*.5,iris2);p.oval(X,Y,R*.42,R*.5,INK);p.fill([X-R*.7,Y-R*.7,X-R*.1,Y-R*.7,X-R*.1,Y-R*.1,X-R*.7,Y-R*.1],'#ffffff',0);
-    const hole=pairs(q),shape=(wide>.5?curve(q):hole),x0=cx-rx-(cx<0?6:3),x1=cx+rx+(cx<0?5:4),y0=-23-up*.7,y1=18+up*.7;      // the mask again, with the eye cut out
-    p.fill([x0,y0,x1,y0,x1,y1,x0,y1,x0,y0,...shape.flat(),...shape[0],x0,y0],mask,0);
+  for(const[cx,rx]of[[-21,13.5],[24,10.5]]){
+    const cy=-2,ry=(15.5+wide*2)*r,side=cx<0?1:-1,q=[],lid=x=>cy-ry*(1-.26*(1-wide)-.34*fury)+(x-cx)*side*(fury*.5-.07);
+    for(let i=0;i<24;i++){const a=i*Math.PI/12,x=cx+Math.cos(a)*(rx+wide),y=cy+Math.sin(a)*ry;q.push(x,Math.min(cy+ry,Math.max(y,lid(x))));}
+    p.fill(q,HERO_KEY.e,0);
+    const X=cx+1+look*rx*.34,Y=cy+1,R=e.tiny?6.5:11.4,n=cx<0?1:.84;
+    p.oval(X,Y,R*n,R*1.12,iris2);p.oval(X,Y+R*.3,R*n*.8,R*.72,iris);p.oval(X,Y,R*.52*n,R*.62,INK);
+    p.oval(X-R*.36*n,Y-R*.42,R*.32*n,R*.32,'#ffffff');if(!e.tiny)p.oval(X+R*.36*n,Y+R*.5,R*.17,R*.17,'#ffffff');
+    const hole=pairs(q),x0=cx-rx-4,x1=cx+rx+4,y0=-21-up*.7,y1=16+up*.7;      // the mask again, with the eye cut out
+    p.fill([x0,y0,x1,y0,x1,y1,x0,y1,x0,y0,...hole.flat(),...hole[0],x0,y0],MASK2,0);
+    const top=[];for(let i=12;i<=24;i+=2){const[x,y]=hole[i%24];top.push(x,y-1);}
+    p.line(top,INK,ME.girl?4.4:3,ME.girl?4.4:3);                              // upper lid
+    if(ME.girl&&r>.5)for(const[a,b]of[[-3,5],[3,6]]){const x=cx-side*(rx+wide-1),y=cy-ry*.45+a+fury*4;p.line([x,y,x-side*b*.7,y-3,x-side*(b+3),y-7],INK,3.4,2);}       // lashes
   }
-  p.ring(mk,'#0c0616',2);
-  lashes(p,e);
-  p.fill([2,11,10,11,20,20,21,25,8,27,0,22],ME.skin[1]);p.fill([5,12,10,12,18,21,10,20],ME.skin[0]);p.line([4,27,12,29,21,27,22,23],ME.skin[2],3,3);      // nose
+  p.ring(mk,INK,2.4);
+  p.oval(8,19,7.5,6,ME.skin[1]);p.line([1,22,7,26,14,23],ME.skin[2],3,3);p.oval(9.5,16.5,2.6,2,ME.skin[0]);      // a round little nose
   // drop of sweat
   if(e.sweat){const b=20+e.sweat*26,d=[-44,b,-44,b,-38,b+13,-44,b+19,-50,b+13];p.fill(d,'#c8f0ff');p.fill([-46,b+10,-42,b+14,-46,b+16],'#ffffff');p.ring(d,INK,2.6);}
   hairFront(p,e,s);
