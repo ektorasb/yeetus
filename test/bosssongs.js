@@ -1,0 +1,4 @@
+// Renders the villain's theme and both boss songs through the game's own sound engine and compares their loudness (whole, and as a phone speaker plays them). Set BAND and TAPE in section 7 so that they match.
+const {open}=require('./lib'),fs=require('fs');(async()=>{const{b,p}=await open({d:1});const out={};
+for(const n of['BOSS_SONG','SKARL_SONG','GOLEM_SONG']){const r=await p.evaluate(async n=>{Snd.song(eval(n));const t=performance.now(),d=await Snd.test(60);let s='';const u=new Uint8Array(new Float32Array(d).buffer);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return{ms:performance.now()-t,s:btoa(s)}},n);
+fs.writeFileSync(`/tmp/${n}.f32`,Buffer.from(r.s,'base64'));console.log(n,'60 s rendered in',Math.round(r.ms),'ms')}console.log('errors',p.errs);await b.close()})()

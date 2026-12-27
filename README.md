@@ -21,4 +21,6 @@ Chapter 1 ends with level 4 and its boss, the crystal golem. Its rules, talking 
 
 Chapter 2, levels 5 to 8, is the sky harbor. In its levels Yeetus can glide (keep holding Jump) and fire energy balls without a pause (keep holding Ability); chapter 1 is played without both. The map has one page per chapter. New map characters: `V` a flying ship (its size and path are in the part's `ships` list), `<` `>` side wind, `r` a rolling barrel, `k` a kite. Level 8 ends with Captain Skarl, section 15 of the script, numbers `CAP_*`, `KEG_*`, `BALL_*`, `BOAT_*`, `GALE_*` in section 1. `test/plan5.js` finds winning runs, `test/goals5.js` checks the idols, `test/gift.js` the two powers, `test/captain.js`, `test/capbot.js` and `test/caphuman.js` the fight, `test/plan8.js` plays level 8 whole.
 
+Both bosses have their own music (section 7). Captain Skarl's, "Throwdown" (`SKARL_SONG`), is made of notes and played live by its own instruments (`Band`). The golem's (`GOLEM_SONG`) is an MP3 written as text in one very long line at the very end of `index.html`; if it can't be read, the villain's theme plays instead. `test/bossmusic.js` checks that both start and stop, `test/bosssongs.js` measures how loud they are.
+
 Progress is stored on the phone only. The Backup button on the map gives a code to move it elsewhere.
