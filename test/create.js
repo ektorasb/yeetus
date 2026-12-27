@@ -1,0 +1,28 @@
+// Creating Yeetus on the first launch, with real touches: every choice, confirm, only once, old saves, backup code. args: [w h]
+const {open}=require('./lib');const W=+process.argv[2]||844,H=+process.argv[3]||390;
+const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)process.exitCode=1;};
+(async()=>{const{b,p}=await open({w:W,h:H,d:2,create:true,story:true});await p.evaluate(()=>__f(3));
+const run=n=>p.evaluate(n=>__f(n),n);
+const at=async(x,y)=>{const o=await p.evaluate(([x,y])=>{const X=x*view.scale+view.left,Y=y*view.scale+view.top;return view.rot?{x:innerWidth-Y,y:X}:{x:X,y:Y};},[x,y]);await p.touchscreen.tap(o.x,o.y);await run(2);};
+const tap=async f=>{const q=await p.evaluate(f=>{const q=creatorSpots().find(q=>f.go?q.go===f.go:q.set===f.set&&q.v===f.v);return q&&[q.x,q.y];},f);if(!q)return false;await at(...q);return true;};
+const st=()=>p.evaluate(()=>({screen,pick:creator.pick.join(''),me:ME.look,own:ownLook&&ownLook.join(''),saved:localStorage.getItem('yeetus.look')}));
+let s=await st();ok('first launch opens the creator',s.screen==='create'&&!s.saved);
+const bad=await p.evaluate(()=>{const o=[];for(const girl of[0,1])for(const sure of[false,true]){creator.pick[0]=girl;creator.sure=sure;const q=creatorSpots();q.forEach((a,i)=>{const n=a.go||a.set+'='+a.v;
+  if(a.x-a.w/2<ui.safe.l||a.x+a.w/2>VW-ui.safe.r||a.y-a.h/2<0||a.y+a.h/2>VH-ui.safe.b)o.push(n+' off');if(a.w*view.scale<40||a.h*view.scale<40)o.push(n+' small '+Math.round(a.w*view.scale)+'x'+Math.round(a.h*view.scale));
+  q.slice(i+1).forEach(c=>{if(Math.abs(a.x-c.x)<(a.w+c.w)/2-.1&&Math.abs(a.y-c.y)<(a.h+c.h)/2-.1)o.push(n+' overlaps');});});}creator.pick[0]=0;creator.sure=false;return o;});ok('touch areas fit and are big enough '+bad,!bad.length);
+let all=true;for(const girl of[0,1]){await tap({set:0,v:girl});for(const[set,n]of[[1,3],[2,4],[3,3],[4,4],[5,5]])for(let v=0;v<n;v++){const hit=await tap({set,v});s=await st();if(set===2&&girl){if(hit)all=false;}else if(s.pick[set]!=v||s.me[set]!=v){all=false;console.log(set,v,s);}}}ok('every choice can be tapped; no beard for a woman',all);
+ok('a woman never wears the beard picked before',(await st()).me[2]==='0');
+for(const[set,v]of[[0,1],[1,1],[3,2],[4,2],[5,3]])await tap({set,v});await tap({go:'done'});s=await st();ok('DONE asks first, nothing saved yet',s.screen==='create'&&!s.saved);
+await p.screenshot({path:`/tmp/create-sure-${W}.png`});await tap({go:'no'});ok('GO BACK',!(await p.evaluate(()=>creator.sure)));
+await tap({go:'done'});await tap({go:'yes'});s=await st();ok('YES saves and opens the map',s.screen==='title'&&s.saved==='110223'&&s.own==='110223');await run(30);await p.screenshot({path:`/tmp/create-map-${W}.png`});
+await p.reload();await run(3);s=await st();ok('second launch: straight to the map, same look',s.screen==='title'&&s.me==='110223');
+await p.evaluate(()=>{const m=menuRows();const k=m.play?'play':'level0';choose(k);__f(5);});s=await st();ok('first PLAY starts the story',s.screen==='story');
+const code=await p.evaluate(()=>{record(0,50.25,5);recordForm(0,2);nameVillain("OLD-KEV IN");return makeCode();});ok('backup code: '+code,/-C110223-/.test(code));
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.best','41.5');localStorage.setItem('yeetus.idols1','3');localStorage.setItem('yeetus.villain','GRIM');});await p.reload();await run(3);s=await st();
+ok('old save: the creator comes once, progress kept',s.screen==='create'&&await p.evaluate(()=>best[0]===41.5&&idolsOf[0]===3&&villain==='GRIM'));
+await tap({go:'done'});await tap({go:'yes'});ok('still there afterwards',await p.evaluate(()=>best[0]===41.5&&localStorage.getItem('yeetus.villain')==='GRIM'&&screen==='title'));
+ok('a backup code brings the look along',await p.evaluate(c=>loadCode(c)&&ME.look==='110223'&&localStorage.getItem('yeetus.look')==='110223'&&villain==='OLD-KEV IN',code));
+ok('a code from before looks still loads',await p.evaluate(()=>{const s='YEET1-3'+(41000).toString(36).toUpperCase()+'-0-0-F211-NGRIM';return loadCode(s+'-'+checkOf(s))&&ME.look==='110223'&&best[0]===41;}));
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.look','999');});await p.reload();ok('a broken look asks again',(await st()).screen==='create');
+await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowRight');await run(2);ok('keyboard',(await st()).pick.startsWith('11'));
+ok('no errors '+p.errs.join(' | '),!p.errs.length);await b.close();})();

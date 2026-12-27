@@ -5,7 +5,7 @@ const srv=http.createServer((q,r)=>{const f=q.url.replace(/^\/yeetus\//,'').spli
   if(!q.url.startsWith('/yeetus/')||!fs.existsSync(p)){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':types[f.split('.').pop()]});r.end(fs.readFileSync(p));});
 const ok=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)process.exitCode=1;};
 (async()=>{await new Promise(r=>srv.listen(0,r));const url=`http://localhost:${srv.address().port}/yeetus/`,b=await chromium.launch();
-const seen=async c=>{await c.addInitScript(()=>localStorage.setItem('yeetus.villain','TESTER'));return c;};        // the opening story has its own test
+const seen=async c=>{await c.addInitScript(()=>{localStorage.setItem('yeetus.villain','TESTER');if(!localStorage.getItem('yeetus.look'))localStorage.setItem('yeetus.look','000010');});return c;};        // the opening story has its own test
 const phone={viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true},c=await seen(await b.newContext({...phone,permissions:['clipboard-read','clipboard-write']})),p=await c.newPage(),errs=[];
 p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
 const tap=async(q,k)=>{const o=await q.evaluate(k=>{const m=menuRows()[k],X=m.x*view.scale+view.left,Y=m.y*view.scale+view.top;return view.rot?{x:innerWidth-Y,y:X}:{x:X,y:Y};},k);await q.touchscreen.tap(o.x,o.y);await q.waitForTimeout(80);};

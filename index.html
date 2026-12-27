@@ -56,7 +56,7 @@ body{position:fixed;inset:0}
      8. BACKDROP & TILES
      9. DRAWING
     10. INPUT & SCREEN
-    11. SAVED PROGRESS      best times, idols, Yeetus's form, backup code
+    11. SAVED PROGRESS      best times, idols, Yeetus's form, backup code; and creating Yeetus on the first launch
     12. OPENING STORY       the cutscene and the villain's name
     13. MAIN LOOP
    ===================================================================== */
@@ -638,10 +638,23 @@ function sprite(rows,key,pad=1){
 /* ---- Yeetus, the thief: head is drawn in text, limbs and cloak are posed in code ---- */
 /* His three forms: same size and same moves, only the outfit changes. Index 0 is form 1.
    cloak: extra length (-1 = no cloak), tail: extra scarf length, hat: rows that replace the top of HERO_HEAD */
-const HERO_KEY={b:C.hair1,B:C.hair2,n:C.hair0,s:C.skin1,S:C.skin0,m:'#150d22',e:'#eafff4',E:C.aqua,k:C.ink};
+const HERO_KEY={m:'#150d22',e:'#eafff4',k:C.ink};
+/* What the player picks when the game is opened for the first time (section 11). Adding a choice to the end of a list is safe,
+   changing the order is not: the save keeps the numbers.  skin: light to dark, hair: dark to light, eye: main color and lower shade */
+const SKINS=[['#ffd9ae',C.skin1,C.skin0,'#9c5a40'],['#e2a871','#c98650','#a4643a','#6e3c26'],['#a87048','#8a5434','#683a28','#42221c']];
+const EYES=[['#a45c24','#6e3818'],['#3c9cf4','#1c5cc0'],['#34c060','#187c48'],['#3a3448','#1c1826']];                      // brown, blue, green, black
+const HAIRS=[[C.hair0,C.hair1,C.hair2],['#1c1826','#342e42','#5a5270'],['#a8701c','#e0ac3c','#ffe07c'],['#7c2414','#c04c20','#f08440'],['#7a7c94','#b0b4c8','#e8ecf4']];   // brown, black, blond, red, silver
+/* look: [0 male or 1 female, hair style, beard (1 mustache + 2 beard), skin, eyes, hair color] */
+const LOOK_SIZES=[2,3,4,3,4,5],FIRST_LOOK=[0,0,0,0,1,0],LOOK_KEY='yeetus.look';
+const asLook=q=>{const a=[...String(q||'')].map(Number);if(a.length!==6||!a.every((v,i)=>v>=0&&v<LOOK_SIZES[i]))return null;if(a[0])a[2]=0;return a;};
+let ownLook=null;try{ownLook=asLook(localStorage.getItem(LOOK_KEY));}catch(e){}                                            // null: not chosen yet
+const ME={};                                // the look on screen: girl, style, beard, and the colors
+function wear(q){Object.assign(ME,{look:q.join(''),girl:q[0]===1,style:q[1],beard:q[2],skin:SKINS[q[3]],eye:EYES[q[4]],hair:HAIRS[q[5]]});}
+wear(ownLook||FIRST_LOOK);
+const meInks=()=>({...HERO_KEY,b:ME.hair[1],B:ME.hair[2],n:ME.hair[0],s:ME.skin[1],S:ME.skin[2],E:ME.eye[0],l:'#c8485c'});
 const FORMS=[{                            // form 1: patched cap and shirt sleeves
   cloak:-1,tail:-5,scarf:C.red,lining:C.red0,tunic:'#c9a878',sleeve:'#ecd3a2',vest:'#7a4a34',trouser:'#3b4a66',trouser2:'#50648a',
-  glove:C.skin1,strap:'#5c3426',belt:C.hair0,buckle:C.s4,boot:'#4a2c22',boot2:'#6e4430',cuff:'#8d5c3e',
+  glove:null,strap:'#5c3426',belt:C.hair0,buckle:C.s4,boot:'#4a2c22',boot2:'#6e4430',cuff:'#8d5c3e',
   key:{h:'#456a86',H:'#6f9ab0',d:'#2c4560',p:C.red},hat:[
 '....................',
 '....................',
@@ -659,7 +672,7 @@ const FORMS=[{                            // form 1: patched cap and shirt sleev
 },{                                       // form 3: royal cloak with a gold hem, gold trim and a big plume
   cloak:3,tail:4,cape:'#5a2a8c',cape2:'#7c42b8',hem:C.gold,scarf:C.red,lining:C.red0,plume:1,tunic:'#2c2350',sleeve:'#7c42b8',vest:'#5a2a8c',trouser:'#231c40',trouser2:'#352b5c',
   glove:'#2c1552',strap:C.gold,belt:C.orange,buckle:C.cream,boot:'#4a2174',boot2:'#6a36a0',cuff:C.gold,rim:'#c98ae0',
-  key:{h:'#46227a',H:'#7c42b8',d:'#2c1552',g:C.gold,G:C.cream,p:C.teal,P:C.aqua,w:C.cream,E:C.gold},hat:[
+  key:{h:'#46227a',H:'#7c42b8',d:'#2c1552',g:C.gold,G:C.cream,p:C.teal,P:C.aqua,w:C.cream},hat:[
 '....hhhh............',
 '...hhhhHHh..........',
 '...dhhhhhHh.........',
@@ -670,7 +683,7 @@ const FORMS=[{                            // form 1: patched cap and shirt sleev
 '.ghhhhhhhhhhhhhHHgd.',
 '...gdddddddddddgg...']
 }];
-const HERO_HEAD=[
+const HERO_HEAD=[                         // the hat, then the face; hair comes from HAIRDOS
 '....hhhh............',
 '...hhhhHHh..........',
 'q..dhhhhhHh.........',
@@ -680,14 +693,35 @@ const HERO_HEAD=[
 'dd.dhhhhhhhhhh...HH.',
 '.dhhhhhhhhhhhhhHHHd.',
 '...dddddddddddddd...',
-'...nbbnnSSSSSSS.....',
-'..nbBbmmmmmmmmm.....',
-'..bBBbmmeemmmee.....',
-'..bBbbmmmeEmeEm.....',
-'..bBBbnmmmmsmmm.....',
-'..nbBbnSsssssss.....',
-'..bbBbnSssssks......',
-'...nbbn.SSkkS.......'];
+'.....SSSSSSSSSS.....',
+'....mmmmmmmmmmm.....',
+'....SSmmeemmmee.....',
+'....SSmmmeEmeEm.....',
+'....SSSmmmmsmmm.....',
+'.....SSSsssssss.....',
+'......SSssssks......',
+'.......SSSkkS.......'];
+/* Hair styles, painted over the face from the first row under the hat. tips: locks that lift when running or falling.
+   tail: hair that swings behind, [across, down, extra length, width at the root, width at the end] */
+const HAIRDOS=[[
+ {tips:1,rows:[                           // him: medium, short, curly
+'...nbbnn............','..nbBb..............','..bBBb..............','..bBbb..............','..bBBbn.............','..nbBbn.............','..bbBbn.............','...nbbn.............']},
+ {rows:[
+'....nbBbn...........','....bB..............','....bBn.............','....nb..............','.....n..............']},
+ {rows:[
+'..nbBnbBbn..........','.nbBbbBn............','nbBbnbBb............','bBbbBbbn............','nbnbBbnb............','bBbbnbBb............','nbBbbBbn............','.nbnbbn.............']}
+],[
+ {tail:[4,13,3,4,2],rows:[                // her: long, ponytail, bob
+'..nbBBbbbbn.........','..bBBbbn............','..bBBbb.............','..bBbBb.............','..bBbBbn............','..bbBBb.............','..bbBbb.............','..nbBbn.............']},
+ {tail:[2,11,3,2,1.4],rows:[
+'...nbBBbbn..........','...bBBb.............','..rbBb..............','..rbbbn.............','...nbn..............']},
+ {rows:[
+'..nbBBbBBbbn........','.nbBBbbn............','.bBBbbBb............','.bBbbBbb............','.bBbbBBbn...........','.bbBbbBbbn..........','.nbBBbbBbn..........','..nnbbbnn...........']}
+]];
+/* beards, from the row under the mask: 1 mustache, 2 beard, 3 both */
+const BEARDS=[null,['..........nnbnn.....'],
+ ['......nb............','......nbb....bb.....','.......nbbbbBb......','........nbbbb.......'],
+ ['......nb..nnbnn.....','......nbbBbkkbb.....','.......nbbbbBb......','........nbbbb.......']];
 const HERO_BLINK=['mmmmmmmmm','mmmeEmeEm'];
 const HAIR=[                              // tips that lift when falling
  ['.bBbb','.nbBb','..nb.','...n.'],
@@ -698,9 +732,9 @@ const HERO_W=48,HERO_H=42;
 const heroCache=new Map();
 /* pose: run phase 0-7, or idle / jump / fall / hurt / throw; carry = arms up; wave = cloak flutter 0-3 */
 function heroFrame(pose,phase,carry,hair,blink,wave=0,form=2){
-  const key=pose+phase+carry+hair+blink+wave+form;
+  const key=pose+phase+carry+hair+blink+wave+form+ME.look;
   let cv=heroCache.get(key);if(cv)return cv;
-  cv=mk(HERO_W,HERO_H);const x=c2d(cv),K=FORMS[form-1],inks={...HERO_KEY,...K.key};x.translate(7,2);
+  cv=mk(HERO_W,HERO_H);const x=c2d(cv),K=FORMS[form-1],inks={...meInks(),...K.key},skinGlove=K.glove||ME.skin[1],DO=HAIRDOS[+ME.girl][ME.style];x.translate(7,2);
   const dot=(px,py,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(px),Math.round(py),w,h);};
   const limb=(x0,y0,x1,y1,t,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));
     for(let i=0;i<=n;i++)dot(x0+(x1-x0)*i/n-t/2,y0+(y1-y0)*i/n-t/2,t,t,c);};
@@ -729,27 +763,32 @@ function heroFrame(pose,phase,carry,hair,blink,wave=0,form=2){
       for(let q=-wd;q<=wd;q+=.5){const hem=u>.8&&!K.cloak&&(Math.floor(q+9+wave*.5)%3===0);if(hem||Y+dx*q*-1>G0+1)continue;
         dot(X-dy*q,Y+dx*q*-1,1,1,-q>wd-1.6||(K.cloak&&u>.9)?K.hem:q>0?K.cape:K.cape2);}}}
   // back arm and back leg
-  if(carry){limb(12+lean,sy,8,17,3,K.tunic);limb(8,17,arms[0][0],arms[0][1],2,K.tunic);dot(arms[0][0]-2,arms[0][1]-2,3,4,K.glove);}
-  else{limb(12+lean,sy+1,arms[0][0],arms[0][1],3,K.tunic);dot(arms[0][0]-1,arms[0][1]-1,3,3,K.glove);}
+  if(carry){limb(12+lean,sy,8,17,3,K.tunic);limb(8,17,arms[0][0],arms[0][1],2,K.tunic);dot(arms[0][0]-2,arms[0][1]-2,3,4,skinGlove);}
+  else{limb(12+lean,sy+1,arms[0][0],arms[0][1],3,K.tunic);dot(arms[0][0]-1,arms[0][1]-1,3,3,skinGlove);}
   limb(14+lean*.4,hy,feet[0][0],feet[0][1]-1,3,K.trouser);dot(feet[0][0]-2,feet[0][1]-2,4,2,K.boot);dot(feet[0][0]-2,feet[0][1],5,2,K.boot);
   // front leg, soft leather boot with a turned cuff
   limb(18+lean*.4,hy,feet[1][0],feet[1][1]-1,3,K.trouser2);dot(feet[1][0]-2,feet[1][1]-3,4,1,K.cuff);dot(feet[1][0]-2,feet[1][1]-2,4,2,K.boot2);dot(feet[1][0]-2,feet[1][1],6,2,K.boot2);
   // tunic, strap, belt with loot pouch
-  dot(12+lean,22+bob,8,8,K.tunic);dot(12+lean,22+bob,K.cloak<0?4:2,8,K.vest);
+  if(ME.girl){dot(12+lean,22+bob,8,4,K.tunic);dot(13+lean,26+bob,6,3,K.tunic);dot(10+lean*.6,31+bob,11,2,K.tunic);dot(10+lean*.6,31+bob,4,2,K.vest);}else dot(12+lean,22+bob,8,8,K.tunic);dot(12+lean,22+bob,K.cloak<0?4:2,8,K.vest);
   for(let i=0;i<7;i++)dot(19+lean-i,22+bob+i,2,1,K.strap);
   dot(11+lean*.6,29+bob,9,2,K.belt);dot(17+lean*.6,29+bob,2,2,K.buckle);dot(11+lean*.6,30+bob,4,4,C.hair1);dot(12+lean*.6,30+bob,2,1,K.buckle);
   // head
   const hx=5+lean,hyy=5+bob;
-  paint(x,HAIR[hair],inks,Math.round(hx+1),Math.round(hyy+(hair===0?15:hair===1?14:12)));
+  if(DO.tail){const[tx,ty,more,w0,w1]=DO.tail,[dx,dy,l]=tail,len=l*.75+more;   // long hair swings with the scarf, a little lazier
+    for(let pass=0;pass<2;pass++)for(let k=0;k<=len;k+=.5){const u=k/len,o=Math.sin(k*.5-w+.8)*u*1.3,z=w0+(w1-w0)*u,X=hx+tx+dx*k*.9+dy*o*.6,Y=hyy+ty+(dy*.85+.15)*k+Math.abs(dx)*o;
+      if(pass)dot(X-z*.2,Y-z*.3,Math.max(1,z*.4),1,ME.hair[2]);else dot(X-z/2,Y-z/2,Math.round(z),Math.round(z),k>len-1.5?ME.hair[0]:ME.hair[1]);}}
+  if(DO.tips)paint(x,HAIR[hair],inks,Math.round(hx+1),Math.round(hyy+(hair===0?15:hair===1?14:12)));
   paint(x,K.hat?[...K.hat,...HERO_HEAD.slice(K.hat.length)]:HERO_HEAD,inks,Math.round(hx),Math.round(hyy));
+  paint(x,DO.rows,inks,Math.round(hx),Math.round(hyy+9));if(ME.girl){dot(hx+11,hyy+15,2,1,inks.l);dot(hx+14.6,hyy+10,1,1,inks.m);}
   if(K.plume)for(let k=0;k<=13;k++){const u=k/13,X=hx+5-k*.95,Y=hyy+5-Math.sin(u*2.5)*6+Math.sin(w+u*3)*u,z=1+Math.round(Math.sin(u*2.8)*2.4);dot(X,Y-z+1,2,z,k%4===2?C.teal:C.aqua);dot(X,Y+1,1,1,C.cream);}
   if(blink)paint(x,HERO_BLINK,inks,Math.round(hx+6),Math.round(hyy+11));
   // scarf round the neck, tail flying behind
   {const[dx,dy]=tail,len=tail[2]+K.tail;for(let k=0;k<=len;k++){const o=Math.sin(k*.75-w)*Math.min(1,k/4)*1.4;dot(11+lean+dx*k+dy*o*.5,21+bob+dy*k+Math.abs(dx)*o,2,k<len-2?3:2,k%5===3?K.lining:K.scarf);}}
   dot(11+lean,21+bob,9,2,K.scarf);dot(12+lean,23+bob,6,1,K.lining);
+  if(BEARDS[ME.beard])paint(x,BEARDS[ME.beard],inks,Math.round(hx),Math.round(hyy+14));
   // front arm over everything
-  if(carry){limb(20+lean*.6,sy,25,17,3,K.sleeve);limb(25,17,arms[1][0],arms[1][1],2,K.sleeve);dot(arms[1][0]-1,arms[1][1]-2,3,4,K.glove);}
-  else{limb(18+lean,sy+1,arms[1][0],arms[1][1],3,K.sleeve);dot(arms[1][0]-1,arms[1][1]-1,3,3,K.glove);dot(arms[1][0]-1,arms[1][1]-2,3,1,K.strap);}
+  if(carry){limb(20+lean*.6,sy,25,17,3,K.sleeve);limb(25,17,arms[1][0],arms[1][1],2,K.sleeve);dot(arms[1][0]-1,arms[1][1]-2,3,4,skinGlove);}
+  else{limb(18+lean,sy+1,arms[1][0],arms[1][1],3,K.sleeve);dot(arms[1][0]-1,arms[1][1]-1,3,3,skinGlove);dot(arms[1][0]-1,arms[1][1]-2,3,1,K.strap);}
   // sunset light along the edges that face forward, so a dark figure still reads
   x.setTransform(1,0,0,1,0,0);
   if(K.rim){const im=x.getImageData(0,0,HERO_W,HERO_H),d=im.data,on=(i,j)=>i>=0&&j>=0&&i<HERO_W&&j<HERO_H&&d[(j*HERO_W+i)*4+3]>0,lit=[];
@@ -2189,9 +2228,10 @@ function wipe(k){                             // closing circle around Yeetus; k
 }
 function draw(){
   if(screen==='story'){drawStory();return;}
-  drawBack();drawWorld(game);
+  drawBack();if(screen!=='create')drawWorld(game);
   layer(Art.layers[5],.8,194-(backY()-76)*.6,clock*6);
-  if(screen==='title')drawTitle();
+  if(screen==='create')drawCreator();
+  else if(screen==='title')drawTitle();
   else{
     if(game.mode!=='win'){drawStatus(game);drawButtons(game);}
     if(game.mode==='win')drawResults(game);
@@ -2253,6 +2293,7 @@ function readInput(){
 /* Menus. Returns true when the tap was used up. */
 function menuTap(p){
   if(screen==='story'){storyTap(p);return true;}
+  if(screen==='create'){creatorTap(p);return true;}
   const m=menuRows();
   for(const k in m)if(Math.abs(p.y-m[k].y)<=12&&Math.abs(p.x-m[k].x)<m[k].w/2+4){choose(k);return true;}
   if(screen!=='play'||game.mode==='win')return true;
@@ -2287,6 +2328,7 @@ document.addEventListener('keydown',e=>{
   if(e.repeat&&!(screen==='story'&&e.code==='Backspace'))return;Snd.unlock(true);
   const go=e.code==='Space'||e.code==='Enter';
   if(screen==='story'){storyKey(e,go);return;}
+  if(screen==='create'){creatorKey(e,go);return;}
   if(e.code==='KeyP'||e.code==='Escape'){if(screen==='play'&&game.mode!=='win')setScreen('pause');else if(screen==='pause')setScreen('play');return;}
   if(e.code==='KeyM'){Snd.toggle('music');return;}
   if(screen==='title'){const n=go?Math.max(0,upNext()):/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:-1;if(n>=0&&n<LEVELS.length)choose('level'+n);return;}if(go&&screen==='pause'){setScreen('play');return;}if(go&&game.mode==='win'){if(game.mt>2.6)choose(Object.keys(menuRows())[0]);return;}
@@ -2323,12 +2365,13 @@ function record(n,time,idols){
 }
 function recordForm(n,form){formOf[n]=form;try{localStorage.setItem(formKey(n),form);}catch(e){}}
 /* Backup code: YEET1, then per level the idols and the time in milliseconds (base 36), then F and the form after
-   each level if any is above 1, then N and the villain's name (older codes lack F and N), then a check against typos */
+   each level if any is above 1, then N and the villain's name, then C and Yeetus's look (older codes lack F, N and C), then a check against typos */
 const checkOf=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1296;return h.toString(36).toUpperCase().padStart(2,'0');};
-function makeCode(){const s=['YEET1',...LEVELS.map((l,i)=>best[i]?idolsOf[i]+Math.round(best[i]*1000).toString(36).toUpperCase():'0'),...(formOf.some(f=>f>1)?['F'+formOf.join('')]:[]),...(villain?['N'+villain.replace(/[ '-]/g,c=>" '-".indexOf(c))]:[])].join('-');return s+'-'+checkOf(s);}
+function makeCode(){const s=['YEET1',...LEVELS.map((l,i)=>best[i]?idolsOf[i]+Math.round(best[i]*1000).toString(36).toUpperCase():'0'),...(formOf.some(f=>f>1)?['F'+formOf.join('')]:[]),...(villain?['N'+villain.replace(/[ '-]/g,c=>" '-".indexOf(c))]:[]),...(ownLook?['C'+ownLook.join('')]:[])].join('-');return s+'-'+checkOf(s);}
 function loadCode(code){
-  const m=code.toUpperCase().replace(/\s/g,'').match(/^(YEET1((?:-(?:0|[0-7][0-9A-Z]{1,6}))+)(?:-F([1-3]+))?(?:-N([A-Z0-2]{1,12}))?)-([0-9A-Z]{2})$/);
-  if(!m||checkOf(m[1])!==m[5])return false;
+  const m=code.toUpperCase().replace(/\s/g,'').match(/^(YEET1((?:-(?:0|[0-7][0-9A-Z]{1,6}))+)(?:-F([1-3]+))?(?:-N([A-Z0-2]{1,12}))?(?:-C([0-4]{6}))?)-([0-9A-Z]{2})$/);
+  if(!m||checkOf(m[1])!==m[6])return false;
+  if(asLook(m[5]))keepLook(asLook(m[5]));
   if(m[4])nameVillain(m[4].replace(/\d/g,d=>" '-"[d]));
   m[2].slice(1).split('-').forEach((q,i)=>{const t=parseInt(q.slice(1),36)/1000;if(i<LEVELS.length&&t>0)record(i,t,+q[0]);});
   [...(m[3]||'')].forEach((f,i)=>{if(i<LEVELS.length)recordForm(i,Math.max(formOf[i],+f));});
@@ -2353,6 +2396,66 @@ backupBox.querySelector('form').addEventListener('submit',e=>{
   if(loadCode(codeBox.value)){codeBox.blur();codeBox.value=makeCode();byId('backupCopy').disabled=false;say('Loaded. Your best results from both are kept.');}
   else say('That code does not look right. Check that all of it was pasted.');
 });
+
+/* ---- Yeetus's look: chosen once, on the very first launch, and kept as "yeetus.look". The lists of choices are in section 3 ---- */
+const creator={pick:[...FIRST_LOOK],row:0,sure:false};
+function keepLook(q){ownLook=q;wear(q);try{localStorage.setItem(LOOK_KEY,q.join(''));}catch(e){}drawPoses();}
+const tryLook=()=>asLook(creator.pick.join(''));
+/* The rows on screen: [label, which number of the look it sets]. A woman has no beard row */
+const lookRows=()=>[['',0],['HAIR',1],['COLOR',5],['SKIN',3],['EYES',4],...(creator.pick[0]?[]:[['BEARD',2]])];
+/* Everything that can be tapped: {set, v} picks value v, {go} is a button */
+function creatorSpots(){
+  const s=ui.safe,x0=s.l+8+creatorW()+8,x1=VW-s.r-8,top=Math.max(5,s.t+3),mid=(x0+x1)/2;
+  if(creator.sure)return[{go:'yes',label:'YES, START',x:mid,y:118,w:Math.min(150,x1-x0),h:28},{go:'no',label:'GO BACK',x:mid,y:154,w:Math.min(150,x1-x0),h:24}];
+  const out=[],R=26;
+  lookRows().forEach(([label,set],j)=>{const n=LOOK_SIZES[set],a=label?x0+36:x0,w=label?Math.min(42,(x1-a)/n):(x1-a)/n;
+    for(let v=0;v<n;v++)out.push({set,v,row:j,label,x:a+(v+.5)*w,y:top+R*(j+.5),w,h:R});});
+  out.push({go:'done',label:'DONE',x:mid,y:Math.min(VH-s.b-16,top+R*6+17),w:120,h:28});
+  return out;
+}
+const creatorW=()=>Math.min(150,Math.round((VW-ui.safe.l-ui.safe.r)*.34));
+function creatorGo(k){
+  sfx('tap');
+  if(k==='done')creator.sure=true;else if(k==='no')creator.sure=false;
+  else{keepLook(tryLook());creator.sure=false;setScreen('title');sfx('start');}
+}
+function creatorSet(set,v){creator.pick[set]=v;wear(tryLook());sfx('tap');}
+function creatorTap(p){
+  for(const q of creatorSpots())if(Math.abs(p.x-q.x)<=q.w/2&&Math.abs(p.y-q.y)<=q.h/2){if(q.go)creatorGo(q.go);else{creator.row=q.row;creatorSet(q.set,q.v);}return;}
+}
+function creatorKey(e,go){
+  if(creator.sure){if(go)creatorGo('yes');else if(e.code==='Escape')creatorGo('no');return;}
+  const rows=lookRows(),d=e.code==='ArrowRight'?1:e.code==='ArrowLeft'?-1:0;
+  if(go)creatorGo('done');else if(e.code==='ArrowDown')creator.row=(creator.row+1)%rows.length;else if(e.code==='ArrowUp')creator.row=(creator.row+rows.length-1)%rows.length;
+  else if(d){const set=rows[Math.min(creator.row,rows.length-1)][1],n=LOOK_SIZES[set];creatorSet(set,(creator.pick[set]+d+n)%n);}
+}
+/* Yeetus as he would look in look q, one still frame */
+function lookFrame(q,form=1,i=0,wave=0,blink=false){const was=ME.look;wear(q);const c=heroFrame('idle',i,false,0,blink,wave,form);wear([...was].map(Number));return c;}
+function drawCreator(){
+  const s=ui.safe,t=calm?0:clock,x0=s.l+8,w=creatorW(),top=Math.max(5,s.t+3),L=LOOKS.crystalDay,now=tryLook();
+  g.globalAlpha=.55;rect(0,0,VW,VH,'#1a1040');g.globalAlpha=1;
+  // the portrait, and below it how he looks in the game in each of the three forms
+  const ph=VH-top-s.b-66,py=top+13;text(g,'YOUR YEETUS',x0+w/2,top,C.gold,.5);
+  rect(x0,py,w,ph,C.ink);rect(x0+1,py+1,w-2,ph-2,C.gold);rect(x0+2,py+2,w-4,ph-4,C.ink);
+  g.save();g.beginPath();g.rect(x0+3,py+3,w-6,ph-6);g.clip();
+  for(let i=0;i<8;i++)rect(x0+3,py+3+Math.floor(i*(ph-6)/8),w-6,Math.ceil(ph/8)+1,L.sky[i]);
+  const z=(ph-6)/212;face(0,'hero',{form:1,mouth:'smirk',wide:.35,eye:t%3.4>3.28?.12:1,look:Math.sin(t*.7)*.5,wave:t*1.6},x0+w/2+8,py+3+124*z,z,0);g.restore();
+  const fy=py+ph+3;for(let f=1;f<4;f++){const x=Math.round(x0+w*(f-.5)/3);rect(x-19,fy+42,38,3,C.ink);rect(x-18,fy+42,36,1,L.moss[2]);rect(x-18,fy+43,36,1,L.moss[1]);
+    g.drawImage(lookFrame(now,f,Math.floor(t*2.2)%2,Math.floor(t*2.6)%4,t%3.1<.13),x-23,fy);}
+  const spots=creatorSpots();
+  if(creator.sure){const m=spots[0].x;text(g,'IS THIS YOUR YEETUS?',m,64,C.gold,.5);text(g,'YOU CAN ONLY CHOOSE ONCE.',m,82,C.cream,.5);}
+  for(const q of spots){
+    const X=Math.round(q.x-q.w/2)+1,Y=Math.round(q.y-q.h/2)+1,W=Math.round(q.w)-2,H=Math.round(q.h)-2;
+    if(q.go){panel(X,Y,W,H);text(g,q.label,q.x,q.y-4,q.go==='no'?C.cream:C.gold,.5);continue;}
+    const on=creator.pick[q.set]===q.v;if(q.v===0&&q.label)text(g,q.label,X-37,q.y-4,!ui.touch&&creator.row===q.row?C.gold:C.cream);
+    rect(X+1,Y,W-2,H,on?C.gold:C.ink);rect(X,Y+1,W,H-2,on?C.gold:C.ink);rect(X+2,Y+2,W-4,H-4,on?'#6a4ab0':'#3a2a68');
+    if(q.set===0)text(g,q.v?'FEMALE':'MALE',q.x,q.y-4,on?C.gold:C.cream,.5);
+    else if(q.set===1||q.set===2){const a=[...now];a[q.set]=q.v;const c=lookFrame(a),k=Math.min(18,Math.floor((W-4)/2));g.drawImage(c,q.set===1?7:32-k,q.set===1?15:19,k,10,Math.round(q.x)-k,Y+2,k*2,20);}
+    else{const[c0,c1,c2]=q.set===3?[SKINS[q.v][0],SKINS[q.v][1],SKINS[q.v][2]]:q.set===5?[HAIRS[q.v][2],HAIRS[q.v][1],HAIRS[q.v][0]]:[];
+      if(c0){rect(X+4,Y+4,W-8,H-8,c1);rect(X+4,Y+4,W-8,4,c0);rect(X+4,Y+H-8,W-8,4,c2);}
+      else{const x=Math.round(q.x);g.drawImage(disc(8,'#eafff4',C.ink),x-8,Y+4);g.drawImage(disc(5,EYES[q.v][0],EYES[q.v][1]),x-5,Y+7);rect(x-1,Y+11,3,3,C.ink);rect(x-3,Y+9,2,2,'#ffffff');}}
+  }
+}
 
 /* =====================================================================
    12. OPENING STORY
@@ -2624,19 +2727,73 @@ const speckles=new Map();
 function speckle(x,c,k){const key=c+Math.round(k);let q=speckles.get(key);if(!q){const s=mk(4,4),f=pen(s.getContext('2d'));for(let i=0;i<16;i++)if(BAYER[i]<k)f(i&3,i>>2,1,1,c);speckles.set(key,q=x.createPattern(s,'repeat'));}return q;}
 const pairs=p=>{const o=[];for(let i=0;i<p.length;i+=2)o.push([p[i],p[i+1]]);return o;};
 const strand=p=>{const q=pairs(p),o=[];for(let i=0;i<q.length-1;i++){const a=q[i-1]||q[i],b=q[i],c=q[i+1],d=q[i+2]||c;for(let s=0;s<6;s++){const t=s/6,h=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t);o.push([h(0),h(1)]);}}o.push(q[q.length-1]);return o;};
-const SKIN2='#ffd9ae';
-/* What Yeetus looks like: skin from light to dark, hair from dark to light, eyes main color and shade */
-const ME={skin:[SKIN2,C.skin1,C.skin0,'#9c5a40'],hair:[C.hair0,C.hair1,C.hair2],eye:[C.aqua,C.teal]},BOLD=3.4;      // BOLD: width of the outline
-/* Hair that hangs behind the head, and the hair over the face's edge: a round bob, its tips waving. s(k,a) sways by a */
-function hairBack(p,e,s){}
-function hairFront(p,e,s){
-  const hr=[-60,-44,-96,-42,-110,-14,-112,20,-106+s(.4,1),46,-94+s(0),70,-94+s(0),70,-82,58,-74+s(1),74,-74+s(1),74,-62,50,-54+s(1.6,1),48,-54+s(1.6,1),48,-56,20,-54,-16,-46,-40];
-  p.fill(hr,ME.hair[1]);p.fill([-96,-42,-110,-14,-112,20,-106+s(.4,1),46,-94+s(0),70,-94+s(0),70,-92,44,-101,16,-98,-14,-86,-38],ME.hair[0]);p.fill([-62,-40,-46,-40,-54,-16,-56,20,-54+s(1.6,1),48,-54+s(1.6,1),48,-63,36,-66,0],ME.hair[0]);
-  p.fill([-88,-34,-74,-34,-72,-6,-77,20,-76,40,-84,30,-90,6],ME.hair[2]);p.line([-80,34,-79+s(1),58],ME.hair[0],3,2);p.ring(hr,C.ink,BOLD);
+const BOLD=3.4;                              // width of the outline in the hero's close-up
+/* His or her hair close up, the same styles as HAIRDOS. One pixel of the small figure is 11 wide here. s(k,a) sways by a.
+   hairBack hangs behind the body, hairFront lies over the face's edge and under the hat */
+function hairBack(p,e,s){
+  if(!ME.girl||ME.style===2)return;const[lo,mid,hi]=ME.hair,INK=C.ink;
+  if(ME.style===0){                          // long
+    const q=[-66,-36,-104,-34,-116,10,-122+s(.3,2),60,-138+s(.8,4),112,-146+s(1.2,6),140,-146+s(1.2,6),140,-118+s(1.2,5),134,-108+s(1.4,5),150,-108+s(1.4,5),150,-84+s(1.6,4),128,-70+s(1.8,3),138,-70+s(1.8,3),138,-52,90,-48,0];
+    p.fill(q,mid);p.fill([-104,-30,-116,10,-122+s(.3,2),60,-138+s(.8,4),112,-146+s(1.2,6),140,-146+s(1.2,6),140,-122+s(1,5),118,-108+s(.5,2),60,-104,10],lo);p.fill([-70,20,-52,20,-52,90,-70+s(1.8,3),134,-76+s(1.6,3),90],lo);
+    p.line([-92,30,-94+s(.4,2),70,-104+s(1,4),116],hi,9,4);p.ring(q,INK,BOLD);
+  }else{                                     // ponytail
+    const q=[-82,-16,-104,-14,-126+s(.2,3),8,-138+s(.6,5),44,-144+s(1,7),82,-160+s(1.4,9),112,-160+s(1.4,9),112,-130+s(1.4,8),106,-112+s(1,6),76,-104+s(.6,4),40,-84,12];
+    p.fill(q,mid);p.fill([-104,-12,-126+s(.2,3),8,-138+s(.6,5),44,-144+s(1,7),82,-160+s(1.4,9),112,-160+s(1.4,9),112,-134+s(1.2,7),84,-124+s(.6,5),44,-112+s(.2,3),14],lo);
+    p.line([-98,2,-114+s(.5,3),36,-122+s(1,6),74],hi,8,4);p.ring(q,INK,BOLD);
+  }
 }
-/* Drawn over the chin before the mouth, and over the eyes */
-function beard(p,e,jaw){}
-function lashes(p,e){}
+function hairFront(p,e,s){
+  const[lo,mid,hi]=ME.hair,INK=C.ink;
+  // short hair and the ponytail show the back of the head, the ear and the ribbon of the mask
+  const tight=()=>{
+    const hd=[-54,-42,-86,-42,-90,-18,-86,8,-74,26,-66,42,-54,42];p.fill(hd,ME.skin[2]);p.ring(hd,INK,BOLD);
+    const long=ME.girl?14:0,hr=[-50,-44,-88,-44,-93,-18,-90,6+long*.4,-80,18+long,-74,4+long*.5,-70,-8,-58,-10,-52,4,-48,-8];p.fill(hr,mid);p.fill([-88,-44,-93,-18,-90,6+long*.4,-80,18+long,-80,-4,-82,-30],lo);p.line([-76,-36,-74,-14],hi,7,4);p.line([-60,-36,-58,-14],hi,6,3);p.ring(hr,INK,BOLD);
+    p.line([-54,-10,-72,-12,-91,-14],HERO_KEY.m,8,8);
+    const ear=[-62,-6,-74,-6,-78,6,-73,20,-64,20,-58,8];p.fill(ear,ME.skin[1]);p.fill([-65,0,-71,1,-72,8,-67,13,-64,8],ME.skin[2]);p.ring(ear,INK,2.8);
+  };
+  if(ME.girl&&ME.style===1){tight();const b=[-84,-20,-98,-22,-102,-2,-88,6];p.fill(b,C.red);p.line([-88,2,-99,-4],C.red0,3,3);p.ring(b,INK,2.8);return;}
+  if(!ME.girl&&ME.style===1){tight();return;}
+  if(!ME.girl&&ME.style===2){                // curls: a heap of round locks
+    const c=[[-104,-26,18],[-78,-30,18],[-114,0,18],[-104,26,18],[-116,14,13],[-88,44,17],[-64,-18,15],[-62,8,14],[-64,34,14],[-86,6,24]].map(([x,y,r],i)=>[x+s(i*.7,1),y+s(i*.9,1),r]);
+    for(const[x,y,r]of c)p.oval(x,y,r+BOLD,r+BOLD,INK);for(const[x,y,r]of c)p.oval(x,y,r,r,mid);
+    for(const[x,y,r]of c){p.line([x-r*.7,y+r*.3,x-r*.1,y+r*.72,x+r*.6,y+r*.4],lo,5,4);p.line([x-r*.45,y-r*.35,x,y-r*.6,x+r*.4,y-r*.35],hi,5,4);}
+    return;
+  }
+  if(ME.girl&&ME.style===2){                 // bob: round, turned in towards the cheek, with a fringe
+    const hr=[-44,-44,-98,-44,-114,-14,-116,18,-108+s(.4,1),44,-84+s(.6,1),60,-54+s(.8,1),58,-34+s(1,1),44,-34+s(1,1),44,-44,28,-50,4,-46,-18,-26,-24,-26,-24,-24,-40];
+    p.fill(hr,mid);p.fill([-98,-44,-114,-14,-116,18,-108+s(.4,1),44,-84+s(.6,1),60,-54+s(.8,1),58,-34+s(1,1),44,-60,46,-88,40,-102,14,-100,-14],lo);
+    p.fill([-90,-36,-72,-36,-68,-4,-70,30,-84,32,-92,4],hi);p.line([-62,-34,-60,0,-56,34],lo,4,3);p.ring(hr,INK,BOLD);return;
+  }
+  // medium, his round mop with waving tips; hers falls straight on into hairBack
+  const hr=ME.girl?[-48,-44,-94,-44,-108,-14,-112,20,-116+s(.4,2),70,-104+s(.6,2),92,-104+s(.6,2),92,-92+s(.8,2),74,-80+s(1,2),98,-80+s(1,2),98,-66,58,-56+s(1.6,1),44,-52,10,-50,-16,-34,-26,-34,-26]
+    :[-60,-44,-96,-42,-110,-14,-112,20,-106+s(.4,1),46,-94+s(0),70,-94+s(0),70,-82,58,-74+s(1),74,-74+s(1),74,-62,50,-54+s(1.6,1),48,-54+s(1.6,1),48,-56,20,-54,-16,-46,-40];
+  p.fill(hr,mid);
+  if(ME.girl){p.fill([-94,-44,-108,-14,-112,20,-116+s(.4,2),70,-104+s(.6,2),92,-104+s(.6,2),92,-100,50,-98,10,-92,-30],lo);p.fill([-60,-40,-46,-40,-51,-14,-53,10,-57+s(1.6,1),44,-66,56,-66,0],lo);p.line([-80,40,-82+s(.8,2),72],lo,4,3);}
+  else{p.fill([-96,-42,-110,-14,-112,20,-106+s(.4,1),46,-94+s(0),70,-94+s(0),70,-92,44,-101,16,-98,-14,-86,-38],lo);p.fill([-62,-40,-46,-40,-54,-16,-56,20,-54+s(1.6,1),48,-54+s(1.6,1),48,-63,36,-66,0],lo);p.line([-80,34,-79+s(1),58],lo,3,2);}
+  p.fill([-88,-34,-74,-34,-72,-6,-77,20,-76,40,-84,30,-90,6],hi);p.ring(hr,INK,BOLD);
+}
+/* The full beard, drawn before the mouth, and the mustache, drawn after it. A woman has lips instead */
+function beard(p,e,jaw){
+  const[lo,mid,hi]=ME.hair;
+  if(ME.beard&2){
+    const b=[-58,2,-48,8,-38,24,-16,36,-6,48+jaw*.9,14,54+jaw*.9,30,46+jaw*.7,40,28,44,34+jaw*.4,40,58+jaw,28,76+jaw,8,90+jaw,-2,82+jaw,-14,86+jaw,-26,74+jaw,-46,66+jaw*.6,-62,40];
+    p.fill(b,mid);p.fill([-62,40,-46,66+jaw*.6,-26,74+jaw,-14,86+jaw,-2,82+jaw,8,90+jaw,28,76+jaw,8,76+jaw,-20,64+jaw,-44,46+jaw*.5],lo);
+    p.line([-46,26,-34,42+jaw*.4],hi,5,3);p.line([-20,48+jaw*.6,-8,64+jaw],hi,5,3);p.line([14,64+jaw,26,58+jaw],hi,5,3);p.ring(b,C.ink,BOLD);
+  }
+  if(ME.girl){const c='#c8485c',m=e.mouth;
+    if(m==='shout')p.ring([-4,36,12,31,28,32,33,41,27,59,10,65,-4,56,-9,44],c,9);else if(m==='awe')p.ring([10,37,19,35,27,39,27,48,19,53,10,49],c,8);
+    else if(m==='grit')p.ring([-4,37,14,33,30,32,34,39,30,47,13,51,-3,49],c,7);else{p.fill([4,40,12,37,17,39,23,35,30,33,26,42,15,51,7,47],c);p.line([12,47,20,44],'#f08c94',3,2);}}
+}
+function mustache(p,e){
+  if(!(ME.beard&1))return;const[lo,mid,hi]=ME.hair,m=[-14,40,-14,40,-2,37,6,28,18,27,28,26,38,30,46,28,46,28,42,38,30,39,20,35,10,42,-4,45];
+  p.fill(m,mid);p.line([-6,42,8,38,18,32,30,36,40,34],lo,3,3);p.line([4,33,14,30],hi,3,2);p.ring(m,C.ink,2.8);
+}
+/* A woman's lashes and eye shadow; they follow the lids from slits (wide 0) to round eyes (wide 1) */
+function lashes(p,e){
+  if(!ME.girl)return;const w=e.wide||0,f=(e.fury||0)*5,mid=(a,b)=>a.map((v,i)=>v+(b[i]-v)*w+(i%2?f-4:0));
+  p.line(mid([-46,-15,-29,-15,-16,-9,-6,2],[-43,-9,-32,-20,-15,-20,-5,-10]),'#c04880',4,3);p.line(mid([12,2,18,-8,29,-14,38,-15],[12,-9,19,-20,31,-20,38,-10]),'#c04880',3,4);
+  p.line([40,-14,48,-18,53,-26],C.ink,5,3);p.line([41,-6,50,-8,56,-14],C.ink,5,3);
+}
 /* Yeetus close up, looking right: his little figure from the game seen from near by, with the same big cap, short face, slit eyes and round bob.
    (0,0) lies between his eyes; one pixel of the small figure is 11 wide here.
    e: form (1 or 3), wide 0 to 1 (slits open to round eyes), fury 0 to 1, look -1 to 1, tiny (pupils), mouth: smirk, grit, shout or awe,
@@ -2670,6 +2827,9 @@ function paintHero(p,e){
   p.fill([-58,10,-38,14,-36,30,-26,46+jaw*.5,-6,60+jaw,-34,64+jaw*.5,-58,44],ME.skin[2]);
   if(e.gold){p.fill([-22,52+jaw,8,55+jaw,30,44+jaw*.7,41,26,41,38+jaw*.5,28,56+jaw,4,66+jaw,-28,64+jaw*.5],C.gold);}
   p.ring(face,INK,BOLD);
+  // scarf up to his chin
+  const j=jaw*.75,sc=[-64,40+j*.3,-34,54+j,4,57+j,34,46+j,47,52+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3];p.fill(sc,C.red);p.fill([-68,62+j*.3,-38,72+j,0,75+j,34,66+j,48,58+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3],C.red0);
+  p.line([-52,52+j*.6,-26,63+j,6,65+j],'#ee5a58',3,2);p.line([8,75+j,26,69+j,36,60+j],'#5c1428',3,2);p.ring(sc,INK,BOLD);
   beard(p,e,jaw);
   // mouth
   if(e.mouth==='shout'){
@@ -2677,14 +2837,12 @@ function paintHero(p,e){
   }else if(e.mouth==='awe'){const m=[10,37,19,35,27,39,27,48,19,53,10,49];p.fill(m,'#4a1626');p.fill([12,49,19,45,26,48,19,52],C.red);p.ring(m,INK,BOLD);
   }else if(e.mouth==='grit'){const m=[-4,37,14,33,30,32,34,39,30,47,13,51,-3,49];p.fill(m,'#fffaf0');for(const q of[5,14,23])p.line([q,33,q,50],INK,2,2,0);p.line([-3,43,31,40],INK,2,2,0);p.ring(m,INK,BOLD);
   }else{p.line([2,42,15,44,26,39,31,33],INK,4,4);}
-  // scarf up to his chin
-  const j=jaw*.75,sc=[-64,40+j*.3,-34,54+j,4,57+j,34,46+j,47,52+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3];p.fill(sc,C.red);p.fill([-68,62+j*.3,-38,72+j,0,75+j,34,66+j,48,58+j,48,66+j,34,78+j,0,86+j,-40,84+j,-68,70+j*.3],C.red0);
-  p.line([-52,52+j*.6,-26,63+j,6,65+j],'#ee5a58',3,2);p.line([8,75+j,26,69+j,36,60+j],'#5c1428',3,2);p.ring(sc,INK,BOLD);
+  mustache(p,e);
   // mask
   const up=wide*5,mk=[-60,-25-up,-34,-27-up,0,-23-up*.5,24,-26-up,41,-23-up,42,-4,40,18+up*.6,24,22+up,12,19,6,9,0,9,-6,18,-20,24+up,-60,21+up*.6];
   p.fill(mk,mask);p.line([-56,-22-up,-34,-24-up,0,-20-up*.5],'#3f2f5c',3);p.line([10,-21-up*.6,24,-23-up,38,-20-up],'#3f2f5c',3);
   // eyes: slits that fall towards the nose, as in the game, or wide open
-  const[iris,iris2]=f3?[C.gold,C.orange]:ME.eye,r=e.eye||1;
+  const[iris,iris2]=ME.eye,r=e.eye||1;
   for(const[slit,round,cx,cy,rx,ox,oy]of[
     [[-43,-14,-29,-14,-16,-8,-4,4,-4,11,-17,11,-29,7,-39,-2],[-40,-10,-31,-19,-15,-19,-6,-9,-6,7,-15,16,-31,16,-40,6],-23,-1,17,-14,3],
     [[38,-14,29,-13,18,-7,10,3,10,11,20,11,29,7,36,-2],[36,-10,31,-19,19,-19,12,-9,12,7,19,16,31,16,36,6],24,-1,12,18,3]]){
@@ -2768,7 +2926,7 @@ function dim(a){if(a>0){g.globalAlpha=Math.min(1,a);rect(Math.round(cam.x)-12,Ma
 const faces=[{},{}],GREENS=new Set(['#7cf04c','#dcffb0','#ffffff','#1f5a26','#173322','#3c8c3a','#123018','#0a1a10']);
 function face(slot,who,e,x,y,z,flip){
   const q={...e},F=faces[slot],P=e.big?2:1,w=Math.ceil((VW+80)/P),h=Math.round(VH*1.6/P);q.wave=Math.round((e.wave||0)*1.4)/1.4;x=Math.round(x);y=Math.round(y);
-  const pose=who+e.form+e.mouth+e.dark+(flip?1:0)+w,key=pose+z.toFixed(2)+JSON.stringify(q,(k,v)=>typeof v==='number'?+v.toFixed(2):v);
+  const pose=who+ME.look+e.form+e.mouth+e.dark+(flip?1:0)+w,key=pose+z.toFixed(2)+JSON.stringify(q,(k,v)=>typeof v==='number'?+v.toFixed(2):v);
   // a new pose is painted at once, small changes at most 20 times a second and never both faces in the same frame
   if(F.pose!==pose||(F.key!==key&&Math.abs(clock-F.at)>.045&&faces[1-slot].at!==clock)){
     if(!F.cv||F.cv.width!==w)F.cv=mk(w,h);Object.assign(F,{pose,key,at:clock});const c=c2d(F.cv);c.clearRect(0,0,w,h);
@@ -3147,7 +3305,7 @@ function drawStory(){
 /* =====================================================================
    13. MAIN LOOP
    ===================================================================== */
-let screen='title',game=newGame(),newBest=false,last=0,acc=0;
+let screen=ownLook?'title':'create',game=newGame(),newBest=false,last=0,acc=0;
 function dress(){paintLevel();paintLayers();Art.sky=paintSky(VW,LOOK);}       // paints the level that was just loaded
 function setScreen(s){screen=s;Snd.duck(s==='pause'?.25:1);sfx('tap');last=0;}
 function begin(n=levelNo){
@@ -3178,10 +3336,13 @@ function frame(now){
 }
 
 // draw every pose of Yeetus up front, so nothing hitches mid-game
+function drawPoses(){
 for(const f of[1,2,3]){for(const c of[false,true])for(let w=0;w<4;w++){for(let i=0;i<8;i++)if(i>>1===w)for(const h of[0,1])heroFrame('run',i,c,h,false,w,f);
   for(const i of[0,1])for(const b of[false,true])heroFrame('idle',i,c,0,b,w,f);
   heroFrame('jump',0,c,1,false,w,f);heroFrame('fall',0,c,1,false,w,f);heroFrame('fall',0,c,2,false,w,f);heroFrame('hurt',0,c,0,false,w,f);heroFrame('slam',0,c,2,false,w,f);if(!c)heroFrame('wall',0,c,1,false,w,f);}
 for(let w=0;w<4;w++)heroFrame('throw',0,false,0,false,w,f);}
+}
+if(ownLook)drawPoses();                            // on the very first launch: once the look is chosen
 function paintLayers(){
   const c=LOOK.clouds;
   Art.layers=[
