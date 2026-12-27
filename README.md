@@ -11,7 +11,7 @@ An original retro pixel art platformer for iPhone Safari. The whole game is one 
 | `sw.js` | Keeps a copy of the game on the phone for offline play |
 | `test/`, `runs/` | Playwright test scripts and recorded winning runs |
 
-The home screen is a map: tap an island to walk there, tap PLAY (or the island again) to start. Each level has a `map` entry with its place and landmarks; section 13 of the script draws them.
+The home screen is a map: tap a level to walk there, tap PLAY (or the level again) to start. Each level has a `map` entry with its place and landmarks; section 13 of the script draws them.
 
 The opening story plays before the first level and can be replayed with the Story button on the map. Its scenes are in section 12 of the script.
 
