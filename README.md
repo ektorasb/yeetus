@@ -13,6 +13,8 @@ An original retro pixel art platformer for iPhone Safari. The whole game is one 
 
 On the very first launch the player creates Yeetus: male or female, hair, hat or no hat, beard, skin and eyes. The choice is made once and kept with the progress. The lists of choices are in section 3 of the script, the screen in section 11.
 
-The opening story plays before the first level and can be replayed with the Story button on the title screen. Its scenes are in section 12 of the script, cut to the bars of the villain's theme (`BOSS_SONG`, section 7).
+The home screen is a map: tap a level to walk there, tap PLAY (or the level again) to start. Each level has a `map` entry with its place and landmarks; section 13 of the script draws them.
 
-Progress is stored on the phone only. The Backup button on the title screen gives a code to move it elsewhere.
+The opening story plays before the first level and can be replayed with the Story button on the map. Its scenes are in section 12 of the script, cut to the bars of the villain's theme (`BOSS_SONG`, section 7).
+
+Progress is stored on the phone only. The Backup button on the map gives a code to move it elsewhere.

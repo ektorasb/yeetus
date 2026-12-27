@@ -2,7 +2,7 @@
 const {open}=require('./lib'),fs=require('fs');(async()=>{const w=+process.argv[2]||844,h=+process.argv[3]||390;const{b,c,p}=await open({w,h,d:2});
 const cdp=await c.newCDPSession(p),rec=JSON.parse(fs.readFileSync(`/tmp/rec${process.argv[4]||0}.json`));
 await p.evaluate(()=>{[0,1,2,3,4,5,6,7,8].forEach(i=>{if(i<best.length-1)best[i]=999});__f(3)});const lv=+process.argv[4]||0;const tapRow=async k=>{const q=await p.evaluate(k=>{const m=menuRows()[k],X=m.x*view.scale+view.left,Y=m.y*view.scale+view.top;return view.rot?{x:innerWidth-Y,y:X}:{x:X,y:Y}},k);await p.touchscreen.tap(q.x,q.y)};
-await tapRow('level'+lv);await p.evaluate(()=>__f(1));
+await tapRow('level'+lv);if(await p.evaluate(()=>screen==='title')){await p.evaluate(()=>__f(150));await tapRow('play');}await p.evaluate(()=>__f(1));
 const pos=await p.evaluate(()=>{const b=buttons(),o={};for(const k in b){const X=b[k].x*view.scale+view.left,Y=b[k].y*view.scale+view.top;o[k]=view.rot?{x:innerWidth-Y,y:X}:{x:X,y:Y}}return o});
 let prev=0,n=0;const names=['left','right','jump','yeet'];const shots=[];
 const flush=async()=>{if(n){await p.evaluate(n=>__f(n),n);n=0}};
