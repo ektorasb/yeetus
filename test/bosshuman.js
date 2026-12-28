@@ -25,11 +25,11 @@ const res=await p.evaluate(async([N,form,delay,miss])=>{QUIET=true;loadLevel(3);
      else{const g=G.ents.filter(e=>e.gem&&e.st==='idle'&&(Math.abs(e.x+7-b.x)>46)&&e.y+14>A.floor-4).sort((p,q)=>Math.abs(p.x-hx)-Math.abs(q.x-hx))[0];
        if(g){const d=g.x+7-hx;if(Math.abs(d)>13)go=Math.sign(d);else if(h.dir!==Math.sign(d)&&Math.abs(d)>4)go=Math.sign(d);else if(h.near>=0&&wait--<=0){yeet=true;wait=10}}
        else if(Math.abs(b.x-hx)<100)go=hx<b.x?(hx>A.x0+30?-1:0):(hx<A.x1-30?1:0);}
-    }else if(b.spikes<0||!onF){ // climb the nearer shaft, wait on the pillar, slam
+    }else if(b.spikes<0||!onF){ // climb the nearer shaft, wait on the pillar, jump on its head
      const L=Math.abs(hx-A.l)<Math.abs(hx-A.r)||hx<A.l,px=L?A.l-16:A.r+16,wx=L?A.x0+16:A.x1,top=A.floor-112,on=h.ground&&h.y+24<=top+1,s=L?-1:1;
      if(on||(h.y+24<top+2&&Math.abs(hx-px)<90)){const hd=b.x+b.dir*13;
        if(on){if(Math.abs(hd-px)<72&&b.st!=='rain'){go=Math.sign(hd-hx);if(Math.abs(hx-px)>8)hold(.12)}else go=Math.abs(hx-px)>4?Math.sign(px-hx):0}
-       else{go=Math.abs(hd-hx)>5?Math.sign(hd-hx):0;if(Math.abs(hd-hx)<17&&!jump&&h.vy>-60)jump=true}}
+       else{go=Math.abs(hd-hx)>5?Math.sign(hd-hx):0;}}
      else{const inS=L?hx<A.l-32:hx>A.r+32;if(!inS)go=s;
        else if(h.ground){go=side;hold(.3)}
        else if(h.slide){side=-h.slide;if(wait--<=0){hold(.28);wait=5+r()*8|0}go=h.slide}

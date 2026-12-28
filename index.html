@@ -102,16 +102,6 @@ const PHYS = {
   WALL_JUMP_Y: 306,
   WALL_LOCK: 0.24,        // steering back is ignored this long, so one wall alone gains no height
 
-  // --- slam: in the air, letting go of jump turns it into a button that drives Yeetus straight down
-  SLAM_ON: true,
-  SLAM_HANG: 0.07,        // short stop in mid-air before the drop
-  SLAM_SPEED: 470,
-  SLAM_ACCEL: 5200,
-  SLAM_MIN: 14,           // px of air needed below
-  SLAM_REACH: 3,          // px: hits enemies this far to each side
-  SLAM_BOUNCE: 200,       // small hop after a hit
-  SLAM_LATE: 0.05,        // over an enemy or a box the slam works until this long before touching it
-
   // --- grabbing and yeeting
   REACH: 15,              // px in front of Yeetus
   GRAB_BUFFER: 0.14,
@@ -161,8 +151,11 @@ const PHYS = {
   GUST_KEEP: 0.7,         // seconds he keeps most of that speed after leaving the wind
   SHIP_RATE: 1.1,         // how fast ships go back and forth
   ROLL_SPEED: 122,        // a Barrelkin that has seen him
-  SWOOP_WARN: 0.5,        // a Kitefin shakes this long before it dives
-  SWOOP_TIME: 1.15,
+  GUST_CENTER: 4,         // how firmly a stream of wind draws him to its middle, where the shards are
+  SWOOP_WARN: 0.8,        // a Kitefin turns red and shakes this long before it dives
+  SWOOP_TIME: 1.3,        // the whole dive...
+  SWOOP_BITE: 0.6,        // ...and the part of it that hurts. At all other times a kite is harmless
+  SWOOP_REST: 1.8,        // seconds until it may dive again
 
   // --- world
   DRUM: 470,              // launch speed of a sky drum: about 8 tiles high
@@ -177,7 +170,7 @@ const PHYS = {
   CRUMBLE_RETURN: 2.6,
 
   // --- boxes
-  BOX_SIDE: 5,            // px: boxes are hit this far to each side of Yeetus, from below and by a slam
+  BOX_SIDE: 5,            // px: boxes are hit this far to each side of Yeetus, from below
   BOX_HEAD: 8,            // px: from below, the hat hits, not only the head
   BOX_THROW: 3,           // px: flying crates and enemies hit boxes this far around them
   BOX_COINS: 3,           // coins in a coin box
@@ -325,12 +318,13 @@ const LEVELS = [{
       '          ||||',
       '          ||||'] },
 
-    { name: 'Crumble run', width: 48, top: 9, move: 7,
+    { name: 'Crumble run', width: 48, top: 8, move: 7,
       hints: ['KEEP MOVING'],
       map: [
+      '                                            $',
       '                   o              o',
       '              o         c      o    o  o',
-      '         o        %%%  ####  M            c $',
+      '         o        %%%  ####  M            c',
       ' c K i       %%%                       #########',
       '######  %%%                            #########'] },
 
@@ -410,10 +404,10 @@ const LEVELS = [{
       '             o                 o',
       '            o o     o         o o   o',
       '                                      m',
-      '                    m',
+      '                    m                      $',
       '',
       '                       c  d  c',
-      ' K c                   ######             $',
+      ' K c                   ######',
       '######                                 #######',
       '          d      d               d',
       '         ===    ===             ==='] },
@@ -802,7 +796,7 @@ const LEVELS = [{
       '#######################'] },
 
     { name: 'First ferry', width: 52, top: 7,
-      hints: ['SHIPS COME AND GO. WAIT FOR ONE'],
+      hints: ['SHIPS COME AND GO. WAIT FOR ONE', 'RED KITES BITE. LAND ON TOP'],
       ships: [{ w: 6, move: 10 }, { w: 6, move: 11, at: .5 }],
       map: [
       '',
@@ -813,7 +807,7 @@ const LEVELS = [{
       '                 ?             $',
       '',
       '            o  o     o     o     o  o',
-      '  K c i                                      s  c',
+      '  K i  i                                     s  c',
       '########V                V                 #########',
       '########                                   #########'] },
 
@@ -823,8 +817,8 @@ const LEVELS = [{
       '',
       '',
       '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
-      '         >>>>>o>>>>>>o>>>>>>o>>>>>>o>>>>',
       '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
+      '         >>>>>o>>>>>>o>>>>>>o>>>>>>o>>>>',
       '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
       '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
       '                             ||',
@@ -985,8 +979,8 @@ const LEVELS = [{
       hints: ['UP FIRST, THEN ACROSS'],
       map: [
       '             >>>>>>>>>>>>>>>>>',
-      '            |>>>o>>>>>o>>>>o>>',
-      '            ||>>>>>>>>>>>>>>>>',
+      '            |>>>>>>>>>>>>>>>>>',
+      '            ||>>>>>>o>>>o>>>o>',
       '            ||>>>>>>>>>>>>>>>>',
       '            ||>>>>>>>>>>>>>>>>',
       '            ||',
@@ -1013,9 +1007,9 @@ const LEVELS = [{
       ships: [{ w: 14, move: 7, rate: .8 }],
       map: [
       '',
+      '',
+      '',
       '                   ?$',
-      '',
-      '',
       '',
       '                           o   o',
       '              o  o',
@@ -1101,8 +1095,8 @@ const LEVELS = [{
       map: [
       '',
       '             >>>>>>>>>>>>>',
-      '            |>>>>o>>>>>o>>',
-      '            ||>>>>>>>>>>>>      $$',
+      '            |>>>>>>>>>>>>>',
+      '            ||>>>>>>>o>>o>      $$',
       '            ||>>>>>>>>>>>>',
       '            ||>>>>>>>>>>>>            k',
       '            ||',
@@ -1179,12 +1173,12 @@ const LEVELS = [{
       '        @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@',
       '',
       '',
+      '',
+      '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
       '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
       '      >>>>>>>o>>>>>>>o>>>>>>o>>>>>>>>>',
+      '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>          $',
       '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
-      '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
-      '                                                $',
-      '',
       '',
       '  K i',
       '########^^^^^^^^^^^^^^^^^^^^^^^^^^^^          c  s',
@@ -1226,7 +1220,7 @@ const LEVELS = [{
       '#########@@                           @@',
       '#########@@                           @@',
       '         @@>>>>>>>>>>>>>>             @@',
-      '         @@>>>>>>o>>>>>>>             @@',
+      '         @@>>>>>>>>>>>>o>             @@',
       '         @@>>>>>>>>>>>>>>             @@',
       '         @@                           @@',
       '         @@                           @@',
@@ -1305,9 +1299,9 @@ const LEVELS = [{
       '                       ?                   $$',
       '',
       '',
-      '             o     o         o        o',
+      '                             o        o',
       '',
-      '',
+      '             o     o',
       '                                                o',
       '                                          r',
       '',
@@ -1351,13 +1345,13 @@ const LEVELS = [{
     { name: 'Cannon wind', width: 56, top: 4,
       hints: ['LAST STOP BEFORE THE CAPTAIN'],
       map: [
+      '',
+      '',
+      '         >>>>>>>>>>>>>>>>>>>>>>>',
       '         >>>>>>>>>>>>>>>>>>>>>>>',
       '         >>>>>>o>>>>>o>>>>>o>>>>',
       '         >>>>>>>>>>>>>>>>>>>>>>>',
       '         >>>>>>>>>>>>>>>>>>>>>>>',
-      '         >>>>>>>>>>>>>>>>>>>>>>>',
-      '                      ||',
-      '                      ||',
       '                      ||',
       '  K c i               ||            B@@@@',
       '                      ||            B   @    s',
@@ -1644,7 +1638,6 @@ function heroFrame(pose,phase,carry,hair,blink,wave=0,form=2){
     cloak=[-.93,.36,14];tail=[-1,-.05,11];
   }else if(pose==='jump'){feet=[[12,G0-2],[20,G0-7]];arms=[[9,25],[23,20]];lean=2;cloak=[-.42,.9,14];tail=[-.6,.8,9];}
   else if(pose==='fall'){feet=[[11,G0-5],[20,G0-3]];arms=[[7,19],[26,19]];lean=1;cloak=[-.86,-.5,14];tail=[-.6,-.8,10];}
-  else if(pose==='slam'){feet=[[14,G0-1],[19,G0-2]];arms=[[8,13],[25,13]];lean=1;cloak=[-.3,-.95,15];tail=[-.3,-.95,11];}
   else if(pose==='wall'){feet=[[15,G0-2],[20,G0-8]];arms=[[21,14],[21,22]];lean=-2;cloak=[-.38,.92,14];tail=[-.6,-.75,9];}
   else if(pose==='hurt'){feet=[[10,G0-5],[22,G0-4]];arms=[[6,21],[26,22]];lean=-1;cloak=[-.5,.85,12];tail=[-.8,-.55,8];}
   else if(pose==='throw'){feet=[[9,G0-2],[22,G0-2]];arms=[[24,25],[30,21]];lean=4;cloak=[-.95,.1,14];tail=[-1,-.3,11];}
@@ -1853,7 +1846,7 @@ function buildLevel(){
       else if(ch==='e'){add('jar',14,14,{st:'walk',dir:-1,foe:1});add('ember',7,7,{st:'gone'});}
       else if(ch==='d')add('drum',26,10,{t:9});
       else if(ch==='W')add('plate',44,4,{});
-      else if(ch==='o'){totals.shards++;add('shard',10,12,{});}
+      else if(ch==='o'){totals.shards++;add('shard',10,12,{});const w=tiles[ty*LW+tx-1];if(w===TILE.GUSTR||w===TILE.GUSTL)tiles[ty*LW+tx]=w;}      // no hole in the wind
       else if(ch==='I')add('idol',12,14,{n:totals.idols++});
       else if(ch==='K')add('fire',16,28,{});
       else if(ch==='S')add('seal',24,24,{y:by-20,hy:by-20});
@@ -1892,7 +1885,7 @@ loadLevel(0);
 function newGame(form=1){                 // form: the one Yeetus starts the level in
   const s=BASE.start,G={t:0,time:0,tiles:BASE.tiles.slice(),ents:BASE.ents.map(e=>({...e})),
     hero:{x:s.x,y:s.y,w:10,h:24,vx:0,vy:0,dir:1,ground:false,coyote:0,jbuf:0,ybuf:0,cut:false,held:-1,ride:-1,
-      safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,slam:0,slamT:0,slamOk:false,pow:0,orbT:0,abuf:0,glide:0,air:0,blow:0,gustT:0,pa:false,pj:false,py:false,idle:0},
+      safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,pow:0,orbT:0,abuf:0,glide:0,air:0,blow:0,gustT:0,pa:false,pj:false,py:false,idle:0},
     orbs:[],cp:{x:s.x,y:s.y},lit:{},crumble:{},plate:{},door:{},shards:0,idols:[0,0,0],yeets:0,coins:0,loot:[],toss:[],
     mode:'play',mt:0,stop:0,shake:0,slow:0,
     gift:LEVEL.chapter>1,                   // the golem's piece of the cloak: gliding, and energy balls in a stream
@@ -2019,22 +2012,18 @@ function stepHero(G,inp,dt){
   // --- walls
   h.lock=Math.max(0,h.lock-dt);h.wCoy-=dt;h.wStick-=dt;
   let ax=h.lock>0&&want===h.wSide?0:want,side=0;
-  if(P.WALL_ON&&!g&&!h.slam&&h.held<0&&!h.wind&&!stunned&&h.lock<=0&&!floorNear(G,h,12)){    // hands must be free
+  if(P.WALL_ON&&!g&&h.held<0&&!h.wind&&!stunned&&h.lock<=0&&!floorNear(G,h,12)){    // hands must be free
     if(want&&wallBeside(G,h,want)){side=want;h.wStick=P.WALL_STICK;}
     else if(h.slide&&h.wStick>0&&wallBeside(G,h,h.slide)){side=h.slide;ax=0;}
     if(side){h.wCoy=P.WALL_COYOTE;h.wSide=side;}
   }
   h.slide=side&&h.vy>0?side:0;
-  // --- slam
-  h.slamOk=!g&&!stunned&&canSlam(G,h,want);
-  if(jp&&h.slamOk){h.slam=1;h.slamT=P.SLAM_HANG;h.jbuf=0;h.cut=false;sfx('dive');}
-  if(h.slam){ax=0;h.vx=0;}
   // --- glide: jump still held while falling, hands free
   h.gustT-=dt;
   const cx=Math.floor((h.x+h.w/2)/T),gust=tileAt(G,cx,Math.floor((h.y+12)/T));h.blow=gust===TILE.GUSTR?1:gust===TILE.GUSTL?-1:G.boss&&G.boss.gale||0;
   if(g||h.slide||h.wind)h.air=P.GLIDE_TIME;
   {const was=h.glide;
-    h.glide=G.gift&&P.GLIDE_ON&&inp.jump&&!g&&!h.slam&&!h.slide&&!h.wind&&h.held<0&&!stunned&&(h.air>0||h.blow)&&(was?h.vy>-90:h.vy>P.GLIDE_FROM)?1:0;
+    h.glide=G.gift&&P.GLIDE_ON&&inp.jump&&!g&&!h.slide&&!h.wind&&h.held<0&&!stunned&&(h.air>0||h.blow)&&(was?h.vy>-90:h.vy>P.GLIDE_FROM)?1:0;
     if(h.glide&&!was)sfx('glide');}
   const riding=h.glide&&h.blow;if(riding)h.gustT=P.GUST_KEEP;
   if(h.jbuf>0&&h.coyote<=0&&!g&&h.wCoy>0&&h.vy>-70){
@@ -2043,7 +2032,7 @@ function stepHero(G,inp,dt){
     ax=0;burst(x,h.y+h.h-6,5,[C.s4,C.cream],55,-10);sfx('kick');
   }
   if(riding){h.vx=approach(h.vx,h.blow*P.GUST_RIDE*(ax===-h.blow?P.GUST_AGAINST:1),P.GUST_ACCEL*dt);h.dir=h.blow;}
-  else if(h.gustT>0&&!g&&h.lock<=0&&Math.abs(h.vx)>P.RUN_SPEED&&ax!==-Math.sign(h.vx)&&!h.slam)h.vx=approach(h.vx,0,(ax?90:420)*dt);        // still carried by the wind he left
+  else if(h.gustT>0&&!g&&h.lock<=0&&Math.abs(h.vx)>P.RUN_SPEED&&ax!==-Math.sign(h.vx))h.vx=approach(h.vx,0,(ax?90:420)*dt);        // still carried by the wind he left
   else if(ax){
     h.dir=ax;
     const turn=h.vx*ax<0;
@@ -2060,26 +2049,23 @@ function stepHero(G,inp,dt){
   let gr=h.vy<0?(h.cut&&!inp.jump?P.GRAVITY_CUT:P.GRAVITY_UP):P.GRAVITY_DOWN;
   if(inp.jump&&Math.abs(h.vy)<P.HANG_SPEED&&!g)gr*=P.HANG_GRAVITY;
   const mid=tileAt(G,Math.floor((h.x+h.w/2)/T),Math.floor((h.y+h.h-4)/T));
-  if(mid===TILE.WIND){h.vy=approach(h.vy,-P.WIND_SPEED,P.WIND_LIFT*dt);h.cut=false;h.wind=true;h.slam=0;}
+  if(mid===TILE.WIND){h.vy=approach(h.vy,-P.WIND_SPEED,P.WIND_LIFT*dt);h.cut=false;h.wind=true;}
   else{h.wind=false;
-    if(h.slam){h.slamT-=dt;h.vy=h.slamT>0?0:approach(Math.max(0,h.vy),P.SLAM_SPEED,P.SLAM_ACCEL*dt);}
-    else if(h.slide){                                    // friction: ease into the slow slide
+    if(h.slide){                                    // friction: ease into the slow slide
       h.vy=h.vy>P.WALL_SLIDE?approach(h.vy,P.WALL_SLIDE,P.WALL_BRAKE*dt):Math.min(P.WALL_SLIDE,h.vy+gr*dt);h.cut=false;h.dir=h.slide;h.top=h.y;
       if(G.t-(h.slideT||-1)>.13){h.slideT=G.t;sfx('scrape');dust(h.slide>0?h.x+h.w:h.x,h.y+6,1);}
-    }else if(riding){h.vy=approach(h.vy,-6,P.GUST_ACCEL*dt);h.air=Math.max(h.air,P.GLIDE_TIME*.6);}
+    }else if(riding){const m=streamAt(G,cx,Math.floor((h.y+12)/T));h.vy=approach(h.vy,m?Math.max(-60,Math.min(60,(m-h.y-12)*P.GUST_CENTER)):-6,P.GUST_ACCEL*dt);h.air=Math.max(h.air,P.GLIDE_TIME*.6);}
     else if(h.glide&&h.vy>P.GLIDE_FALL-1){h.vy=approach(h.vy,P.GLIDE_FALL,P.GLIDE_BRAKE*dt);h.air-=dt;}
     else h.vy=Math.min(P.MAX_FALL,h.vy+gr*dt);}
-  if(h.blow&&!riding&&!h.slide&&!h.slam&&!stunned)moveX(G,h,h.blow*P.GUST_PUSH*dt);
+  if(h.blow&&!riding&&!h.slide&&!stunned)moveX(G,h,h.blow*P.GUST_PUSH*dt);
   if(h.vy<0)headBox(G);
   // --- move
   if(moveX(G,h,h.vx*dt,h.pow>0?1:P.LEDGE_NUDGE))h.vx=0;
-  const fell=h.vy;let hit=moveY(G,h,h.vy*dt,P.CORNER_NUDGE);
-  if(h.slam&&(slamFoes(G)||slamFloor(G,hit===1)))hit=0;      // bounced off what it broke
+  const fell=h.vy,hit=moveY(G,h,h.vy*dt,P.CORNER_NUDGE);
   h.ground=hit===1;
   h.top=g?h.y:Math.min(h.top,h.y);              // highest point of this jump, for the landing sound
   if(hit===1){
-    if(h.slam){h.slam=0;h.landT=.12;G.shake=3;for(const s of[-1,1])burst(h.x+h.w/2+s*7,h.y+h.h-2,5,[C.s4,C.cream],75,-15);sfx('slam');}
-    else if(!g&&fell>120){h.landT=.12;dust(h.x+h.w/2,h.y+h.h,fell>260?5:3);sfx(h.y-h.top>80?'thud':'land');}
+    if(!g&&fell>120){h.landT=.12;dust(h.x+h.w/2,h.y+h.h,fell>260?5:3);sfx(h.y-h.top>80?'thud':'land');}
     h.vy=0;h.cut=false;
     // crumbling slabs under the feet
     const ty=Math.floor((h.y+h.h+1)/T);
@@ -2095,14 +2081,14 @@ function stepHero(G,inp,dt){
   h.idle=ax||!h.ground?0:h.idle+dt;
   // --- grab or yeet
   h.near=h.held<0?findGrab(G):-1;
-  if(h.ybuf>0&&!stunned&&!h.slam){
+  if(h.ybuf>0&&!stunned){
     if(h.held>=0){h.ybuf=0;yeet(G);}
     else if(h.near>=0&&h.throwT<=0){
       const e=G.ents[h.near];h.ybuf=0;h.held=e.id;e.st='held';e.lift=0;e.sx=e.x;e.sy=e.y;h.near=-1;sfx(e.foe?'grabFoe':'grab');
     }
   }
   if(h.held>=0)carry(G,dt);
-  if((h.abuf>0||(G.gift&&h.pow>0&&inp.ability))&&!stunned&&!h.slam&&h.form===3)useAbility(G);
+  if((h.abuf>0||(G.gift&&h.pow>0&&inp.ability))&&!stunned&&h.form===3)useAbility(G);
   // --- thorns, falling out of the sky
   const y1=h.y+h.h;
   for(let tx=Math.floor((h.x+1)/T);tx<=Math.floor((h.x+h.w-1)/T);tx++){
@@ -2111,47 +2097,6 @@ function stepHero(G,inp,dt){
   if(h.y>LH*T+24)leave(G,!dropForm(G));
 }
 
-/* Would a jump press slam right now? Not when it should jump instead: just off a ledge, on or about to reach
-   a wall, or about to land. The button on screen shows the same answer. */
-function canSlam(G,h,want){
-  const P=PHYS,B=P.JUMP_BUFFER-P.STEP;
-  if(!P.SLAM_ON||h.slam||h.wind||h.coyote-P.STEP>0||h.wCoy>0||floorNear(G,h,P.SLAM_MIN))return false;
-  if(P.WALL_ON&&h.held<0)for(const s of[want,Math.abs(h.vx)>40?Math.sign(h.vx):0])if(s)
-    for(let d=0,far=Math.max(2,h.vx*s*B);d<far+8;d+=8)if(wallBeside(G,{x:h.x+s*Math.min(d,far),y:h.y,w:h.w,h:h.h},s))return false;
-  if(h.vy<=0)return true;
-  const gap=slamTarget(G,h);if(gap>=0)return gap>h.vy*P.SLAM_LATE;
-  const drop=Math.min(P.MAX_FALL*B,h.vy*B+P.GRAVITY_DOWN*B*B/2),go=h.vx*B,feet=h.y+h.h;
-  for(const x of[h.x,h.x+go])for(let d=0;d<drop+T;d+=T)if(floorNear(G,{x,y:h.y,w:h.w,h:h.h},Math.min(d,drop)))return false;
-  const path={x:Math.min(h.x,h.x+go),y:feet-2,w:h.w+Math.abs(go),h:drop+2};
-  return!G.ents.some(e=>(e.k==='mover'||e.k==='drum'||(e.k==='crate'&&e.st==='idle')||(e.foe&&e.st==='walk'))&&e.y+4>feet&&overlap(path,e));
-}
-/* Distance down to an enemy or box right below that a slam would hit first, or -1 */
-function slamTarget(G,h){
-  const q=PHYS.SLAM_REACH,feet=h.y+h.h;let gap=1e9;
-  for(const e of G.ents)if(e.foe&&(e.st==='stun'||(e.st==='walk'&&e.k!=='thorn'))&&e.y+4>feet&&e.x<h.x+h.w+q&&e.x+e.w>h.x-q)gap=Math.min(gap,Math.max(0,e.y-feet));
-  if(golemUp(G.boss))for(const e of Object.values(golemBoxes(G.boss)))if(e.y+4>feet&&e.x<h.x+h.w+q&&e.x+e.w>h.x-q)gap=Math.min(gap,Math.max(0,e.y-feet));
-  for(let ty=Math.floor(feet/T);ty<LH&&ty*T-feet<gap;ty++){
-    if(ty*T>=feet-6&&boxNear(G,h,PHYS.BOX_SIDE,ty)>=0)return Math.max(0,ty*T-feet);
-    let floor=false;
-    for(let tx=Math.floor(h.x/T);tx<=Math.floor((h.x+h.w-.01)/T);tx++)floor=floor||isSolid(tileAt(G,tx,ty))||isLedge(G,tx,ty);
-    if(floor)return-1;
-  }
-  return gap<1e9?gap:-1;
-}
-/* What a slam does to enemies under the feet (Thornheads keep their spikes) and to the floor */
-function slamFoes(G){
-  const h=G.hero,q=PHYS.SLAM_REACH,box={x:h.x-q,y:h.y+h.h-10,w:h.w+q*2,h:12};let hit=false;
-  for(const e of G.ents)if(e.foe&&(e.st==='stun'||(e.st==='walk'&&e.k!=='thorn'))&&overlap(box,e)){shatter(G,e);hit=true;}
-  if(G.boss&&slamGolem(G,box))hit=true;
-  if(hit)slamHop(G);return hit;
-}
-function slamFloor(G,landed){
-  const h=G.hero,feet=h.y+h.h,ty=Math.floor((feet+1)/T),by=Math.ceil((feet-6)/T);let hit=false;
-  if(landed)for(let tx=Math.floor(h.x/T);tx<=Math.floor((h.x+h.w-.01)/T);tx++)if(slamOn(G,tx,ty))hit=true;
-  if(!hit&&by*T<=feet+2)hit=breakBox(G,boxNear(G,h,PHYS.BOX_SIDE,by),by);      // a box beside the feet counts too
-  if(hit)slamHop(G);return hit;
-}
-function slamHop(G){const h=G.hero;h.slam=0;h.vy=-PHYS.SLAM_BOUNCE;h.cut=false;h.jbuf=0;h.jumpT=.12;h.ride=-1;G.stop=Math.max(G.stop,.07);G.shake=Math.max(G.shake,4);}
 /* A wall counts only if it covers both the shoulders and the knees */
 function wallBeside(G,h,s){
   const tx=Math.floor((s>0?h.x+h.w+1.5:h.x-1.5)/T);
@@ -2237,7 +2182,7 @@ function stepOrbs(G,dt){
 }
 function hurt(G,dir){
   const h=G.hero;if(h.safeT>0||G.mode!=='play')return;
-  const alive=dropForm(G);h.safeT=PHYS.SAFE_TIME;h.vx=-dir*PHYS.HURT_X;h.vy=-PHYS.HURT_Y;h.cut=false;h.slam=0;h.glide=0;h.gustT=0;h.ground=false;
+  const alive=dropForm(G);h.safeT=PHYS.SAFE_TIME;h.vx=-dir*PHYS.HURT_X;h.vy=-PHYS.HURT_Y;h.cut=false;h.glide=0;h.gustT=0;h.ground=false;
   if(h.held>=0){const e=G.ents[h.held];release(G,-dir*40,-90,e.foe?'stun':'idle');}
   G.stop=.07;G.shake=3;sfx('hurt');burst(h.x+5,h.y+8,8,[C.aqua,C.teal,C.cream],90,-40);
   if(!alive)leave(G,true);
@@ -2254,7 +2199,7 @@ function comeBack(G){
     Object.assign(G,{cp,t,time,yeets});backToFire(G,snap);     // lost to the boss: on from the fire
   }
   const h=G.hero,p=G.cp;
-  Object.assign(h,{x:p.x,y:p.y,top:p.y,vx:0,vy:0,ground:true,held:-1,ride:-1,slide:0,wCoy:0,lock:0,slam:0,glide:0,gustT:0,slamOk:false,safeT:PHYS.SAFE_TIME-.3,jbuf:0,ybuf:0,cut:false});
+  Object.assign(h,{x:p.x,y:p.y,top:p.y,vx:0,vy:0,ground:true,held:-1,ride:-1,slide:0,wCoy:0,lock:0,glide:0,gustT:0,safeT:PHYS.SAFE_TIME-.3,jbuf:0,ybuf:0,cut:false});
   G.mode='play';G.mt=0;sfx('back');
 }
 function vanish(e){e.st='gone';e.t=0;e.vx=e.vy=0;e.ride=-1;}
@@ -2279,6 +2224,11 @@ function breakBox(G,tx,ty){
   if(odd){G.loot.push({x:x-8,y:y-4,w:16,h:8,vx:0,vy:-PHYS.CHARM_RISE,hx:x-8,hy:y-4,t:0,hang:false});sfx('charm');}
   else{G.coins+=PHYS.BOX_COINS;tossCoins(G,x,y,PHYS.BOX_COINS);}
   return true;
+}
+/* The height of the middle of the side wind at this tile, 0 where there is none */
+function streamAt(G,tx,ty){
+  const k=tileAt(G,tx,ty);if(k!==TILE.GUSTR&&k!==TILE.GUSTL)return 0;
+  let a=ty,b=ty;while(tileAt(G,tx,a-1)===k)a--;while(tileAt(G,tx,b+1)===k)b++;return(a+b+1)*T/2;
 }
 /* The box in row ty closest to the middle of b, reaching `side` px past its edges: its column, or -1 */
 function boxNear(G,b,side,ty){
@@ -2328,9 +2278,6 @@ function breakWall(G,tx,ty){
   if(n){G.stop=.07;G.shake=5;sfx('wall');}return n>0;
 }
 
-/* A slam landed on this tile. Breaks what can be broken there; true when something broke. */
-function slamOn(G,tx,ty){return typeof breakBox==='function'&&breakBox(G,tx,ty);}
-
 function stepThings(G,dt){
   const h=G.hero,P=PHYS,play=G.mode==='play';
   for(const e of G.ents){
@@ -2342,7 +2289,7 @@ function stepThings(G,dt){
     case'gate':if(play&&G.lit[e.part]!==undefined&&G.t-G.lit[e.part]>.7&&h.ground&&Math.abs(h.x+5-e.x-24)<9&&h.y+h.h<=e.y+e.h+1){
       if(h.held>=0)release(G,0,0,G.ents[h.held].foe?'stun':'idle');G.mode='win';G.mt=0;sfx('win');}break;
     case'drum':if(play&&h.vy>=0&&overlap(h,e)){
-      h.vy=-P.DRUM;h.cut=false;h.slam=0;h.ground=false;h.coyote=0;h.jbuf=0;h.jumpT=.12;h.y=Math.min(h.y,e.y-h.h);e.t=0;sfx('drum');dust(e.x+13,e.y+2,5);}break;
+      h.vy=-P.DRUM;h.cut=false;h.ground=false;h.coyote=0;h.jbuf=0;h.jumpT=.12;h.y=Math.min(h.y,e.y-h.h);e.t=0;sfx('drum');dust(e.x+13,e.y+2,5);}break;
     case'ember':stepEmber(G,e,dt);break;
     case'crate':stepCrate(G,e,dt);break;
     case'urn':case'mask':case'thorn':case'jar':case'barrel':case'kite':stepFoe(G,e,dt);break;
@@ -2400,6 +2347,7 @@ function stepEmber(G,e,dt){
 }
 function puff(e){vanish(e);burst(e.x+3,e.y+3,6,[C.orange,C.gold,C.coral],55,-25);}
 
+const kiteBites=e=>e.act===2&&e.t<PHYS.SWOOP_TIME*PHYS.SWOOP_BITE;
 function stepFoe(G,e,dt){
   const h=G.hero,P=PHYS;
   if(e.st==='held')return;
@@ -2428,15 +2376,18 @@ function stepFoe(G,e,dt){
     const a=G.t*1.5+e.id,tx=e.hx+Math.sin(a)*26,ty=e.hy+Math.sin(a*2)*7;
     if(Math.abs(e.x-h.x)<150&&Math.floor(G.t*2.2)!==Math.floor((G.t-dt)*2.2))sfx('flap');
     e.dir=Math.cos(a)>0?1:-1;e.x+=(tx-e.x)*Math.min(1,dt*3);e.y+=(ty-e.y)*Math.min(1,dt*3);
-  }else if(e.k==='kite'){                         // hovers, shakes, dives through where Yeetus was, flies home
+  }else if(e.k==='kite'){                         // hovers, turns red and shakes, dives through the place where Yeetus stood, drifts home
     if(e.act===2){
       const u=Math.min(1,e.t/P.SWOOP_TIME);e.x=e.sx+(e.tx-e.sx)*2*u;e.y=e.sy+(e.ty-e.sy)*Math.sin(u*Math.PI);e.dir=Math.sign(e.tx-e.sx)||1;
-      if(u>=1){e.act=0;e.t=-.6;}
+      if(u>=1){e.act=0;e.t=0;}
+    }else if(e.act===3){                          // pushed aside
+      const k=Math.max(0,1-e.t/.5);e.x+=e.vx*k*dt;e.y-=45*k*dt;if(e.t>.5){e.act=0;e.t=0;e.vx=0;}
     }else{
       const a=G.t*1.3+e.id,tx=e.hx+Math.sin(a)*18,ty=e.hy+Math.sin(a*2)*6,far=Math.hypot(tx-e.x,ty-e.y),v=Math.min(1,95*dt/Math.max(1,far));
       if(e.act===1){if(e.t>P.SWOOP_WARN){e.act=2;e.t=0;e.sx=e.x;e.sy=e.y;sfx('swish');}}
       else{e.x+=(tx-e.x)*v;e.y+=(ty-e.y)*v;const d=h.x+5-e.x-8;if(Math.abs(d)>2)e.dir=Math.sign(d);
-        if(e.t>1.1&&far<14&&Math.abs(d)<118&&h.y-e.y>4&&h.y-e.y<120&&G.mode==='play'){e.act=1;e.t=0;e.tx=e.x+Math.max(-78,Math.min(78,d));e.ty=Math.min(h.y+6,e.y+112);sfx('kite');}}
+        // only at someone who stands: nobody can get out of the way in the middle of a jump or a glide
+        if(e.t>P.SWOOP_REST&&h.ground&&far<14&&Math.abs(d)<118&&h.y-e.y>4&&h.y-e.y<120&&G.mode==='play'){e.act=1;e.t=0;e.tx=e.x+Math.max(-78,Math.min(78,d));e.ty=Math.min(h.y+6,e.y+112);sfx('kite');}}
     }
   }else if(e.k==='jar'){                          // stays put, glows, then lobs an ember at Yeetus
     e.vy=Math.min(P.MAX_FALL,e.vy+P.THROW_GRAVITY*dt);if(moveY(G,e,e.vy*dt)===1)e.vy=0;
@@ -2466,8 +2417,16 @@ function stepFoe(G,e,dt){
     if(e.y>LH*T+30){vanish(e);return;}
   }
   // --- touching Yeetus
-  if(G.mode!=='play'||!overlap(h,e,-1))return;
-  const above=h.vy>0&&h.y+h.h-e.y<11;
+  if(G.mode!=='play')return;
+  const soft=e.k==='kite',feet=h.y+h.h,bite=soft&&kiteBites(e);
+  if(!overlap(h,soft?{x:e.x-2,y:e.y-6,w:e.w+4,h:e.h+6}:e,-1))return;
+  // a kite's weak side is its whole top, also when it comes up from below
+  const above=soft?feet<e.y+e.h+2&&(h.vy>-40||bite):h.vy>0&&feet-e.y<11;
+  if(soft&&!above&&!bite){                          // harmless now: it only gives way
+    if(e.act!==3&&overlap(h,e,-1)){e.act=3;e.t=0;e.vx=(Math.sign(e.x+8-h.x-5)||1)*90;sfx('flap');}
+    return;
+  }
+  if(soft&&!above&&!overlap(h,e,-1))return;
   if(above&&e.k!=='thorn'){
     e.st='stun';e.t=0;e.vx=0;e.vy=e.k==='mask'?0:-60;if(e.act)e.act=0;
     h.vy=-(h.pj?P.BOP_HELD:P.BOP);h.cut=h.pj;h.y=e.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;
@@ -2912,8 +2871,6 @@ const Snd=(()=>{
     jump:()=>{const v=vary();hiss({f:600,to:2200,dur:.12,vol:.2});tone({type:'pulse',f:215*v,to:470*v,dur:.12,vol:.17});},
     scrape:()=>hiss({f:1500*vary(),to:900,dur:.13,vol:.2}),
     kick:()=>{const v=vary();tone({type:'tri',f:170,to:90,dur:.06,vol:.45});hiss({f:800,to:2600,dur:.13,vol:.3});tone({type:'pulse',f:270*v,to:590*v,dur:.12,vol:.16});},
-    dive:()=>{hiss({f:900,to:3200,dur:.1,vol:.25});tone({type:'pulse',f:620,to:240,dur:.12,vol:.18});},
-    slam:()=>{hiss({kind:'lowpass',f:1300,to:150,dur:.2,vol:.7});tone({type:'tri',f:150,to:38,dur:.18,vol:.7});},
     land:()=>{hiss({f:520,to:240,dur:.08,vol:.32});tone({type:'tri',f:130,to:70,dur:.06,vol:.26});},
     thud:()=>{hiss({kind:'lowpass',f:900,to:200,dur:.16,vol:.5});tone({type:'tri',f:120,to:46,dur:.13,vol:.5});},
     grab:()=>{hiss({f:900,dur:.05,vol:.3});tone({type:'tri',f:190,to:150,dur:.05,vol:.35});tone({type:'thin',f:330,to:520,t:at(.05),dur:.07,vol:.2});},
@@ -3013,7 +2970,7 @@ const Snd=(()=>{
     blip:()=>tone({type:'thin',f:620*vary(),dur:.022,vol:.1}),
     blipLow:()=>tone({type:'tri',f:190*vary(),to:150,dur:.035,vol:.22})
   };
-  const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,dive:1.8,slam:0.8,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4,glide:1.09,kite:1.22,boot:0.96,capLaugh:0.72,capHit:0.65,fuse:2.43,tick:7.74,cannon:0.48,kaboom:0.55,blade:4.39,stuck:0.63,propeller:2.85,gale:0.5,blipCap:3.84};                          // loudness of each effect, set by measuring them against the music
+  const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4,glide:1.09,kite:1.22,boot:0.96,capLaugh:0.72,capHit:0.65,fuse:2.43,tick:7.74,cannon:0.48,kaboom:0.55,blade:4.39,stuck:0.63,propeller:2.85,gale:0.5,blipCap:3.84};                          // loudness of each effect, set by measuring them against the music
   const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25,roar:.6,golemHit:.3,gemBreak:.5,crumbleBig:1,kaboom:.3,capHit:.3,capLaugh:.5};     // music steps back for these
   /* iPhones silence web sound when the ringer switch is off. Asking for the "playback"
      kind of sound, plus a silent looping clip for older iOS, makes the game audible. */
@@ -3075,9 +3032,16 @@ const pen=x=>(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),
 {const rows=['....WWWWWWWW....','...wWWWWWWLLw...','..aaaaaaaaaaaa..','..wWWWWWWWWLLw..','.wWkkkkWkkkkLLw.','.wWkYYkWkYYkLLw.','.wWkYkkWkkYkLLw.','.wWWkkWWWkkWLLw.','.wWWWWWWWWWWLLw.','.wWkkkkkkkkkLLw.','.wWkYkYkYkYkLLw.','..aaaaaaaaaaaa..','..wWWWWWWWWLLw..','...wwwwwwwwww...'],K={w:C.wood0,W:C.wood1,L:C.wood2,a:'#3a5a7c',k:C.ink,Y:'#a8f4e8'};
 SPR.barrel=sprite(rows,K);SPR.barrelZ=sprite(rows.map((r,i)=>i===4?'.wWkWkWkWkWkLLw.':i===5?'.wWWkWWWWkWWLLw.':i===6?'.wWkWkWkWkWkLLw.':i===7?'.wWWWWWWWWWWLLw.':r),K);
 SPR.barrelRoll=(()=>{const c=mk(18,18),f=pen(c2d(c)),D=(R,k)=>{for(let j=-R;j<=R;j++){const q=Math.round(Math.sqrt(R*R+2-j*j));f(9-q,9+j,q*2,1,k);}};D(7,C.wood0);D(6,'#3a5a7c');D(5,C.wood1);f(4,8,10,1,C.wood0);f(8,4,1,10,C.wood0);f(5,5,3,3,C.wood2);f(10,10,3,2,C.wood2);return outline(c);})();
-SPR.kite=[0,1].map(z=>{const c=mk(22,20),f=pen(c2d(c));for(let j=0;j<18;j++){const q=j<7?2+j*1.25:Math.max(0,10-(j-7)*.95);f(11-q,1+j,q,1,j<7?'#ff6c50':'#d83c3c');f(11,1+j,q,1,j<7?'#ffd868':'#f4a834');}
-  f(10,1,1,17,'#8c2438');f(2,8,18,1,'#8c2438');if(z){for(const x of[5,13])for(const[a,b]of[[0,0],[2,0],[1,1],[0,2],[2,2]])f(x+a,4+b,1,1,C.ink);}else{f(4,4,5,4,C.ink);f(12,4,5,4,C.ink);f(5,5,2,2,'#fff6dc');f(13,5,2,2,'#fff6dc');}
-  f(6,10,9,3,C.ink);for(let i=0;i<4;i++)f(7+i*2,10,1,2,'#fff6dc');return outline(c);});}
+/* Kites: 0 calm, 1 dazed, 2 biting. Blue and sleepy is harmless, red with teeth is not; the bow on top is where to land */
+SPR.kite=[0,1,2].map(z=>{const c=mk(22,26),f=pen(c2d(c)),K=z===2?['#ff5c44','#cc2838','#ffc83c','#f08c2c','#7c1430']:['#5cd0dc','#2c8cb8','#fff0c8','#f0c890','#1c4c7c'];
+  for(let j=0;j<18;j++){const q=j<7?2+j*1.25:Math.max(0,10-(j-7)*.95);f(11-q,6+j,q,1,j<7?K[0]:K[1]);f(11,6+j,q,1,j<7?K[2]:K[3]);}
+  f(10,7,1,16,K[4]);f(2,13,18,1,K[4]);
+  f(4,1,5,5,'#ff9cc4');f(13,1,5,5,'#ff9cc4');f(4,1,5,2,'#ffd4e4');f(13,1,5,2,'#ffd4e4');f(6,3,3,3,'#d85c94');f(13,3,3,3,'#d85c94');f(9,2,4,5,C.gold);f(10,3,2,2,'#fffdf0');
+  if(z===1){for(const x of[5,13])for(const[a,b]of[[0,0],[2,0],[1,1],[0,2],[2,2]])f(x+a,9+b,1,1,C.ink);f(8,16,6,1,C.ink);}
+  else if(z===2){for(const[x,d]of[[4,1],[13,-1]]){f(x,9,5,4,C.ink);f(x+(d>0?2:1),10,2,2,'#fff6dc');f(x+(d>0?0:3),8,2,2,K[4]);}
+    f(4,14,14,6,C.ink);for(let i=0;i<5;i++){f(5+i*2.6,14,2,3-(i&1),'#ffffff');}for(let i=0;i<4;i++)f(6.4+i*2.6,18,1.6,2,'#ffffff');}
+  else{for(const x of[4,13]){f(x,10,5,3,C.ink);f(x+1,11,3,1,'#fff6dc');}f(9,16,4,1,C.ink);}
+  return outline(c);});}
 function paintSky(w,L){
   const cv=mk(w,VH),x=c2d(cv),bands=L.sky,stops=[0,28,54,80,104,128,152,178];
   const sx=Math.round(w*L.sun[0]),sy=L.sun[1],R=L.sun[2];
@@ -3485,7 +3449,7 @@ function drawShip(e,x,y,t){
 }
 function drawFoe(G,e,t,held){
   const cx=Math.round(e.x+e.w/2),bot=Math.round(e.y+e.h),dz=e.st!=='walk';
-  const s=e.k==='urn'?(dz?SPR.urnZ:SPR.urn):e.k==='mask'?(dz?SPR.maskZ:SPR.mask):e.k==='jar'?(dz?SPR.jarZ:SPR.jar):e.k==='barrel'?(dz?SPR.barrelZ:SPR.barrel):e.k==='kite'?SPR.kite[dz?1:0]:SPR.thorn;
+  const s=e.k==='urn'?(dz?SPR.urnZ:SPR.urn):e.k==='mask'?(dz?SPR.maskZ:SPR.mask):e.k==='jar'?(dz?SPR.jarZ:SPR.jar):e.k==='barrel'?(dz?SPR.barrelZ:SPR.barrel):e.k==='kite'?SPR.kite[dz?1:e.act===1||kiteBites(e)?2:0]:SPR.thorn;
   g.save();g.translate(cx,bot);
   if(e.st==='thrown'){g.translate(0,-e.h/2);g.rotate(Math.round(e.spin*2)/2*Math.sign(e.vx||1));g.drawImage(s,-s.width>>1,-s.height>>1);g.restore();return;}
   if(e.dir>0&&!dz)g.scale(-1,1);
@@ -3496,7 +3460,7 @@ function drawFoe(G,e,t,held){
   }else if(e.k==='kite'){                                                        // paper kite with a ribbon tail
     const warn=e.act===1&&!dz,dive=e.act===2&&!dz,sh=warn?Math.round(Math.sin(t*70)*1.5):0;
     if(!held)for(let i=0;i<11;i++){const u=i/10,X=dive?9+i*2.2:6+i*1.1+Math.sin(t*5-i*.7)*2*u,Y=dive?-8-i*1.1+Math.sin(t*12-i)*1.5:-2+i*1.5;rect(X-1+sh,Y-1,3,3,C.ink);rect(X+sh,Y,i%3?1:2,i%3?1:2,i%3?C.cream:'#2c6cc8');}
-    g.drawImage(s,-11+sh,-17);if(warn){rect(-1,-28,3,6,C.ink);rect(0,-27,1,3,C.red);rect(0,-23,1,1,C.red);}
+    g.drawImage(s,-11+sh,-22);if(warn){rect(-2,-35,5,11,C.ink);rect(-1,-34,3,5,C.red);rect(-1,-27,3,2,C.red);}
   }else if(e.k==='barrel'&&!dz&&e.rage>0&&e.rage<=1.02){                         // rolling
     const a=Math.floor(e.x/9)&3;g.translate(0,-8);g.rotate(a*Math.PI/2*(e.dir>0?-1:-1));g.drawImage(SPR.barrelRoll,-9,-9);
   }else if(e.k==='jar'){
@@ -3524,7 +3488,6 @@ function drawHero(G,t){
   const held=h.held>=0;let pose='idle',ph=0,hair=0;
   if(h.safeT>PHYS.SAFE_TIME-.25||G.mode==='out')pose='hurt';
   else if(h.throwT>0)pose='throw';
-  else if(h.slam){pose='slam';hair=2;}
   else if(h.slide){pose='wall';hair=1;}
   else if(h.glide){pose='fall';hair=2;}
   else if(!h.ground){pose=h.vy<20?'jump':'fall';hair=h.vy>60?2:1;}
@@ -3566,10 +3529,8 @@ function drawButtons(G){
   if(ui.touch){
     const put=(k,on,hot)=>{const q=b[k];g.globalAlpha=on?.85:hot?.75:.6;g.drawImage(disc(q.r,on?C.gold:hot?C.teal:C.night,on?C.cream:hot?C.aqua:C.s4),q.x-q.r,q.y-q.r+(on?1:0));g.globalAlpha=on||hot?1:.8;return on?C.ink:C.cream;};
     for(const[k,d]of[['left',-1],['right',1]]){const c=put(k,input[k]),q=b[k];for(let i=0;i<8;i++)rect(q.x+d*(6-i)-(d<0?0:1),q.y-i+(input[k]?1:0),2,i*2+1,c);}
-    const slam=G.mode==='play'&&(G.hero.slam>0||(G.hero.slamOk&&!input.jump));                 // in the air the jump button is the slam
-    let c=put('jump',input.jump,slam);const j=b.jump,dy=input.jump?1:0;
-    if(slam)for(let i=0;i<7;i++)rect(j.x-i,j.y+13-i+dy,i*2+1,1,input.jump?c:C.gold);else for(let i=0;i<7;i++)rect(j.x-i,j.y-13+i+dy,i*2+1,1,c);
-    g.drawImage(textSprite(slam?'SLAM':'JUMP',input.jump?'#fffbe6':slam?C.gold:C.cream),j.x-12,j.y-(slam?6:2)+dy);
+    const c=put('jump',input.jump),j=b.jump,dy=input.jump?1:0;for(let i=0;i<7;i++)rect(j.x-i,j.y-13+i+dy,i*2+1,1,c);
+    g.drawImage(textSprite('JUMP',input.jump?'#fffbe6':C.cream),j.x-12,j.y-2+dy);
     const hot=G.hero.near>=0||G.hero.held>=0;put('yeet',input.yeet,hot);const y=b.yeet;
     g.drawImage(textSprite('THROW',input.yeet?'#fffbe6':hot?C.gold:C.cream),y.x-15,y.y-4+(input.yeet?1:0));
     if(G.hero.form===3&&G.mode==='play'){                                 // only there in form 3
@@ -4989,14 +4950,14 @@ function drawMap(){
 
 /* =====================================================================
    14. THE CRYSTAL GOLEM   the boss at the end of chapter 1
-   Phase 1: a thrown crystal hits its heart. Phase 2: only its crown, so jump and throw. Phase 3: only a slam on its bare head,
+   Phase 1: a thrown crystal hits its heart. Phase 2: only its crown, so jump and throw. Phase 3: only a landing on its bare head,
    so climb a pillar first. GOLEM_PLAN is the order of its attacks in every phase, its numbers are in PHYS (GOLEM_* and below).
    A level part with `boss: 'golem'` and a Z in its map gets one. The fight needs a flat floor between two walls and two hanging
    pillars; buildLevel measures them into BASE.arena: floor, x0 and x1 (the walls), l and r (the pillars, seen from the middle).
    G.boss holds its state: st is what it is doing for t seconds. Talking happens in G.mode 'talk', see BOSS_TALK.
    ===================================================================== */
 const GOLEM_PLAN=[['rain','slam','slam'],['rain','charge','slam'],['charge','spikes','charge','slam','rain']];
-const GOLEM_HINTS=['THROW CRYSTALS AT ITS HEART','NOW ITS CROWN! JUMP AND THROW','CLIMB UP, THEN SLAM ITS HEAD'];
+const GOLEM_HINTS=['THROW CRYSTALS AT ITS HEART','NOW ITS CROWN! JUMP AND THROW','CLIMB UP, THEN JUMP ON ITS HEAD'];
 /* Hits left once phase n is over */
 const golemLeft=n=>(BASE.arena.kind==='captain'?PHYS.CAP_HITS:PHYS.GOLEM_HITS).slice(n).reduce((a,b)=>a+b,0);
 const newBoss=()=>({kind:BASE.arena.kind,balls:[],gale:0,galeT:0,side:1,vents:false,from:0,to:0,fly:0,next:0,x:BASE.arena.x,y:BASE.arena.floor,dir:-1,st:'sleep',t:0,phase:1,hp:golemLeft(0),n:0,inv:0,flash:0,shut:false,step:0,arm:0,combo:0,aim:0,waves:[],drops:[],spikes:-1,hint:'',hintT:0,told:{},still:0,calm:false,piece:-1});
@@ -5138,11 +5099,11 @@ function stepDrop(G,e,dt){
   if(golemUp(G.boss)&&overlap(e,golemBoxes(G.boss).body)){shatter(G,e);return;}
   if(moveY(G,e,e.vy*dt)===1){e.vy=0;e.st='idle';e.t=0;e.hx=e.x;e.hy=e.y;G.shake=Math.max(G.shake,2);dust(e.x+7,e.y+14,3);sfx('gemLand');}
 }
-/* Yeetus against the golem: from above he bounces off, from the side it hurts */
+/* Yeetus against the golem: from the side it hurts, from above he bounces off, and from phase 2 on a landing on the head is a hit */
 function touchGolem(G,b){
-  const h=G.hero;if(!golemUp(b)||h.slam)return;const q=golemBoxes(b),on=overlap(h,q.head,-3)?q.head:overlap(h,q.body,-3)?q.body:null;if(!on)return;
+  const h=G.hero;if(!golemUp(b))return;const q=golemBoxes(b),hit=b.phase>1&&h.vy>0&&overlap(h,q.head,3)&&h.y+h.h-q.head.y<16,on=hit||overlap(h,q.head,-3)?q.head:overlap(h,q.body,-3)?q.body:null;if(!on)return;
   if(h.vy>0&&h.y+h.h-on.y<16){
-    h.vy=-(h.pj?PHYS.BOP_HELD:PHYS.BOP);h.cut=h.pj;h.y=on.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;h.ride=-1;sfx('deflect');burst(h.x+5,on.y,5,[ROCK[4],C.aqua],70,-10);
+    h.vy=-(h.pj?PHYS.BOP_HELD:PHYS.BOP);h.cut=h.pj;h.y=on.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;h.ride=-1;if(hit)hitGolem(G);else{sfx('deflect');burst(h.x+5,on.y,5,[ROCK[4],C.aqua],70,-10);}
   }else if(golemMean(b))hurt(G,Math.sign(b.x-h.x-5)||1);
 }
 /* Something thrown reached the golem. True: it is used up */
@@ -5158,12 +5119,6 @@ function orbAtGolem(G,o){
   const b=G.boss;if(!golemUp(b))return false;const q=golemBoxes(b);if(!overlap(o,q.body,2)&&!overlap(o,q.head,2))return false;
   const cap=b.kind==='captain';if((b.phase===3&&!(cap&&b.st==='dizzy'))||b.inv>0)return true;
   const was=Math.ceil(b.hp-1e-6);b.hp-=1/(cap?PHYS.CAP_ORB:PHYS.GOLEM_ORB);b.flash=.08;if(Math.ceil(b.hp-1e-6)<was){b.hp=was;(cap?hitCaptain:hitGolem)(G);}return true;
-}
-/* box: what is under Yeetus's feet in a slam. True: he hit it and bounces off */
-function slamGolem(G,box){
-  const b=G.boss;if(!golemUp(b))return false;const q=golemBoxes(b),head=overlap(box,q.head);if(!head&&!overlap(box,q.body))return false;
-  if(b.kind==='captain'){if(captainOpen(b)&&b.st!=='break')hitCaptain(G);else deflect(G,G.hero.x+5,box.y+box.h);return true;}
-  if(head&&b.phase>1)hitGolem(G);else deflect(G,G.hero.x+5,box.y+box.h);return true;
 }
 function deflect(G,x,y){sfx('deflect');burst(x,y,6,[ROCK[4],C.cream,C.aqua],100,-30);}
 function hitGolem(G){
@@ -5483,7 +5438,7 @@ function bandCard(s,t,from,to,cols){
    15. CAPTAIN SKARL   the boss at the end of chapter 2
    Phase 1: kegs land on the deck with a burning fuse, pick one up and throw it back. Phase 2: the captain flies a small boat and
    two winds blow up from the deck, so ride one, glide over and come down on the captain's hat. Phase 3: a gale blows across the deck
-   and the captain cuts kegs in half; only when the sword is stuck in a wall after a charge does a slam or a keg count.
+   and the captain cuts kegs in half; only when the sword is stuck in a wall after a charge does a landing or a keg count.
    Shares its beginning, the talking scenes, the bar and the restart rule with the golem (section 14), where the names of the
    shared states come from: sleep, rise, roar, idle, dizzy (sword stuck), hit, break, dead, heap (kneeling).
    CAPTAIN_PLAN is the order of attacks in every phase, the numbers are in PHYS (CAP_*, KEG_*, BALL_*, GALE_*).
@@ -5492,7 +5447,7 @@ const CAPTAIN_PLAN=[['toss','shoot','toss','charge'],[],['charge','toss','charge
 const CAPTAIN_HINTS=['GRAB A KEG AND THROW IT BACK','RIDE THE WIND, LAND ON THE HAT','SWORD STUCK? HIT THE CAPTAIN'];
 /* Where the captain can be touched */
 function captainBoxes(b){const low=b.st==='dizzy'?7:b.st==='charge'?12:0;return{body:{x:b.x-11,y:b.y-42+low,w:22,h:42-low},head:{x:b.x-14,y:b.y-56+low,w:28,h:18}};}
-const captainOpen=b=>b.phase===2||b.st==='dizzy';                       // can a slam or a landing hurt the captain now?
+const captainOpen=b=>b.phase===2||b.st==='dizzy';                       // can a landing hurt the captain now?
 
 function stepCaptain(G,b,dt){
   const P=PHYS,h=G.hero,A=BASE.arena,k=b.phase-1,hx=h.x+h.w/2,lo=A.x0+20,hi=A.x1-20,mid=(A.x0+A.x1)/2,at=s=>b.t>=s-1e-9&&b.t-dt<s-1e-9,go=st=>{b.st=st;b.t=0;};
@@ -5595,7 +5550,7 @@ function stepBalls(G,b,dt){
   if(b.balls.some(o=>o.end))b.balls=b.balls.filter(o=>!o.end);
 }
 function touchCaptain(G,b){
-  const h=G.hero;if(!golemUp(b)||h.slam||b.st==='leap'||b.st==='board'||b.st==='break')return;const q=captainBoxes(b),on=overlap(h,q.head,-2)?q.head:overlap(h,q.body,-2)?q.body:null;if(!on)return;
+  const h=G.hero;if(!golemUp(b)||b.st==='leap'||b.st==='board'||b.st==='break')return;const q=captainBoxes(b),on=overlap(h,q.head,-2)?q.head:overlap(h,q.body,-2)?q.body:null;if(!on)return;
   if(h.vy>0&&h.y+h.h-q.head.y<20){
     h.vy=-(h.pj?PHYS.BOP_HELD:PHYS.BOP);h.cut=h.pj;h.y=q.head.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;h.ride=-1;h.glide=0;
     if(captainOpen(b))hitCaptain(G);else{sfx('bop');burst(h.x+5,q.head.y,5,[C.cream,C.gold],70,-10);}
@@ -5763,7 +5718,7 @@ function frame(now){
 function drawPoses(){
 for(const f of[1,2,3]){for(const c of[false,true])for(let w=0;w<4;w++){for(let i=0;i<8;i++)if(i>>1===w)for(const h of[0,1])heroFrame('run',i,c,h,false,w,f);
   for(const i of[0,1])for(const b of[false,true])heroFrame('idle',i,c,0,b,w,f);
-  heroFrame('jump',0,c,1,false,w,f);heroFrame('fall',0,c,1,false,w,f);heroFrame('fall',0,c,2,false,w,f);heroFrame('hurt',0,c,0,false,w,f);heroFrame('slam',0,c,2,false,w,f);if(!c)heroFrame('wall',0,c,1,false,w,f);}
+  heroFrame('jump',0,c,1,false,w,f);heroFrame('fall',0,c,1,false,w,f);heroFrame('fall',0,c,2,false,w,f);heroFrame('hurt',0,c,0,false,w,f);if(!c)heroFrame('wall',0,c,1,false,w,f);}
 for(let w=0;w<4;w++)heroFrame('throw',0,false,0,false,w,f);}
 }
 if(ownLook)drawPoses();                            // on the very first launch: once the look is chosen

@@ -12,12 +12,12 @@ const res=await p.evaluate(async([N,form,delay,miss])=>{QUIET=true;loadLevel(7);
    for(const e of b.kegs)if(e.id!==h.held&&Math.abs(e.x+7-hx)<40&&(e.st==='drop'&&Math.abs(e.x+7-hx)<20||e.st==='idle'&&e.fuse<.9)&&!skip('k'+e.id+Math.round(b.n))){go=away(e.x+7);danger=true}
    if(b.phase!==2&&b.st!=='dizzy'&&b.st!=='charge'&&Math.abs(b.x-hx)<44){go=hx<b.x?-1:1;if((go<0?hx<A.x0+20:hx>A.x1-20)&&floor){go=-go;hop(.4)}danger=true}
    if(!danger){
-    if(b.phase===2){ // to the nearer wind, up, glide over, slam
+    if(b.phase===2){ // to the nearer wind, up, glide over, land
      const vs=ventsOf(A),v=[(vs[0]+vs[1]+1)*8,(vs[2]+vs[3]+1)*8].sort((p,q)=>Math.abs(p-hx)-Math.abs(q-hx))[0],d=b0.x-hx;
      if(held)yeet=n%8<2;
      else if(h.y+24<A.floor-150&&Math.abs(d)<190||gl>0&&h.y+24<b0.y-50){gl=1;go=Math.abs(d)>4?Math.sign(d):0;jump=Math.abs(d)>16;if(Math.abs(d)<=14&&h.glide)jump=false;}
      else{gl=0;if(Math.abs(v-hx)>7)go=Math.sign(v-hx);if(h.ground&&Math.abs(v-hx)<20)hop(.2)}
-    }else if(b.phase===3&&b.st==='dizzy'&&!held){const d=b.x-hx;if(Math.abs(d)>12)go=Math.sign(d);if(floor&&Math.abs(d)<66)hop(.4);if(!h.ground&&Math.abs(d)<16&&h.vy>-60&&!jump)jump=true;}
+    }else if(b.phase===3&&b.st==='dizzy'&&!held){const d=b.x-hx;if(Math.abs(d)>12)go=Math.sign(d);if(floor&&Math.abs(d)<66)hop(.4);}
     else if(held){const d=b.x-hx,want=80+off;if(b.phase===3&&b.st!=='dizzy'&&G.ents[h.held].fuse>1)go=0;else if(Math.abs(d)<want-26)go=d>0?-1:1;else if(Math.abs(d)>want+30)go=Math.sign(d);else if(h.dir!==Math.sign(d))go=Math.sign(d);else if(wait--<=0){yeet=true;wait=8}if(G.ents[h.held].fuse<.7&&n%6<2)yeet=true;}
     else if(b.phase===1){const g=G.ents.filter(e=>e.keg&&e.st==='idle'&&e.fuse>1.1&&Math.abs(e.x+7-b.x)>46).sort((p,q)=>Math.abs(p.x-hx)-Math.abs(q.x-hx))[0];
      if(g){const d=g.x+7-hx;if(Math.abs(d)>13)go=Math.sign(d);else if(h.dir!==Math.sign(d)&&Math.abs(d)>4)go=Math.sign(d);else if(h.near>=0&&wait--<=0){yeet=true;wait=10}}}

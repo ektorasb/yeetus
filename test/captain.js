@@ -6,9 +6,9 @@ console.log(JSON.stringify(await p.evaluate(()=>{QUIET=true;const o={},st=(G,n,i
  G=ready(1);G.boss.phase=2;G.boss.hp=4;st(G,300);const vents=G.tiles.filter((t,i)=>t!==BASE.tiles[i]).length;hurt(G,1);st(G,200);o.retry={vents,mode:G.mode,at:Math.round(G.hero.x-fire.x),hp:G.boss.hp,st:G.boss.st,ventsLeft:G.tiles.filter((t,i)=>t!==BASE.tiles[i]).length,kegs:G.ents.filter(e=>e.keg&&e.st!=='gone').length};
  enter(G);o.retry.talk=G.mode;st(G,240);o.retry.awake=G.boss.st;
  // a hit in each phase, and what must not count
- const set=(ph,s)=>{const G=ready(3);G.boss.phase=ph;G.boss.hp=golemLeft(ph-1);G.boss.st=s;G.boss.t=0;G.boss.y=A.floor;return G},slam=G=>{const q=golemBoxes(G.boss).head;Object.assign(G.hero,{x:q.x+9,y:q.y-60,vy:0,slam:1,slamT:0,ground:false});const hp=G.boss.hp;st(G,60);return hp-G.boss.hp},
+ const set=(ph,s)=>{const G=ready(3);G.boss.phase=ph;G.boss.hp=golemLeft(ph-1);G.boss.st=s;G.boss.t=0;G.boss.y=A.floor;return G},land=G=>{const q=golemBoxes(G.boss).head;Object.assign(G.hero,{x:q.x+9,y:q.y-60,vx:0,vy:0,ground:false});const hp=G.boss.hp;st(G,60);return hp-G.boss.hp},
   keg=G=>{const e=G.ents.find(e=>e.keg);Object.assign(e,{x:G.boss.x-60,y:A.floor-40,vx:250,vy:-40,st:'thrown',t:0,fuse:3});const hp=G.boss.hp;st(G,60);return hp-G.boss.hp};
- o.hits={keg1:keg(set(1,'idle')),slam1:slam(set(1,'idle')),keg3:keg(set(3,'idle')),keg3stuck:keg(set(3,'dizzy')),slam3:slam(set(3,'idle')),slam3stuck:slam(set(3,'dizzy'))};
+ o.hits={keg1:keg(set(1,'idle')),land1:land(set(1,'idle')),keg3:keg(set(3,'idle')),keg3stuck:keg(set(3,'dizzy')),land3:land(set(3,'idle')),land3stuck:land(set(3,'dizzy'))};
  // a burning keg in the hands hurts
  G=ready(2);{const e=G.ents.find(e=>e.keg);Object.assign(e,{x:G.hero.x,y:G.hero.y,st:'held',t:0,fuse:.2});G.hero.held=e.id;st(G,60);o.heldKeg={form:G.hero.form,held:G.hero.held,st:e.st}}
  // energy balls in a stream

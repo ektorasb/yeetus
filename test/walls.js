@@ -1,7 +1,7 @@
 // Wall slide speed, one wall gives no height, a shaft can be climbed, and old recorded runs replay unchanged with walls off
 const {open}=require('./lib'),fs=require('fs');(async()=>{const{b,p}=await open();const old=[0,1].map(i=>JSON.parse(fs.readFileSync(`/tmp/rec${i}.json`)));
 console.log(JSON.stringify(await p.evaluate(old=>{QUIET=true;const o={};
-PHYS.WALL_ON=PHYS.SLAM_ON=false;old.forEach((rec,i)=>{loadLevel(i);const G=newGame();for(const v of rec)for(let k=0;k<2;k++)stepGame(G,{l:v&1,r:!!(v&2),jump:!!(v&4),yeet:!!(v&8)});o['old'+i]=[G.mode,G.time.toFixed(2)]});PHYS.WALL_ON=PHYS.SLAM_ON=true;
+PHYS.WALL_ON=false;old.forEach((rec,i)=>{loadLevel(i);const G=newGame();for(const v of rec)for(let k=0;k<2;k++)stepGame(G,{l:v&1,r:!!(v&2),jump:!!(v&4),yeet:!!(v&8)});o['old'+i]=[G.mode,G.time.toFixed(2)]});PHYS.WALL_ON=true;
 // a shaft 5 tiles wide and 14 tall
 const W='@'.repeat(8)+'     '+'@'.repeat(8);LEVELS.push({name:'TEST',rows:20,sky:'dusk',moss:LEVELS[0].moss,parts:[{name:'x',width:40,top:0,hints:[],map:['','','','',...Array(13).fill('        @@@@     @@@@'),'        @@@@  P  @@@@','      ####################                    G']}]});
 LEVELS[LEVELS.length-1].parts[0].map=['','','',...Array(14).fill('        @@@@     @@@@'),'            P','#######################################'];loadLevel(LEVELS.length-1);
