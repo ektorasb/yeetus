@@ -127,13 +127,14 @@ const PHYS = {
   POWER_TIME: 10,         // seconds
   POWER_SPEED: 1.15,      // running speed while it is on
   POWER_JUMP: 1.06,       // jump take-off speed while it is on: 3.9 tiles, because 4 would get past puzzles
-  ORB_X: 235,             // energy balls: thrown forward and down, then they hop along the ground
-  ORB_Y: 90,
-  ORB_GRAVITY: 1000,
-  ORB_HOP: 172,           // about one tile high
-  ORB_MAX: 3,             // balls in the air at once
-  ORB_EVERY: 0.16,        // shortest time between two
-  ORB_FAR: 330,           // px from Yeetus where a ball fades
+  ORB_SPEED: 245,         // energy balls fly straight ahead...
+  ORB_SEE: 190,           // ...and bend towards an enemy this far in front of them,
+  ORB_STEEP: 1.5,         // if it is not too steep: px up or down for every px ahead
+  ORB_TURN: 7,            // how sharply they bend
+  ORB_STEP: 10,           // px: they glide up over an edge this high, so one step in the ground doesn't stop them
+  ORB_MAX: 3,             // chapter 1: balls in the air at once, then he has to wait
+  ORB_EVERY: 0.16,        // chapter 1: shortest time between two
+  ORB_FAR: 310,           // px from Yeetus where a ball fades
 
   // --- what the golem's piece of the cloak gives him: works in every level from chapter 2 on
   GLIDE_ON: true,         // hold jump while falling to glide
@@ -141,7 +142,7 @@ const PHYS = {
   GLIDE_FALL: 42,         // sinking speed
   GLIDE_BRAKE: 1500,      // how fast a fall is slowed to that speed
   GLIDE_FROM: 24,         // falling at least this fast before the cloak opens
-  ORB_STREAM: 0.085,      // seconds between two energy balls while ABILITY is held: no pause and no limit
+  ORB_QUICK: 0.03,        // energy balls: every press throws one, with no limit and no wait
 
   // --- side winds and ships (chapter 2)
   GUST_RIDE: 235,         // gliding in a side wind carries him this fast...
@@ -200,7 +201,7 @@ const PHYS = {
 
   // --- Captain Skarl. Lists hold one number for each of the three phases
   CAP_HITS: [3, 3, 2],
-  CAP_ORB: 22,            // energy balls that count as one hit
+  CAP_ORB: 12,            // energy balls that count as one hit
   CAP_REST: [0.5, 0, 0.4],           // seconds between two attacks
   CAP_WALK: [52, 0, 70],
   KEGS: [2, 1, 2],        // kegs in one throw
@@ -226,7 +227,7 @@ const PHYS = {
    2. LEVEL DATA
    LEVELS holds one entry per level. `look` names its colors and scenery (LOOKS, section 3). `map` is its place on the home screen (section 13). A level is a row of parts, joined left to right. `top` is the row of
    the first text line (row 0 is the top of the world, `rows` is its height).
-   Short lines are fine: the rest is sky. `chapter: 2` and up: Yeetus can glide and fires energy balls in a stream.
+   Short lines are fine: the rest is sky. `chapter: 2` and up: Yeetus can glide and throw energy balls without a limit.
 
      #  island ground (its rocky underside is added automatically)
      @  wall                B  cracked bricks: break with a yeet
@@ -1888,7 +1889,7 @@ function newGame(form=1){                 // form: the one Yeetus starts the lev
       safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,pow:0,orbT:0,abuf:0,glide:0,air:0,blow:0,gustT:0,pa:false,pj:false,py:false,idle:0},
     orbs:[],cp:{x:s.x,y:s.y},lit:{},crumble:{},plate:{},door:{},shards:0,idols:[0,0,0],yeets:0,coins:0,loot:[],toss:[],
     mode:'play',mt:0,stop:0,shake:0,slow:0,
-    gift:LEVEL.chapter>1,                   // the golem's piece of the cloak: gliding, and energy balls in a stream
+    gift:LEVEL.chapter>1,                   // the golem's piece of the cloak: gliding, and energy balls without a limit
     boss:null,talk:null,mighty:-1,met:false,snap:null};      // boss: section 14; met: he has talked to it; snap: how everything was at the fire in front of its hall
   if(BASE.arena){const p=BASE.arena.part;G.boss=newBoss();G.door[p]=1;for(const i of BASE.doors[p].list)G.tiles[i]=TILE.DOORWAY;}
   return G;
@@ -2088,7 +2089,7 @@ function stepHero(G,inp,dt){
     }
   }
   if(h.held>=0)carry(G,dt);
-  if((h.abuf>0||(G.gift&&h.pow>0&&inp.ability))&&!stunned&&h.form===3)useAbility(G);
+  if(h.abuf>0&&!stunned&&h.form===3)useAbility(G);
   // --- thorns, falling out of the sky
   const y1=h.y+h.h;
   for(let tx=Math.floor((h.x+1)/T);tx<=Math.floor((h.x+h.w-1)/T);tx++){
@@ -2149,7 +2150,8 @@ function evolveHero(G){
 function dropForm(G){if(G.hero.form<=1)return false;setForm(G,G.hero.form-1);return true;}
 /* The form he takes into the next level: a used ability is spent */
 const formAfter=h=>h.pow>0?2:h.form;
-/* ---- the ability of form 3: the first press switches it on, every press after that throws an energy ball. From chapter 2 on, holding the button fires without a pause ---- */
+/* ---- the ability of form 3: the first press switches it on, every press after that throws one energy ball.
+   Holding the button does nothing more. Chapter 1 allows three balls in the air; from chapter 2 on there is no limit ---- */
 function useAbility(G){
   const h=G.hero,P=PHYS;
   if(h.pow<=0){
@@ -2157,17 +2159,32 @@ function useAbility(G){
     burst(h.x+5,h.y+10,26,[C.aqua,C.cream,'#b57bff',C.gold],150,-30);return;
   }
   if(h.orbT>0||(!G.gift&&G.orbs.length>=P.ORB_MAX))return;            // the press is remembered for a moment
-  h.abuf=0;h.orbT=G.gift?P.ORB_STREAM:P.ORB_EVERY;const d=h.slide?-h.slide:h.dir,o={w:8,h:8,x:h.x+1,y:h.y+7,vx:d*P.ORB_X,vy:P.ORB_Y,t:0,ride:-1};
+  h.abuf=0;h.orbT=G.gift?P.ORB_QUICK:P.ORB_EVERY;const d=h.slide?-h.slide:h.dir,o={w:8,h:8,x:h.x+1,y:h.y+7,d,a:0,vx:d*P.ORB_SPEED,vy:0,t:0};
   if(boxFree(G,o.x+d*8,o.y,8,8))o.x+=d*8;
   G.orbs.push(o);if(h.held<0)h.throwT=Math.max(h.throwT,.12);sfx('orb');
 }
-/* Energy balls hop along the ground, knock out enemies and burst on walls. They leave seals, crates and bricks alone. */
+/* The enemy an energy ball bends to: the nearest one in front of it that it can see. Returns the angle to it, 0 (straight on) without one */
+function orbAim(G,o){
+  const P=PHYS,x=o.x+4,y=o.y+4;let near=P.ORB_SEE,a=0;
+  const look=e=>{
+    const dx=(e.x+e.w/2-x)*o.d,dy=e.y+e.h/2-y,far=Math.hypot(dx,dy);
+    if(dx<=0||far>=near||Math.abs(dy)>dx*P.ORB_STEEP+6)return;
+    for(let k=12;k<far-e.w/2;k+=12)if(isSolid(tileAt(G,Math.floor((x+dx*o.d*k/far)/T),Math.floor((y+dy*k/far)/T))))return;
+    near=far;a=Math.atan2(dy,dx);
+  };
+  for(const e of G.ents)if(e.foe&&e.st==='walk')look(e);
+  if(golemUp(G.boss))look(golemBoxes(G.boss).body);
+  return a;
+}
+/* Energy balls fly straight, bend towards enemies, knock them out and burst on walls. They leave seals, crates and bricks alone. */
 function stepOrbs(G,dt){
   if(!G.orbs.length)return;const P=PHYS;
   for(const o of G.orbs){
-    o.t+=dt;o.vy=Math.min(P.MAX_FALL,o.vy+P.ORB_GRAVITY*dt);
-    if(moveX(G,o,o.vx*dt))o.end=true;
-    else{const hit=moveY(G,o,o.vy*dt);if(hit===1)o.vy=-P.ORB_HOP;else if(hit===-1)o.vy=0;}
+    o.t+=dt;o.a=approach(o.a,orbAim(G,o),P.ORB_TURN*dt);o.vx=o.d*Math.cos(o.a)*P.ORB_SPEED;o.vy=Math.sin(o.a)*P.ORB_SPEED;
+    const x=o.x+o.vx*dt,y=o.y+o.vy*dt;
+    if(boxFree(G,x,y,8,8)){o.x=x;o.y=y;}
+    else if(boxFree(G,x,o.y,8,8)){o.x=x;o.a=0;}                  // skims along a floor or a ceiling
+    else{const up=Math.floor((o.y+7.9)/T)*T-8;if(o.y-up<=P.ORB_STEP&&boxFree(G,x,up,8,8)&&boxFree(G,o.x,up,8,8)){o.x=x;o.y=up;}else o.end=true;}
     if(!o.end)for(const e of G.ents){
       if(e.foe&&(e.st==='walk'||e.st==='stun')&&overlap(o,e,2)){shatter(G,e);G.stop=.04;G.shake=2;o.end=true;break;}
       if(e.k==='ember'&&e.st==='fly'&&overlap(o,e,2)){puff(e);o.end=true;break;}

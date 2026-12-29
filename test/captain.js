@@ -11,8 +11,8 @@ console.log(JSON.stringify(await p.evaluate(()=>{QUIET=true;const o={},st=(G,n,i
  o.hits={keg1:keg(set(1,'idle')),land1:land(set(1,'idle')),keg3:keg(set(3,'idle')),keg3stuck:keg(set(3,'dizzy')),land3:land(set(3,'idle')),land3stuck:land(set(3,'dizzy'))};
  // a burning keg in the hands hurts
  G=ready(2);{const e=G.ents.find(e=>e.keg);Object.assign(e,{x:G.hero.x,y:G.hero.y,st:'held',t:0,fuse:.2});G.hero.held=e.id;st(G,60);o.heldKeg={form:G.hero.form,held:G.hero.held,st:e.st}}
- // energy balls in a stream
- G=ready(3);G.boss.st='dizzy';G.hero.x=G.boss.x-90;G.hero.dir=1;n=0;const h0=G.boss.hp;st(G,2,{ability:1});while(G.boss.hp>h0-1&&n<1200){G.boss.t=0;G.hero.safeT=1;st(G,1,{ability:1});n++}o.orbs={sec:+(n/120).toFixed(2),hp:G.boss.hp};
+ // energy balls, six presses a second
+ G=ready(3);G.boss.st='dizzy';G.hero.x=G.boss.x-90;G.hero.dir=1;n=0;const h0=G.boss.hp;st(G,2,{ability:1});while(G.boss.hp>h0-1&&n<1200){G.boss.t=0;G.hero.safeT=1;st(G,1,{ability:n%20<6});n++}o.orbs={sec:+(n/120).toFixed(2),hp:G.boss.hp};
  const bad=[],r=rng(4);let cases=0;
  for(const[ph,at]of[[1,'toss'],[1,'shoot'],[1,'charge'],[2,'fly'],[3,'toss'],[3,'shoot'],[3,'charge']])for(const gale of ph===3?[0,1,-1]:[0])for(const gx of[A.x0+40,A.x,A.x1-40])for(let x=A.x0+12;x<A.x1-8;x+=30){
   if(ph!==2&&Math.abs(x-gx)<50)continue;const Q=ready(1),b=Q.boss;b.phase=ph;b.hp=golemLeft(ph-1);b.x=gx;Q.hero.x=x-5;b.st='idle';b.dir=Math.sign(x-gx)||1;st(Q,30);if(Q.mode!=='play')continue;
