@@ -127,10 +127,7 @@ const PHYS = {
   POWER_TIME: 10,         // seconds
   POWER_SPEED: 1.15,      // running speed while it is on
   POWER_JUMP: 1.06,       // jump take-off speed while it is on: 3.9 tiles, because 4 would get past puzzles
-  ORB_SPEED: 245,         // energy balls fly straight ahead...
-  ORB_SEE: 190,           // ...and bend towards an enemy this far in front of them,
-  ORB_STEEP: 1.5,         // if it is not too steep: px up or down for every px ahead
-  ORB_TURN: 7,            // how sharply they bend
+  ORB_SPEED: 245,         // energy balls fly straight ahead: they never drop and never turn towards an enemy
   ORB_STEP: 10,           // px: they glide up over an edge this high, so one step in the ground doesn't stop them
   ORB_MAX: 3,             // chapter 1: balls in the air at once, then he has to wait
   ORB_EVERY: 0.16,        // chapter 1: shortest time between two
@@ -2159,31 +2156,16 @@ function useAbility(G){
     burst(h.x+5,h.y+10,26,[C.aqua,C.cream,'#b57bff',C.gold],150,-30);return;
   }
   if(h.orbT>0||(!G.gift&&G.orbs.length>=P.ORB_MAX))return;            // the press is remembered for a moment
-  h.abuf=0;h.orbT=G.gift?P.ORB_QUICK:P.ORB_EVERY;const d=h.slide?-h.slide:h.dir,o={w:8,h:8,x:h.x+1,y:h.y+7,d,a:0,vx:d*P.ORB_SPEED,vy:0,t:0};
+  h.abuf=0;h.orbT=G.gift?P.ORB_QUICK:P.ORB_EVERY;const d=h.slide?-h.slide:h.dir,o={w:8,h:8,x:h.x+1,y:h.y+7,vx:d*P.ORB_SPEED,t:0};
   if(boxFree(G,o.x+d*8,o.y,8,8))o.x+=d*8;
   G.orbs.push(o);if(h.held<0)h.throwT=Math.max(h.throwT,.12);sfx('orb');
 }
-/* The enemy an energy ball bends to: the nearest one in front of it that it can see. Returns the angle to it, 0 (straight on) without one */
-function orbAim(G,o){
-  const P=PHYS,x=o.x+4,y=o.y+4;let near=P.ORB_SEE,a=0;
-  const look=e=>{
-    const dx=(e.x+e.w/2-x)*o.d,dy=e.y+e.h/2-y,far=Math.hypot(dx,dy);
-    if(dx<=0||far>=near||Math.abs(dy)>dx*P.ORB_STEEP+6)return;
-    for(let k=12;k<far-e.w/2;k+=12)if(isSolid(tileAt(G,Math.floor((x+dx*o.d*k/far)/T),Math.floor((y+dy*k/far)/T))))return;
-    near=far;a=Math.atan2(dy,dx);
-  };
-  for(const e of G.ents)if(e.foe&&e.st==='walk')look(e);
-  if(golemUp(G.boss))look(golemBoxes(G.boss).body);
-  return a;
-}
-/* Energy balls fly straight, bend towards enemies, knock them out and burst on walls. They leave seals, crates and bricks alone. */
+/* Energy balls fly straight ahead at the height they were thrown, knock out enemies and burst on walls. They leave seals, crates and bricks alone. */
 function stepOrbs(G,dt){
   if(!G.orbs.length)return;const P=PHYS;
   for(const o of G.orbs){
-    o.t+=dt;o.a=approach(o.a,orbAim(G,o),P.ORB_TURN*dt);o.vx=o.d*Math.cos(o.a)*P.ORB_SPEED;o.vy=Math.sin(o.a)*P.ORB_SPEED;
-    const x=o.x+o.vx*dt,y=o.y+o.vy*dt;
-    if(boxFree(G,x,y,8,8)){o.x=x;o.y=y;}
-    else if(boxFree(G,x,o.y,8,8)){o.x=x;o.a=0;}                  // skims along a floor or a ceiling
+    o.t+=dt;const x=o.x+o.vx*dt;
+    if(boxFree(G,x,o.y,8,8))o.x=x;
     else{const up=Math.floor((o.y+7.9)/T)*T-8;if(o.y-up<=P.ORB_STEP&&boxFree(G,x,up,8,8)&&boxFree(G,o.x,up,8,8)){o.x=x;o.y=up;}else o.end=true;}
     if(!o.end)for(const e of G.ents){
       if(e.foe&&(e.st==='walk'||e.st==='stun')&&overlap(o,e,2)){shatter(G,e);G.stop=.04;G.shake=2;o.end=true;break;}
@@ -2192,7 +2174,7 @@ function stepOrbs(G,dt){
     }
     if(!o.end&&G.boss&&orbAtGolem(G,o))o.end=true;
     if(o.end){burst(o.x+4,o.y+4,7,[C.aqua,C.cream,'#b57bff'],70,-20);if(Math.abs(o.x-G.hero.x)<260)sfx('orbHit');}
-    else if(o.y>LH*T+20||Math.abs(o.x-G.hero.x)>P.ORB_FAR)o.end=true;
+    else if(Math.abs(o.x-G.hero.x)>P.ORB_FAR)o.end=true;
     else if(!QUIET&&Math.random()<.16)bit(o.x+4,o.y+4,-o.vx*.1,0,.25,Math.random()<.5?C.aqua:'#b57bff',2,0);
   }
   if(G.orbs.some(o=>o.end))G.orbs=G.orbs.filter(o=>!o.end);
