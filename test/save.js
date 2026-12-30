@@ -16,11 +16,11 @@ await tap(p,'level1');ok('locked level does not start',(await st(p)).screen==='t
 await p.evaluate(()=>{record(0,50.25,5);record(0,60,2);});await p.reload();s=await st(p);
 ok('best time and idols survive a reload, worse run changes nothing',s.best[0]===50.25&&s.idols[0]===7);
 await tap(p,'play');s=await st(p);ok('PLAY goes on with level 2',s.screen==='play'&&s.levelNo===1);
-await p.reload();await tap(p,'backup');ok('backup window opens',(await st(p)).open);
+await p.reload();await tap(p,'settings');await tap(p,'backup');ok('backup window opens',(await st(p)).open);
 await p.touchscreen.tap(...Object.values(await p.locator('#backupCopy').evaluate(e=>{const r=e.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};})));await p.waitForTimeout(150);
 const code=await p.evaluate(()=>navigator.clipboard.readText());ok('copy by touch: '+code,/^YEET1-/.test(code));
 await p.locator('#backupClose').tap();ok('backup window closes',!(await st(p)).open);
-const c2=await seen(await b.newContext(phone)),n=await c2.newPage();await n.goto(url);await tap(n,'backup');
+const c2=await seen(await b.newContext(phone)),n=await c2.newPage();await n.goto(url);await tap(n,'settings');await tap(n,'backup');
 for(const bad of['','hello',code.slice(0,-1)+(code.endsWith('A')?'B':'A'),code.replace('-7','-3')]){await n.fill('#backupCode',bad);await n.locator('#backup button[type=submit]').tap();}
 ok('wrong codes are refused',(await st(n)).best[0]===0);
 await n.fill('#backupCode',' '+code.toLowerCase()+'\n');await n.locator('#backup button[type=submit]').tap();await n.reload();s=await st(n);

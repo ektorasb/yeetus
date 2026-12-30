@@ -56,7 +56,7 @@ body{position:fixed;inset:0}
      8. BACKDROP & TILES
      9. DRAWING
     10. INPUT & SCREEN
-    11. SAVED PROGRESS      best times, idols, Yeetus's form, backup code; and creating Yeetus on the first launch
+    11. SAVED PROGRESS      best times, idols, Yeetus's form, settings, backup code; and creating Yeetus on the first launch
     12. OPENING STORY       the cutscene and the villain's name
     13. LEVEL MAP           the home screen: a papyrus map with a dotted trail
     14. THE CRYSTAL GOLEM   the boss at the end of chapter 1, and its talking scenes
@@ -3094,9 +3094,12 @@ const Snd=(()=>{
   const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4,glide:1.09,kite:1.22,boot:0.96,capLaugh:0.72,capHit:0.65,fuse:2.43,tick:7.74,cannon:0.48,kaboom:0.55,blade:4.39,stuck:0.63,propeller:2.85,gale:0.5,blipCap:3.84};                          // loudness of each effect, set by measuring them against the music
   const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25,roar:.6,golemHit:.3,gemBreak:.5,crumbleBig:1,kaboom:.3,capHit:.3,capLaugh:.5};     // music steps back for these
   /* iPhones silence web sound when the ringer switch is off. Asking for the "playback"
-     kind of sound, plus a silent looping clip for older iOS, makes the game audible. */
+     kind of sound, plus a silent looping clip for older iOS, makes the game audible.
+     Both also stop music or a video from another app. So with the game's own music off it asks for "ambient"
+     sound instead, which mixes: the other app plays on, with the game's effects over it (then the ringer switch counts again). */
   function loud(){
-    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+    try{if(navigator.audioSession)navigator.audioSession.type=musicOn?'playback':'ambient';}catch(e){}
+    if(!musicOn){if(keep){keep.pause();keep.removeAttribute('src');keep.load();keep=null;}return;}
     if(!keep&&/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1){
       const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
       w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
@@ -3104,7 +3107,7 @@ const Snd=(()=>{
       let t='';b.forEach(c=>t+=String.fromCharCode(c));
       keep=document.createElement('audio');keep.src='data:audio/wav;base64,'+btoa(t);keep.loop=true;keep.setAttribute('playsinline','');keep.disableRemotePlayback=true;
     }
-    if(keep&&keep.paused&&(musicOn||fxOn)){const p=keep.play();if(p)p.catch(()=>{});}
+    if(keep&&keep.paused){const p=keep.play();if(p)p.catch(()=>{});}
   }
   function store(){try{localStorage.setItem('yeetus.music',musicOn?'on':'off');localStorage.setItem('yeetus.fx',fxOn?'on':'off');}catch(e){}}
   return{
@@ -3114,6 +3117,7 @@ const Snd=(()=>{
     unlock(gesture){
       if(document.hidden)return;
       if(gesture)loud();
+      if(!musicOn&&!fxOn)return;                 // nothing to play: leave the phone's sound alone
       if(ac&&ac.state!=='running'&&gesture&&++tries>4){try{ac.close();}catch(e){}ac=null;}      // stuck after a call: start over
       if(!ac){if(!gesture)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;tries=0;
         try{setup(new A());}catch(e){ac=null;return;}next=ac.currentTime+.15;pos=0;if(!timer)timer=setInterval(tick,45);}
@@ -3131,7 +3135,7 @@ const Snd=(()=>{
     toggle(k){
       if(k==='music'){musicOn=!musicOn;if(ac){music.gain.cancelScheduledValues(ac.currentTime);music.gain.setTargetAtTime(musicOn?level:0,ac.currentTime,.03);}}
       else fxOn=!fxOn;
-      store();if(keep&&!musicOn&&!fxOn)keep.pause();
+      store();if(musicOn||fxOn)this.unlock(true);else{loud();if(ac&&ac.state==='running'){const p=ac.suspend();if(p)p.catch(()=>{});}}
     },
     play(n){
       if(!ac||!fxOn||ac.state!=='running'||!FX[n])return;trim=VOLUME[n]||1;FX[n]();
@@ -3577,7 +3581,7 @@ function shipArt(w,n){
 let VW=480;                               // view width in pixels, follows the screen shape
 let buf=mk(VW,VH),g=buf.getContext('2d',{alpha:false});
 const cam={x:0,y:0,look:0,base:0,drop:0,climb:0};      // in units
-let ui={touch:false,safe:{l:0,r:0,t:0,b:0}},clock=0,shownHint=null,hintT=0;
+let ui={touch:false,safe:{l:0,r:0,t:0,b:0},size:1,swap:false},clock=0,shownHint=null,hintT=0;
 const wideU=()=>VW/Z,HIGH=VH/Z;                 // the view in units
 
 function moveCamera(G,dt,snap){
@@ -3615,7 +3619,7 @@ const lit=f=>{g.globalCompositeOperation='lighter';f();g.globalCompositeOperatio
 function glow(x,y,r,c,a){g.globalCompositeOperation='lighter';shine(x*U,y*U,r*U*1.7,c,a*2.1);g.globalCompositeOperation='source-over';}
 const sunRays=(()=>{const c=mk(640,640),x=c2d(c);x.translate(320,320);const r=rng(4);for(let i=0;i<15;i++){const a=i/15*6.283+r()*.25,w=.03+r()*.09,G=x.createRadialGradient(0,0,16,0,0,315);G.addColorStop(0,'rgba(255,250,215,.42)');G.addColorStop(.5,'rgba(255,245,200,.13)');G.addColorStop(1,'rgba(255,245,200,0)');x.fillStyle=G;x.beginPath();x.moveTo(0,0);x.arc(0,0,318,a-w,a+w);x.fill();}return c;})();
 const beam=(()=>{const c=mk(190,270),x=c2d(c);for(let y=0;y<270;y++){const q=x.createLinearGradient(114-y*.42,0,190-y*.42,0);q.addColorStop(0,'rgba(255,240,190,0)');q.addColorStop(.5,`rgba(255,240,190,${.2*(1-y/270)})`);q.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=q;x.fillRect(0,y,190,1);}return c;})();
-/* If the phone can't keep up, the costly light is left out: plain is set in frame() */
+/* If the phone can't keep up, or the player chose simple light effects, the costly light is left out: see watchSpeed() and SETTINGS */
 let plain=false;
 
 function paintSky(w,L){
@@ -3801,21 +3805,23 @@ function drawWing(h,X,Y,t){
 const btnCache=new Map();
 function disc(r,fill,rim){const key=r+fill+rim;let c=btnCache.get(key);if(c)return c;c=mk(r*2+1,r*2+1);const x=c2d(c);
   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const d=Math.hypot(i,j);if(d<=r+.2){x.fillStyle=d>r-1.6?rim:fill;x.fillRect(i+r,j+r,1,1);}}btnCache.set(key,c);return c;}
+const BUTTON_SIZES=[['SMALL',.85],['NORMAL',1],['LARGE',1.25]];
 function buttons(){                          // centre points; the touch zones are much larger
-  const s=ui.safe,b=VH-Math.round(Math.max(s.b*.6,5));
-  return{left:{x:s.l+34,y:b-36,r:26},right:{x:s.l+94,y:b-36,r:26},jump:{x:VW-s.r-35,y:b-40,r:30},yeet:{x:VW-s.r-98,y:b-30,r:26},ability:{x:VW-s.r-83,y:b-98,r:30},
+  const s=ui.safe,b=VH-Math.round(Math.max(s.b*.6,5)),z=BUTTON_SIZES[ui.size][1],
+    at=(right,dx,dy,r)=>({x:right?VW-s.r-Math.round(dx*z):s.l+Math.round(dx*z),y:b-Math.round(dy*z),r:Math.round(r*z)}),m=ui.swap;      // m: moving on the right, jumping on the left
+  return{left:at(m,m?94:34,36,26),right:at(m,m?34:94,36,26),jump:at(!m,35,40,30),yeet:at(!m,98,30,26),ability:at(!m,83,98,30),
     pause:{x:VW-s.r-21,y:s.t+20,r:12}};
 }
 function drawButtons(G){
   const b=buttons();
   if(ui.touch){
     const put=(k,on,hot)=>{const q=b[k];g.globalAlpha=on?.85:hot?.75:.6;g.drawImage(disc(q.r,on?C.gold:hot?C.teal:C.night,on?C.cream:hot?C.aqua:C.s4),q.x-q.r,q.y-q.r+(on?1:0));g.globalAlpha=on||hot?1:.8;return on?C.ink:C.cream;};
-    for(const[k,d]of[['left',-1],['right',1]]){const c=put(k,input[k]),q=b[k];for(let i=0;i<10;i++)rect(q.x+d*(8-i)-(d<0?0:1),q.y-i+(input[k]?1:0),2,i*2+1,c);}
+    for(const[k,d]of[['left',-1],['right',1]]){const c=put(k,input[k]),q=b[k],n=Math.round(10*BUTTON_SIZES[ui.size][1]);for(let i=0;i<n;i++)rect(q.x+d*(n-2-i)-(d<0?0:1),q.y-i+(input[k]?1:0),2,i*2+1,c);}
     const c=put('jump',input.jump),j=b.jump,dy=input.jump?1:0;for(let i=0;i<9;i++)rect(j.x-i,j.y-15+i+dy,i*2+1,1,c);
     g.drawImage(textSprite('JUMP',input.jump?'#fffbe6':C.cream),j.x-12,j.y-1+dy);
     const hot=G.hero.near>=0||G.hero.held>=0;put('yeet',input.yeet,hot);const y=b.yeet;
     g.drawImage(textSprite('THROW',input.yeet?'#fffbe6':hot?C.gold:C.cream),y.x-15,y.y-4+(input.yeet?1:0));
-    if(G.hero.form===3&&G.mode==='play'){                                 // only there in form 3
+    if(G.hero.form===3&&G.mode==='play'||screen==='settings'&&formOf.includes(3)){                                 // only there in form 3
       const q=b.ability,on=G.hero.pow>0,dy=input.ability?1:0,y=q.y+dy;put('ability',input.ability,true);
       if(on){const k=G.hero.pow/PHYS.POWER_TIME;for(let i=0;i<38;i++)if(i<k*38){const a=-Math.PI/2+i*Math.PI/19;rect(q.x-1+Math.cos(a)*(q.r-3),y-1+Math.sin(a)*(q.r-3),3,3,C.gold);}}
       const c=input.ability?C.ink:C.cream;rect(q.x-2,y-15,4,10,c);rect(q.x-5,y-12,10,4,c);rect(q.x-4,y-14,8,8,c);rect(q.x-2,y-12,2,2,C.aqua);
@@ -3823,6 +3829,7 @@ function drawButtons(G){
     }
     g.globalAlpha=1;
   }
+  if(screen==='settings')return;
   const p=b.pause;g.globalAlpha=.6;g.drawImage(disc(p.r,C.night,C.s4),p.x-p.r,p.y-p.r);g.globalAlpha=1;rect(p.x-4,p.y-5,3,10,C.cream);rect(p.x+2,p.y-5,3,10,C.cream);
 }
 function drawStatus(G){
@@ -3849,27 +3856,38 @@ function menuRows(){
   const x=VW/2,col=(y0,rows)=>Object.fromEntries(rows.map(([k,label],i)=>[k,{x,y:y0+i*29,w:132,label}]));
   if(screen==='title'){
     const rows={play:{x,y:VH-36,w:146,h:32,label:'PLAY',hot:1,big:1}},r=VW-ui.safe.r-10,y=ui.safe.t+22;
-    rows.backup={x:r-32,y,w:64,label:'BACKUP'};rows.story={x:r-97,y,w:56,label:'STORY'};
+    rows.settings={x:r-32,y,w:64,label:'SETTINGS'};rows.story={x:r-97,y,w:56,label:'STORY'};
     rows.page={x:r-164,y,w:70,label:'CHAPTER '+(chapterOf(trip.to)>1?1:2)};
     LEVELS.forEach((l,i)=>{if(!onPage(i))return;const q=spotAt(i);rows['level'+i]={x:q.x,y:q.y-14,w:75,h:70,spot:1};});
     return rows;
   }
-  if(screen==='pause')return col(86,[['resume','RESUME'],['music',Snd.music?'MUSIC: ON':'MUSIC: OFF'],['fx',Snd.fx?'EFFECTS: ON':'EFFECTS: OFF'],['restart','RESTART LEVEL'],['levels','ALL LEVELS']]);
+  if(screen==='pause')return col(100,[['resume','RESUME'],['settings','SETTINGS'],['restart','RESTART LEVEL'],['levels','ALL LEVELS']]);
+  if(screen==='settings'){
+    const on=q=>q?'ON':'OFF',rows=[['music','MUSIC',on(Snd.music)],['fx','SOUND EFFECTS',on(Snd.fx)],['size','BUTTON SIZE',BUTTON_SIZES[ui.size][0]],['swap','SWAP SIDES',on(ui.swap)],['light','LIGHT EFFECTS',plain?'SIMPLE':'FULL'],['backup','BACKUP CODE','OPEN']];
+    return{...Object.fromEntries(rows.map(([k,label,value],i)=>[k,{x,y:52+i*28,w:164,label,value}])),done:{x,y:234,w:146,h:32,label:'DONE',hot:1}};
+  }
   if(game.mode==='win'&&game.mt>2.6){const more=levelNo+1<LEVELS.length;
     return{[more?'next':'levels']:{x:x-58,y:216,w:108,label:more?'NEXT LEVEL':'ALL LEVELS',hot:1},restart:{x:x+58,y:216,w:108,label:'PLAY AGAIN'}};}
   return{};
 }
 function drawRows(){const m=menuRows();for(const k in m){const q=m[k],h=q.h||24;if(q.spot)continue;(screen==='title'?plaque:panel)(q.x-q.w/2,q.y-h/2,q.w,h);
-  if(q.big){const t=textSprite(q.label,C.gold);g.drawImage(t,Math.round(q.x-t.width),q.y-9,t.width*2,t.height*2);}else text(g,q.label,q.x,q.y-4,q.hot?C.gold:C.cream,.5);}}
+  if(q.value){const l=Math.round(q.x-q.w/2);text(g,q.label,l+9,q.y-4,C.cream);text(g,q.value,l+q.w-9,q.y-4,q.value==='OFF'?C.s4:C.gold,1);}
+  else if(q.big){const t=textSprite(q.label,C.gold);g.drawImage(t,Math.round(q.x-t.width),q.y-9,t.width*2,t.height*2);}else text(g,q.label,q.x,q.y-4,q.hot?C.gold:C.cream,.5);}}
 function choose(k){
   if(k==='resume')setScreen('play');else if(k==='music'||k==='fx'){Snd.toggle(k);sfx('tap');}
   else if(k==='levels'){game=newGame(startForm(levelNo));parts.length=0;moveCamera(game,0,true);trip.at=trip.to=levelNo;Snd.song(levelNo);setScreen('title');}
   else if(k==='next')begin(levelNo+1);else if(k==='play')enter(trip.to);else if(k==='story')startStory(-1);else if(k==='backup')openBackup();else if(k==='page')turnPage();
+  else if(k==='settings')openSettings();else if(k==='done')setScreen(settingsFrom);else if(k==='size'||k==='swap'||k==='light')changeSetting(k);
   else if(k.startsWith('level'))pickSpot(+k.slice(5));else begin(levelNo);
 }
 function drawPause(){
   g.globalAlpha=.6;rect(0,0,VW,VH,C.ink);g.globalAlpha=1;
   text(g,'PAUSED',VW/2,54,C.gold,.5);drawRows();
+}
+/* The settings lie over the map or the paused level. The real buttons are shown at both sides, so size and sides can be seen at once */
+function drawSettings(){
+  g.globalAlpha=.72;rect(0,0,VW,VH,C.ink);g.globalAlpha=1;
+  drawButtons(game);text(g,'SETTINGS',VW/2,20,C.gold,.5);drawRows();
 }
 function drawResults(G){
   const k=Math.min(1,(G.mt-1.9)*3);if(k<=0)return;
@@ -3888,16 +3906,17 @@ function wipe(k){                             // closing circle around Yeetus; k
 }
 function draw(){
   if(screen==='story'){drawStory();return;}
-  if(game.mode==='talk'&&(screen==='play'||screen==='pause')){drawTalk(game);return;}
+  if(game.mode==='talk'&&(screen==='play'||screen==='pause'||(screen==='settings'&&settingsFrom==='pause'))){drawTalk(game);return;}
   drawBack();
   if(screen==='create')drawCreator();
   else if(screen==='title')drawTitle();
+  else if(screen==='settings'&&settingsFrom==='title'){screen='title';drawMap(true);screen='settings';drawSettings();}
   else{
     drawWorld(game);drawAir();
-    if(game.mode!=='win'){drawStatus(game);if(game.boss)drawBossBar(game);drawButtons(game);if(game.boss)drawBossHint(game);}
+    if(game.mode!=='win'){drawStatus(game);if(game.boss)drawBossBar(game);if(screen!=='settings')drawButtons(game);if(game.boss)drawBossHint(game);}
     if(game.mode==='win')drawResults(game);
     if(game.mode==='out')wipe(Math.min(1,game.mt/.45));else if(game.mode==='play'&&game.mt<.35&&(game.t>.5||game.again))wipe(1-game.mt/.35);
-    if(screen==='pause')drawPause();
+    if(screen==='pause')drawPause();else if(screen==='settings')drawSettings();
   }
   pg.drawImage(buf,0,0,buf.width,buf.height,0,0,cv.width,cv.height);
 }
@@ -3942,8 +3961,9 @@ function zone(p,was,down){
   // the ability only starts with a fresh tap, never from a thumb that slides over it; a finger resting there keeps doing nothing else
   if(near&&(was==='ability'||(h.form===3&&(down||h.pow>0))))return'ability';
   if(near&&h.form===3&&was)return was;
-  if(p.x<VW*.44)return p.y>VH*.36?(p.x<(b.left.x+b.right.x)/2?'left':'right'):'';
-  if(p.x>VW*.56&&p.y>VH*.32){const d=q=>Math.hypot(p.x-q.x,p.y-q.y)-q.r;return d(b.jump)<=d(b.yeet)?'jump':'yeet';}
+  const side=ui.swap?VW-p.x:p.x;               // from the edge where the arrows are
+  if(side<VW*.44)return p.y>VH*.36?(p.x<(b.left.x+b.right.x)/2?'left':'right'):'';
+  if(side>VW*.56&&p.y>VH*.32){const d=q=>Math.hypot(p.x-q.x,p.y-q.y)-q.r;return d(b.jump)<=d(b.yeet)?'jump':'yeet';}
   return'';
 }
 function readInput(){
@@ -3994,6 +4014,7 @@ document.addEventListener('keydown',e=>{
   const go=e.code==='Space'||e.code==='Enter';
   if(screen==='story'){storyKey(e,go);return;}
   if(screen==='create'){creatorKey(e,go);return;}
+  if(screen==='settings'){if(go||e.code==='KeyP'||e.code==='Escape')choose('done');else if(e.code==='KeyM')choose('music');return;}
   if(e.code==='KeyP'||e.code==='Escape'){if(screen==='play'&&game.mode!=='win')setScreen('pause');else if(screen==='pause')setScreen('play');return;}
   if(e.code==='KeyM'){Snd.toggle('music');return;}
   if(screen==='title'){const n=/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:e.code==='ArrowLeft'||e.code==='ArrowDown'?trip.to-1:e.code==='ArrowRight'||e.code==='ArrowUp'?trip.to+1:-1;
@@ -4042,6 +4063,19 @@ function loadCode(code){
   m[2].slice(1).split('-').forEach((q,i)=>{const t=parseInt(q.slice(1),36)/1000;if(i<LEVELS.length&&t>0)record(i,t,+q[0]);});
   [...(m[3]||'')].forEach((f,i)=>{if(i<LEVELS.length)recordForm(i,Math.max(formOf[i],+f));});
   openMap();return true;
+}
+/* Settings of this phone: button size and sides, light effects ("" = the game decides, see watchSpeed). Music and sound effects are kept in section 7.
+   They are not part of the backup code, since another phone may need others. */
+let settingsFrom='title',light='';
+const keepSetting=(k,v)=>{try{localStorage.setItem('yeetus.'+k,v);}catch(e){}};
+try{const n=localStorage.getItem('yeetus.size'),i=BUTTON_SIZES.findIndex(q=>q[0]===n);if(i>=0)ui.size=i;
+  ui.swap=localStorage.getItem('yeetus.swap')==='on';light=localStorage.getItem('yeetus.light')||'';plain=light==='simple';}catch(e){}
+function openSettings(){settingsFrom=screen;setScreen('settings');}
+function changeSetting(k){
+  if(k==='size'){ui.size=(ui.size+1)%BUTTON_SIZES.length;keepSetting('size',BUTTON_SIZES[ui.size][0]);}
+  else if(k==='swap'){ui.swap=!ui.swap;keepSetting('swap',ui.swap?'on':'off');}
+  else{plain=!plain;light=plain?'simple':'full';keepSetting('light',light);}
+  held.clear();readInput();sfx('tap');
 }
 const byId=id=>document.getElementById(id),backupBox=byId('backup'),codeBox=byId('backupCode'),say=s=>{byId('backupNote').textContent=s;};
 function openBackup(){
@@ -5222,7 +5256,7 @@ function stepMap(dt){
   trip.dir=Math.sign(d);trip.at=Math.abs(d)<=dt*1.1?trip.to:trip.at+trip.dir*dt*1.1;
 }
 let mapPic=null,mapKey='';
-function drawMap(){
+function drawMap(behind){                    // behind: the settings lie over it, so its buttons are left out
   const key=[VW,ui.safe.l,ui.safe.r,chapterOf(trip.to),...LEVELS.map((l,i)=>+unlocked(i))].join();
   if(key!==mapKey){mapKey=key;mapPic=paintMap();}
   g.drawImage(mapPic,0,0);
@@ -5247,7 +5281,7 @@ function drawMap(){
   if(best[n]){                                                           // best time and idols of the chosen level, beside PLAY
     const m=menuRows().play,c=mapLabel(clockText(best[n]),mapInk);g.drawImage(c,m.x-m.w/2-c.width-8,m.y-4);
     for(let i=0;i<3;i++)g.drawImage(idolsOf[n]>>i&1?SPR.idol:SPR.idolOff,m.x+m.w/2+8+i*15,m.y-8);}
-  drawRows();
+  if(!behind)drawRows();
 }
 
 /* =====================================================================
@@ -5726,7 +5760,7 @@ function drawTalk(G){
     drawBubble(s,gl&&cap?'c':L.who,p[0],p[1],T.shown,T.t,/!/.test(s)&&gl,.42,side?[Math.max(ui.safe.l+4,p[0]-q.width-3),Math.max(barNow+2,p[1]-q.height+14)]:undefined);
   }
   const q=skipAt();g.globalAlpha=.85;panel(q.x-23,q.y-10,46,20);text(g,'SKIP',q.x,q.y-4,C.cream,.5);g.globalAlpha=1;
-  if(screen==='pause')drawPause();
+  if(screen==='pause')drawPause();else if(screen==='settings')drawSettings();
   g=main;pg.drawImage(over,0,0,VW,VH,0,0,cv.width,cv.height);
 }
 const BRASS=['#fffdf0','#fff0b8','#ffe08c','#fcc458','#f4a03c','#e8743c','#c84c3c','#541c34'];
@@ -6019,7 +6053,7 @@ function begin(n=levelNo){
 /* A phone that can't keep up for a while gets the scene without sunbeams, turning rays and dust in the air. Steady 30 is a phone saving power, that's no reason */
 const pace={n:0,slow:0,half:0};
 function watchSpeed(dt){
-  if(plain||screen!=='play')return;pace.n++;if(dt>.02&&dt<.1)pace.slow++;if(Math.abs(dt-1/30)<.003)pace.half++;
+  if(plain||light==='full'||screen!=='play')return;pace.n++;if(dt>.02&&dt<.1)pace.slow++;if(Math.abs(dt-1/30)<.003)pace.half++;
   if(pace.n>=240){if(pace.slow>60&&pace.half<200)plain=true;pace.n=pace.slow=pace.half=0;}
 }
 const won=G=>G.mode==='win'||(!!G.talk&&G.talk.k==='end');      // a beaten boss counts at once, not only after its last words

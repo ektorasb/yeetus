@@ -27,4 +27,6 @@ Both bosses have their own music (section 7). Captain Skarl's, "Throwdown" (`SKA
 
 The rules and the levels count in units, 16 to a tile. The drawing (sections 3, 8, 9 and on) counts in screen dots, 24 to a tile (`A`), and shows 270 dots, or 180 units, from top to bottom (`VH`, `HIGH`). `Z` = 1.5 turns one into the other, `inUnits` draws a piece in units. Yeetus is built from a skeleton with one pose per movement; the cloak and the scarf are cloth that moves by itself. `moveCamera` looks ahead, down in a fall and up in a climb. If a phone can't keep up, `watchSpeed` leaves out the sunbeams. `test/replay.js` makes a sheet of pictures from a recorded run, `test/talk.js` and `test/screens.js` of the talking scenes and menus, `test/sheet.js` of the story; `test/blind.js` lists landings that come into view late, `test/speed.js`, `test/slow.js` and `test/canvases.js` check time and memory.
 
-Progress is stored on the phone only. The Backup button on the map gives a code to move it elsewhere.
+Progress is stored on the phone only. Settings (on the map and in the pause menu) holds music, sound effects, button size, swapped sides, simple light effects and the backup code, which moves the progress elsewhere. The settings themselves stay on the phone. `test/settings.js` checks them.
+
+With the game's music off, the game asks the iPhone for sound that mixes, so music or a video from another app plays on; with it on, the game takes the sound for itself (`loud`, section 7). `test/othermusic.js` checks what is asked for.
