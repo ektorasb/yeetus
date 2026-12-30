@@ -1442,7 +1442,7 @@ const LEVELS = [{
 }, {
   name: 'COPPER LANES', chapter: 3, bpm: 120,
   rows: 36, look: 'clockStreets',
-  map: { x: 0.13, y: 130, land: 'lanes', river: -26, props: [['cog', -20, -12], ['lamp', 24, 4]] },
+  map: { x: 0.12, y: 132, land: 'lanes', props: [['cog', -26, -2], ['smalldial', 14, -9], ['smalldial', -14, -9]] },
   parts: [
     { name: 'Morning shift', width: 46, top: 15,
       hints: ['TAP AN ARROW TWICE TO DASH'],
@@ -1604,7 +1604,7 @@ const LEVELS = [{
 }, {
   name: 'THE STAMP WORKS', chapter: 3, bpm: 126,
   rows: 34, look: 'clockWorks',
-  map: { x: 0.35, y: 106, land: 'works', props: [['cog', -24, 2]] },
+  map: { x: 0.31, y: 110, land: 'works', props: [['stacks', 0, -23], ['cog', 19, -6]] },
   parts: [
     { name: 'Works entrance', width: 48, top: 10,
       hints: ['WAIT UNTIL THE PRESS GOES UP'],
@@ -1634,8 +1634,8 @@ const LEVELS = [{
       '         @@@@@@@@@@@@@@@@@@@@@@@@@@@',
       '         @@@@@@@@@@@@@@@@@@@@@@@@@@@',
       '         @@@@@@@@@@@@@@@@@@@@@@@@@@@',
-      '            T     T     T     T            o',
-      '                                          ====  $',
+      '            T     T     T     T            o        $',
+      '                                          ====',
       '',
       '                o     o     o     o',
       '    i  c                              s    b        s',
@@ -1789,7 +1789,7 @@ const LEVELS = [{
 }, {
   name: 'THE BOILER YARD', chapter: 3, bpm: 116,
   rows: 44, look: 'clockSteam',
-  map: { x: 0.61, y: 136, land: 'yard', river: 24, props: [] },
+  map: { x: 0.5, y: 138, land: 'yard', river: -23, props: [['steam', 4, -19], ['steam', -15, -15]] },
   parts: [
     { name: 'Hot air', width: 48, top: 26,
       hints: ['GLIDE ABOVE THE STEAM'],
@@ -1893,7 +1893,7 @@ const LEVELS = [{
       '',
       '',
       '',
-      '            $?$          o o   $o$',
+      '            $?$          o o   o o  $$',
       '                        =====  ====',
       '',
       '',
@@ -1981,7 +1981,7 @@ const LEVELS = [{
 }, {
   name: 'THE CUCKOO TOWERS', chapter: 3, bpm: 132,
   rows: 52, look: 'clockTowers',
-  map: { x: 0.84, y: 108, land: 'towers', river: 0, props: [] },
+  map: { x: 0.69, y: 112, land: 'towers', props: [['smalldial', 6, -11], ['smalldial', -19, -9], ['bird', 24, -34]] },
   parts: [
     { name: 'Stairs of time', width: 46, top: 36,
       hints: ['CLOCK HANDS LIFT YOU TOO'],
@@ -2104,8 +2104,8 @@ const LEVELS = [{
       '',
       '',
       '',
-      '                          o$$o',
-      '             $?$',
+      '',
+      '             $?$          o  o    $$',
       '                        ========',
       '',
       '',
@@ -2239,7 +2239,7 @@ const LEVELS = [{
 }, {
   name: 'THE GREAT CLOCK', chapter: 3, bpm: 138, clear: 'CHAPTER 3 CLEAR!',
   rows: 44, look: 'clockHeart',
-  map: { x: 0.5, y: 118, land: 'greatclock', props: [] },
+  map: { x: 0.88, y: 134, land: 'greatclock', props: [['bigdial', 0, -12], ['cog', 22, -6]] },
   parts: [
     { name: 'The clock door', width: 48, top: 22,
       hints: ['RING THE BELL WITH A THROW'],
@@ -2304,7 +2304,7 @@ const LEVELS = [{
       '                                      @@@@@@@@@@@@',
       '                                      @@@@@      @',
       '                                      @@@@@      @',
-      '   $?$                   o$o          @@@@@      @',
+      '   $?$            $      o o          @@@@@      @',
       '                         =====        @@@@@   I  @',
       '                                         B   ===',
       '                                         B  o',
@@ -3890,6 +3890,46 @@ const SONGS=[{                            // one tune per level
         'F5 1 A5 1 D6 2 E6 1 D6 1 A5 2|G5 1 A#5 1 D6 2 C6 1 A#5 1 G5 2|A5 1 G5 1 E5 1 C#5 1 E5 2 A5 2|D5 1 A5 1 D6 3 - 3').split('|'),
   chords:'D- C+ A#+ A+ D- F+ G- A+ D- C+ A#+ A+ D- G- A+ D-'.split(' '),
   bass:[0,0,-1,0,7,-1,12,-1]
+},{
+  bpm:LEVELS[8].bpm,clock:1,              // 120, chapter 3 from here on. Its machines move to the beat, so bpm is that of the level. A tin toy march, for the lanes
+  lead:('G5 1 - 1 E5 1 - 1 G5 1 A5 1 G5 2|E5 1 - 1 C5 1 - 1 E5 1 F5 1 E5 2|A5 1 - 1 F5 1 - 1 A5 1 C6 1 A5 2|G5 1 F5 1 D5 1 B4 1 D5 4|'+
+        'C6 1 - 1 A5 1 - 1 E5 1 A5 1 C6 2|A5 3 G5 1 F5 2 C5 2|D5 1 F5 1 A5 1 F5 1 D6 2 C6 2|B5 2 A5 1 B5 1 G5 4|'+
+        'E6 2 D6 1 C6 1 G5 2 E5 2|B5 2 A5 1 G5 1 E5 4|A5 1 B5 1 C6 2 A5 1 G5 1 F5 2|D5 1 G5 1 B5 1 D6 1 B5 2 G5 2|'+
+        'C6 1 - 1 A5 1 C6 1 F5 2 A5 2|B5 1 - 1 G5 1 B5 1 D5 2 G5 2|C6 1 B5 1 A5 1 G5 1 E5 1 D5 1 E5 1 G5 1|C5 3 G5 1 C6 2 - 2').split('|'),
+  chords:'C+ C+ F+ G+ A- F+ D- G+ C+ E- F+ G+ F+ G+ A- C+'.split(' '),
+  bass:[0,-1,7,-1,12,-1,7,-1],box:[0,2,1,2,3,2,1,2]
+},{
+  bpm:LEVELS[9].bpm,clock:1,              // stamping and shoving, for the works
+  lead:('D5 1 D5 1 - 1 F5 1 D5 1 - 1 A4 2|D5 1 D5 1 - 1 G5 1 F5 1 E5 1 D5 2|F5 1 F5 1 - 1 A#5 1 F5 1 - 1 D5 2|E5 2 C#5 1 E5 1 A5 4|'+
+        'A5 1 A5 1 - 1 D6 1 A5 1 - 1 F5 2|G5 1 G5 1 - 1 A#5 1 A5 1 G5 1 D5 2|A#5 2 A5 1 G5 1 E5 2 G5 2|A5 4 C#5 1 E5 1 A5 2|'+
+        'C6 3 A5 1 F5 2 A5 2|G5 3 E5 1 C5 4|A#5 3 G5 1 D5 2 G5 2|E5 1 A5 1 C#6 1 A5 1 E6 4|'+
+        'D6 1 D6 1 - 1 A#5 1 F5 2 A#5 2|C6 1 C6 1 - 1 A5 1 F5 2 A5 2|A#5 1 A5 1 G5 1 F5 1 E5 1 F5 1 G5 1 A#5 1|A5 2 E5 1 C#5 1 A4 2 - 2').split('|'),
+  chords:'D- D- A#+ A+ D- G- G- A+ F+ C+ G- A+ A#+ F+ G- A+'.split(' '),
+  bass:[0,0,-1,0,12,-1,0,7],box:[0,3,2,0,3,2,1,2]
+},{
+  bpm:LEVELS[10].bpm,clock:1,             // hissing and sneaking, for the boiler yard
+  lead:('G4 1 A#4 1 D5 2 C#5 1 D5 3|- 1 A#4 1 C5 1 C#5 1 D5 1 A#4 1 G4 2|C5 1 D#5 1 G5 2 F#5 1 G5 3|F#5 2 D5 1 C5 1 A4 4|'+
+        'D5 1 G5 1 A#5 2 A5 1 A#5 3|G5 2 F5 1 D#5 1 A#4 4|C5 1 D5 1 D#5 1 F5 1 G5 1 F5 1 D#5 1 C5 1|D5 3 F#5 1 A5 4|'+
+        'D6 2 - 1 A#5 1 F5 2 A#5 2|C6 2 - 1 A5 1 F5 4|D#6 2 - 1 C6 1 G5 2 C6 2|A#5 1 A5 1 G5 2 D5 4|'+
+        'A#5 1 G5 1 D#5 2 G5 1 A#5 1 D#6 2|D6 1 C6 1 G5 2 D#5 4|C6 1 A5 1 F#5 1 D5 1 C5 1 D5 1 F#5 1 A5 1|G5 4 - 1 D5 1 G4 2').split('|'),
+  chords:'G- G- C- D+ G- D#+ C- D+ A#+ F+ C- G- D#+ C- D+ G-'.split(' '),
+  bass:[0,-1,-1,7,-1,0,12,-1],box:[3,-1,2,1,-1,2,3,2]
+},{
+  bpm:LEVELS[11].bpm,clock:1,             // high and merry, two notes falling like the birds in the clocks, for the towers
+  lead:('C6 1 A5 1 - 2 C6 1 A5 1 - 1 F5 1|A#5 2 D6 2 C6 1 A#5 1 F5 2|G5 1 C6 1 E6 2 D6 1 C6 1 G5 2|A5 3 C6 1 F5 4|'+
+        'D6 1 A5 1 - 2 D6 1 A5 1 - 1 F5 1|A#5 1 C6 1 D6 2 F6 2 D6 2|A#5 2 G5 1 A#5 1 D6 1 C6 1 A#5 2|C6 4 G5 2 E5 2|'+
+        'F5 1 A5 1 C6 2 F6 2 E6 1 C6 1|E6 3 C6 1 A5 4|D6 1 C6 1 A#5 2 F5 2 A#5 1 D6 1|C6 1 G5 1 E5 1 G5 1 C6 4|'+
+        'D6 2 A#5 1 D6 1 F6 2 D6 2|E6 2 C6 1 E6 1 G6 2 E6 2|F6 1 E6 1 D6 1 C6 1 A5 1 A#5 1 C6 1 A5 1|F5 4 C6 1 A5 1 - 2').split('|'),
+  chords:'F+ A#+ C+ F+ D- A#+ G- C+ F+ A- A#+ C+ A#+ C+ F+ F+'.split(' '),
+  bass:[0,-1,7,12,-1,7,0,-1],box:[0,1,2,3,2,1,2,1]
+},{
+  bpm:LEVELS[12].bpm,clock:1,             // urgent and grand, for the inside of the great clock
+  lead:('A4 1 E5 1 A5 1 E5 1 C6 2 B5 1 A5 1|E5 3 C5 1 A4 4|F5 1 A5 1 C6 1 A5 1 F6 2 E6 1 C6 1|B5 2 G#5 1 B5 1 E5 4|'+
+        'C6 1 A5 1 E5 1 A5 1 E6 2 D6 1 C6 1|D6 1 C6 1 G5 2 E5 2 G5 2|F5 1 A5 1 D6 2 C6 1 B5 1 A5 2|G#5 2 B5 2 E6 4|'+
+        'A5 2 C6 2 F6 3 E6 1|D6 2 B5 1 G5 1 D6 4|C6 1 D6 1 E6 2 C6 1 B5 1 A5 2|E5 1 A5 1 C6 1 E6 1 A6 2 E6 2|'+
+        'F6 2 D6 1 A5 1 F5 2 A5 2|E6 2 B5 1 G#5 1 E5 2 G#5 2|A5 1 G#5 1 A5 1 B5 1 C6 1 B5 1 C6 1 D6 1|E6 2 D6 1 B5 1 G#5 2 E5 2').split('|'),
+  chords:'A- A- F+ E+ A- C+ D- E+ F+ G+ A- A- D- E+ A- E+'.split(' '),
+  bass:[0,-1,0,12,0,-1,7,12],box:[0,2,3,2,1,2,3,2]
 }];
 /* The villain's theme, for the opening story and for fights. 26 bars: intro (i, played once), riff (a), stare (m), slow (s), riff (a),
    hero's answer (b). The scenes of the story are cut to these bars, so keep the order and the lengths.
@@ -4195,6 +4235,11 @@ const Snd=(()=>{
     });
     else SONG.chords.forEach((c,b)=>{const r=N[c.slice(0,-1)],mi=c.slice(-1)==='-'?3:4;
       SONG.bass.forEach((s,i)=>{if(s>=0)events.push([b*8+i,'bass',36+r+s,1]);});
+      if(SONG.clock){                      // chapter 3: a music box instead of the soft runs, and a clock that ticks and tocks on every beat. box: notes of the chord, one per eighth
+        SONG.box.forEach((s,i)=>{if(s>=0)events.push([b*8+i,'box',72+r+[0,mi,7,12][s]-(r>4?12:0),1]);});
+        for(let i=0;i<8;i+=2)events.push([b*8+i,'tk',i%4?0:1]);for(let i=1;i<8;i+=2)events.push([b*8+i,'hat']);
+        events.push([b*8,'kick'],[b*8+4,'kick'],[b*8+2,'snare',.55],[b*8+6,'snare',.55]);if(b%2)events.push([b*8+5,'kick']);
+        if(b%4===3)for(let i=0;i<4;i++)events.push([b*8+7+i/4,'tk',1]);return;}      // the ratchet is wound at the end of a line
       for(let i=0;i<16;i++)events.push([b*8+i/2,'arp',60+r+[0,mi,7,12][i%4]-(r>7?12:0),.5]);
       if(SONG.calm)return;                 // the story tunes have no drums
       for(let i=0;i<8;i++){if(i===0||i===3||i===4)events.push([b*8+i,'kick']);if(i===2||i===6)events.push([b*8+i,'snare']);events.push([b*8+i,'hat']);}
@@ -4212,6 +4257,11 @@ const Snd=(()=>{
     g.gain.linearRampToValueAtTime(0.0001,t+o.dur);
     os.connect(g).connect(o.out||fx);os.start(t);os.stop(t+o.dur+.02);
   }
+  function pluck(f,t,dur,vol,out=music){   // a tooth of the music box: loud at once, then dying away
+    if(out===fx)vol*=trim;
+    const os=ac.createOscillator(),g=ac.createGain();os.type='triangle';os.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.003);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+    os.connect(g).connect(out);os.start(t);os.stop(t+dur+.02);
+  }
   function hiss(o){                        // filtered noise
     const t=o.t??ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
     s.buffer=noise;s.loop=true;f.type=o.kind||'bandpass';f.frequency.setValueAtTime(o.f,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+o.dur);
@@ -4228,6 +4278,8 @@ const Snd=(()=>{
     else if(e[1]==='bass')tone({type:'tri',f:freq(e[2]),t,dur:d*.85,vol:.34,out:music});
     else if(e[1]==='kick')tone({type:'tri',f:150,to:42,t,dur:.12,vol:.5,out:music});
     else if(e[1]==='snare')hiss({f:1900,t,dur:.11,vol:.3*(e[2]||1),out:music});
+    else if(e[1]==='box'){const f=freq(e[2]);pluck(f,t,.42,.11);pluck(f*3.01,t,.12,.022);}
+    else if(e[1]==='tk'){tone({type:'tri',f:e[2]?2350:1650,to:e[2]?1900:1300,t,dur:.022,vol:.3,out:music});hiss({f:e[2]?3400:2400,t,dur:.012,vol:.12,out:music});}
     else if(e[1]==='duo')tone({type:'thin',f:freq(e[2]),t,dur:d*.9,vol:.13,out:music});
     else if(e[1]==='drive'){tone({type:'tri',f:freq(e[2]),t,dur:d*.9,vol:.34,out:music});tone({type:'pulse',f:freq(e[2]),t,dur:d*.7,vol:.085,out:music});}
     else if(e[1]==='stab')e[2].forEach(m=>tone({type:'pulse',f:freq(m),t,dur:.7*q,vol:.075,out:music}));
@@ -4348,11 +4400,29 @@ const Snd=(()=>{
     swish:()=>hiss({f:700,to:5200,dur:.2,vol:.5}),
     gasp:()=>{for(const f of[622.3,659.3,932.3])tone({type:'pulse',f:f*.98,to:f*1.06,dur:.3,vol:.12});hiss({f:1200,to:3800,dur:.16,vol:.35});},
     rip:()=>{for(let i=0;i<5;i++)hiss({f:1500+i*420,to:900+i*300,t:at(i*.032),dur:.04,vol:.5});tone({type:'thin',f:880,to:330,dur:.18,vol:.12});},
+    // --- Clockwork City
+    tock:()=>{tone({type:'tri',f:1250,to:980,dur:.022,vol:.3});hiss({f:2300,dur:.012,vol:.12});},
+    ticktock:()=>{tone({type:'tri',f:1900,to:1500,dur:.02,vol:.3});hiss({f:3300,dur:.012,vol:.12});},
+    press:()=>{tone({type:'tri',f:120,to:38,dur:.2,vol:.8});hiss({kind:'lowpass',f:1900,to:160,dur:.16,vol:.7});tone({type:'thin',f:410,to:380,dur:.16,vol:.1});},
+    rattle:()=>{hiss({f:2600*vary(),dur:.03,vol:.3});tone({type:'thin',f:300*vary(),dur:.03,vol:.12});},
+    steamUp:()=>{hiss({kind:'highpass',f:2600,to:5200,dur:.42,vol:.3});tone({type:'tri',f:300,to:640,dur:.34,vol:.14});},
+    bell:()=>{[523,1046,1575,2110].forEach((f,i)=>pluck(f,at(0),1.5-i*.3,.34/(i+1),fx));hiss({f:3600,dur:.03,vol:.3});},
+    bellTick:()=>{tone({type:'thin',f:980,to:900,dur:.04,vol:.16});},
+    bellEnd:()=>{pluck(784,at(0),.5,.2,fx);pluck(1046,at(.09),.6,.2,fx);for(let i=0;i<4;i++)hiss({f:1800,t:at(.02+i*.05),dur:.03,vol:.25});},
+    clang:()=>{[640,967,1530].forEach((f,i)=>pluck(f*vary(),at(0),.34-i*.07,.3/(i+1),fx));hiss({f:3200,dur:.03,vol:.4});},
+    scuttle:()=>{hiss({f:3000*vary(),dur:.018,vol:.25});tone({type:'tri',f:900*vary(),dur:.015,vol:.1});},
+    windUp:()=>{for(let i=0;i<3;i++)hiss({f:2100+i*260,t:at(i*.035),dur:.02,vol:.28});},
+    bugGo:()=>{for(let i=0;i<8;i++)tone({type:'thin',f:420+i*70,t:at(i*.022),dur:.025,vol:.14});},
+    guardUp:()=>{tone({type:'pulse',f:330,dur:.07,vol:.16});tone({type:'pulse',f:440,t:at(.09),dur:.12,vol:.18});hiss({f:2800,dur:.05,vol:.25});},
+    clank:()=>{hiss({f:1500*vary(),dur:.03,vol:.25});pluck(520*vary(),at(0),.08,.12,fx);},
+    cuckooTick:()=>{tone({type:'tri',f:1700,to:1500,dur:.03,vol:.32});hiss({f:3000,dur:.014,vol:.16});},
+    cuckoo:()=>{tone({type:'tri',f:988,dur:.12,vol:.34});tone({type:'tri',f:784,t:at(.15),dur:.17,vol:.34});hiss({f:1400,to:500,dur:.09,vol:.25});},
+    ring:()=>{for(let i=0;i<4;i++)tone({type:'thin',f:i%2?1760:2090,t:at(i*.026),dur:.024,vol:.16});},
     blip:()=>tone({type:'thin',f:620*vary(),dur:.022,vol:.1}),
     blipLow:()=>tone({type:'tri',f:190*vary(),to:150,dur:.035,vol:.22})
   };
-  const VOLUME={dash:1.27,chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4,glide:1.09,kite:1.22,boot:0.96,capLaugh:0.72,capHit:0.65,fuse:2.43,tick:7.74,cannon:0.48,kaboom:0.55,blade:4.39,stuck:0.63,propeller:2.85,gale:0.5,blipCap:3.84};                          // loudness of each effect, set by measuring them against the music
-  const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25,roar:.6,golemHit:.3,gemBreak:.5,crumbleBig:1,kaboom:.3,capHit:.3,capLaugh:.5};     // music steps back for these
+  const VOLUME={dash:1.27,tock:1.97,ticktock:2.13,press:0.45,rattle:5.5,steamUp:1.15,bell:1.66,bellTick:8.54,bellEnd:1.53,clang:4.44,scuttle:3.85,windUp:3.06,bugGo:3.39,guardUp:1.51,clank:5.95,cuckooTick:2.83,cuckoo:0.78,ring:3.3,chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4,glide:1.09,kite:1.22,boot:0.96,capLaugh:0.72,capHit:0.65,fuse:2.43,tick:7.74,cannon:0.48,kaboom:0.55,blade:4.39,stuck:0.63,propeller:2.85,gale:0.5,blipCap:3.84};                          // loudness of each effect, set by measuring them against the music
+  const DUCK={bell:.7,burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25,roar:.6,golemHit:.3,gemBreak:.5,crumbleBig:1,kaboom:.3,capHit:.3,capLaugh:.5};     // music steps back for these
   /* iPhones silence web sound when the ringer switch is off. Asking for the "playback"
      kind of sound, plus a silent looping clip for older iOS, makes the game audible.
      Both also stop music or a video from another app. So with the game's own music off it asks for "ambient"
@@ -4994,7 +5064,8 @@ function drawMachine(G,e,x,y0,cx,bot,t){
   }else if(e.k==='vent'){
     const c=e.on+e.off,u=((b+e.at)%c+c)%c,on=u<e.on,soon=u>c-1,H=Math.round(e.h*Z),k=on?Math.min(1,u*3):0;g.drawImage(PIC.vent,cx-25,bot-7);
     const n=on?Math.min(46,Math.round(H/9)):soon?7:3,h=on?H*k:soon?46:20;
-    for(let i=0;i<n;i++){const v=(t*(on?1.15:.9)*(on?190/H*1.5:1)+i/n+hash(i,3)*.1)%1,q=on?4+v*9+hash(i,7)*5:2+v*4,X=cx+(hash(i,1)-.5)*(on?26+v*16:12)+Math.sin(t*3+i*2)*3;g.globalAlpha=(on?.62:.5)*(1-v*v)*(v<.05?v*20:1);rect(X-q/2,bot-7-v*h-q/2,q,q,i%3?'#ffffff':LOOK.clouds[0][1]);rect(X-q/2+1,bot-8-v*h-q/2,q-2,q+2,'#ffffff');}g.globalAlpha=1;
+    for(let i=0;i<n;i++){const v=(t*(on?1.15:.9)*(on?190/H*1.5:1)+i/n+hash(i,3)*.1)%1,q=Math.min(PIC.puff.length-1,Math.floor(on?2+v*5+hash(i,7)*3:v*3+hash(i,7))),X=cx+(hash(i,1)-.5)*(on?24+v*22:12)+Math.sin(t*3+i*2)*3,p=PIC.puff[q];
+      g.globalAlpha=(on?.9:.7)*Math.min(1,(1-v)*2.6)*(v<.05?v*20:1);g.drawImage(p,Math.round(X-p.width/2),Math.round(bot-7-v*h-p.height/2));}g.globalAlpha=1;
   }else{                                            // the stop bell, on its bracket
     const s=e.t<2.4&&e.t<t-.1&&held?Math.sin(e.t*17)*.5*Math.exp(-e.t*1.5):Math.sin(t*1.6)*.03,Y=y0-6;lit(()=>shine(cx,Y+20,held?70:34,held?'#60c8ff':'#ffd060',held?.75:.3+.1*Math.sin(t*3)));
     rect(cx-14,Y-5,28,5,C.ink);rect(cx-13,Y-4,26,3,D.trim[1]);rect(cx-13,Y-4,26,1,D.trim[0]);g.save();g.translate(cx,Y);g.rotate(s);g.drawImage(PIC.bell[+held],-22,0);g.restore();
@@ -5022,6 +5093,7 @@ function paintThings(){
   PIC.dial=pixels(64,64,32,32,x=>{part(x,TIN,p=>p.arc(0,0,28,0,7),{line:2.2,k:2.2,m:1.6});part(x,IVORY,p=>p.arc(0,0,22.6,0,7),{line:1.6,k:1.6});for(let i=0;i<12;i++){const a=i*Math.PI/6;x.fillStyle=i%3?'#c89868':'#74402c';x.beginPath();x.arc(Math.sin(a)*18,-Math.cos(a)*18,i%3?1:1.9,0,7);x.fill();}});
   PIC.bell=[0,1].map(on=>pixels(44,46,22,2,x=>{const B=on?ramp('#2c70a8','#6cc8f4','#e8fcff'):TIN;part(x,STEEL,p=>p.arc(0,36,4,0,7),{line:1.7,k:1.1});part(x,B,p=>{p.moveTo(-4,1);p.lineTo(4,1);p.bezierCurveTo(14,6,10,22,17.6,31);p.lineTo(-17.6,31);p.bezierCurveTo(-10,22,-14,6,-4,1);p.closePath();},{k:2.6,m:1.8});part(x,B,p=>p.roundRect(-18.6,29.6,37.2,4.8,2),{line:1.7,k:1.2});
     part(x,ramp('#a02c40','#ec5850','#ffb09c'),p=>p.rect(-11.4,18,22.8,4),{line:1.2,k:.9});}));
+  PIC.puff=[2,3,4,5,6,7,8,9,10,11].map(R=>{const f=brush(R*2+2,R*2+2),c=LOOK.clouds[0];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const d=Math.hypot(i,j);if(d>R)continue;const v=(j-i*.5)/R;f(i+R,j+R,1,1,d>R-1.1&&v>.1?c[2]:v>.62&&(i+j&1)?c[1]:v>.85?c[1]:'#ffffff');}return f.done();});      // steam
   PIC.vent=pixels(50,12,25,7,x=>{part(x,STEEL,p=>p.roundRect(-21,-5,42,7.4,2),{line:1.8,k:1.3});for(let i=0;i<7;i++){x.fillStyle='#1c1838';x.fillRect(-17+i*5.2,-3.4,2.6,4);}});
   PIC.tray=pixels(68,30,34,5,x=>{x.strokeStyle=COPPER[0];x.lineWidth=4;x.beginPath();x.moveTo(-18,8);x.lineTo(0,20);x.lineTo(18,8);x.stroke();x.strokeStyle=COPPER[3];x.lineWidth=1.8;x.stroke();part(x,TIN,p=>p.arc(0,18,4.4,0,7),{line:1.6,k:1.1});part(x,COPPER,p=>p.roundRect(-29,0,58,10,3),{line:2,k:1.7,m:1.2});part(x,MINT,p=>p.roundRect(-29.6,-1.4,59.2,5,2),{line:1.6,k:1.2});for(const a of[-22,-11,0,11,22]){x.fillStyle=COPPER[3];x.fillRect(a-1,6,2,1.6);}});
   PIC.barrel=[0,1,2,3,4,5,6,7].map(i=>barrelArt(i/8,'walk'));PIC.barrelZ=[0,1,2,3,4,5].map(i=>barrelArt(i/6,'dizzy'));PIC.barrelRoll=rollArt();PIC.kite=[0,1,2].map(kiteArt);
@@ -5147,13 +5219,24 @@ function paintSky(w,L){
   }
   return f.done();
 }
+/* The lit face of the great clock behind level 13. Its hands go with the machines: they stop with the bell and run backwards when time does */
+let greatDial=null;
+function drawGreatDial(x,y){
+  if(!greatDial){const c=['#f4c474','#fff0c0','#c88c50','#8c5c4c'];greatDial=pixels(216,216,108,108,p=>{
+    part(p,[c[3],c[0],c[1],c[2]],q=>q.arc(0,0,104,0,7),{line:2,k:3,m:3});part(p,[c[2],'#fff4d0','#fffbe8','#ffe6ac'],q=>q.arc(0,0,92,0,7),{line:2,k:2,m:5});
+    for(let i=0;i<60;i++){p.save();p.rotate(i*Math.PI/30);p.fillStyle=i%5?'#e4b878':'#b87848';if(i%5)p.fillRect(-.8,-88,1.6,5);else p.fillRect(i%15?-2:-3.4,-88,i%15?4:6.8,i%15?13:19);p.restore();}
+    p.strokeStyle='#f0cc90';p.lineWidth=1.6;p.beginPath();p.arc(0,0,60,0,7);p.stroke();for(let i=0;i<8;i++){p.save();p.rotate(i*Math.PI/4+.39);p.fillStyle='#f6d8a0';p.fillRect(-1.4,-60,2.8,42);p.restore();}
+    for(let i=0;i<24;i++){p.save();p.rotate(i*Math.PI/12);p.fillStyle='#efc890';p.fillRect(-2.6,-26,5.2,6);p.restore();}part(p,[c[2],'#f0c884','#fff0c8','#dcac6c'],q=>q.arc(0,0,21,0,7),{line:1.6,k:2});});}
+  x=Math.round(x);y=Math.round(y);g.drawImage(greatDial,x-108,y-108);const b=game.m/BEAT,s=Math.floor(b)+Math.min(1,(b%1+1)%1*6),hand=(a,l,w,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.moveTo(-w,12);g.lineTo(-w*.7,-l+10);g.lineTo(0,-l);g.lineTo(w*.7,-l+10);g.lineTo(w,12);g.fill();g.restore();};
+  hand(s*Math.PI/360+5.2,50,4.4,'#b87850');hand(s*Math.PI/30,80,2.8,'#a0603c');g.fillStyle='#a0603c';g.beginPath();g.arc(x,y,6,0,7);g.fill();g.fillStyle='#fff0c0';g.fillRect(x-1,y-2,3,3);
+}
 let hazeV='',haze,vig;
 /* Camera height for the backdrop: taller levels move it over the same distance as a 20-row one */
 const backY=()=>cam.y*(20*T-HIGH)/Math.max(1,LH*T-HIGH);
 function drawBack(){
   g.drawImage(Art.sky,0,0);const sx=Math.round(VW*LOOK.sun[0]),sy=Math.round(LOOK.sun[1]*1.25),night=!!LOOK.stars;
   g.globalCompositeOperation='screen';if(!plain&&!night){g.save();g.translate(sx,sy);g.rotate(calm?0:clock*.02);g.drawImage(sunRays,-320,-320);g.restore();}
-  shine(sx,sy,night?110:180,night?'#c8c0ff':'#ffe9a8',night?.5:.8);shine(sx,sy,night?52:72,'#fff6d8',night?.6:.9);g.globalCompositeOperation='source-over';
+  shine(sx,sy,night?110:180,night?'#c8c0ff':'#ffe9a8',night?.5:.8);shine(sx,sy,night?52:72,'#fff6d8',night?.6:.9);g.globalCompositeOperation='source-over';if(LOOK.dial)drawGreatDial(sx,sy);
   const v=(backY()-70)*.34;
   layer(Art.layers[0],.05,116-v*.3,clock*1.2);layer(Art.layers[1],.12,74-v*.5);layer(Art.layers[2],.2,162-v*.7,clock*2.4);layer(Art.layers[3],.32,96-v);layer(Art.layers[4],.45,204-v*1.5,clock*4);
   if(hazeV!==VW+LEVEL.look){hazeV=VW+LEVEL.look;haze=g.createLinearGradient(0,110,0,VH);haze.addColorStop(0,rgba(LOOK.sky[6],0));haze.addColorStop(.45,rgba(LOOK.sky[6],.3));haze.addColorStop(1,rgba(LOOK.sky[7],.2));
@@ -5397,7 +5480,7 @@ function menuRows(){
   if(screen==='title'){
     const rows={play:{x,y:VH-36,w:146,h:32,label:'PLAY',hot:1,big:1}},r=VW-ui.safe.r-10,y=ui.safe.t+22;
     rows.settings={x:r-32,y,w:64,label:'SETTINGS'};rows.story={x:r-97,y,w:56,label:'STORY'};
-    rows.page={x:r-164,y,w:70,label:'CHAPTER '+(chapterOf(trip.to)>1?1:2)};
+    for(let c=chapterOf(LEVELS.length-1),k=0;c>0;c--)if(c!==chapterOf(trip.to))rows['page'+c]={x:r-164-74*k++,y,w:70,label:'CHAPTER '+c};      // the other chapters
     LEVELS.forEach((l,i)=>{if(!onPage(i))return;const q=spotAt(i);rows['level'+i]={x:q.x,y:q.y-14,w:75,h:70,spot:1};});
     return rows;
   }
@@ -5416,7 +5499,7 @@ function drawRows(){const m=menuRows();for(const k in m){const q=m[k],h=q.h||24;
 function choose(k){
   if(k==='resume')setScreen('play');else if(k==='music'||k==='fx'){Snd.toggle(k);sfx('tap');}
   else if(k==='levels'){game=newGame(startForm(levelNo));parts.length=0;moveCamera(game,0,true);trip.at=trip.to=levelNo;Snd.song(levelNo);setScreen('title');}
-  else if(k==='next')begin(levelNo+1);else if(k==='play')enter(trip.to);else if(k==='story')startStory(-1);else if(k==='backup')openBackup();else if(k==='page')turnPage();
+  else if(k==='next')begin(levelNo+1);else if(k==='play')enter(trip.to);else if(k==='story')startStory(-1);else if(k==='backup')openBackup();else if(k.startsWith('page'))turnPage(+k.slice(4));
   else if(k==='settings')openSettings();else if(k==='done')setScreen(settingsFrom);else if(k==='size'||k==='swap'||k==='light')changeSetting(k);
   else if(k.startsWith('level'))pickSpot(+k.slice(5));else begin(levelNo);
 }
@@ -6623,7 +6706,12 @@ const LANDS={
   docks(i,j){if(j>-7||j<-27)return 0;return i>-32&&i<-6?8:i>10&&i<40&&(Math.abs(j+11)<2||Math.abs(j+20)<2)?6:0;},     // a quay and two long piers
   market(i,j){const d=Math.hypot(i/36,(j+15)/12);return d<.5?12:d<.75?8:d<1?4:0;},                               // round terraces, stall above stall
   cliffs(i,j){for(const[a,b,w,h]of[[-24,-14,6,15],[-6,-22,5,26],[13,-17,6,19],[31,-12,5,11]])if(Math.abs(i-a)<=w&&Math.abs(j-b)<=4)return h;return 0;},      // a road broken into tall rocks
-  fleet(i,j){return Math.hypot(i/30,(j+15)/8)<1?5:0;}
+  fleet(i,j){return Math.hypot(i/30,(j+15)/8)<1?5:0;},
+  lanes(i,j){if(j>-9||j<-27||Math.abs(i)>25)return 0;return j<-19?13+((i+30)>>3)%2*5:Math.abs(i-2)<3?0:6+((i+31)>>3)%2*3;},     // two rows of houses with a lane between them
+  works(i,j){for(const a of[-13,-2,9])if(Math.abs(i-a)<=2&&Math.abs(j+21)<=2)return 30;return Math.abs(i)<22&&j>-25&&j<-9?13:0;},      // one long shed under three stacks
+  yard(i,j){for(const[a,b,q,h]of[[-15,-15,8,13],[4,-19,9,19],[19,-11,6,9]]){const d=Math.hypot(i-a,(j-b)*1.6);if(d<q)return h+Math.max(0,3-d*.6);}return 0;},      // round boilers
+  towers(i,j){for(const[a,b,w,h]of[[-19,-13,4,20],[-7,-22,4,32],[6,-15,5,25],[19,-21,4,30]])if(Math.abs(i-a)<=w&&Math.abs(j-b)<=3)return h;return 0;},
+  greatclock(i,j){const a=Math.abs(i);if(a<17&&j>-25&&j<-13)return 40+(a<6?6:0);return a<25&&j>-27&&j<-8?9:0;}      // the clock tower that everything here is about
 };
 const MAPZ=1.25;                                          // map pixels per step of the numbers in LANDS, x, y and props
 const worn=(c,k=.42)=>mix(c,'#d8bc84',k);
@@ -6641,6 +6729,14 @@ const PROPS={
   balloon:{live(f,x,y,t){const Y=y+Math.round(Math.sin(t*1.1)*2);for(let j=-7;j<=7;j++){const q=Math.round(Math.sqrt(50-j*j));f(x-q-1,Y+j,q*2+3,1,mapInk);}for(let j=-6;j<=6;j++){const q=Math.round(Math.sqrt(38-j*j));for(let i=-q;i<=q;i++)f(x+i,Y+j,1,1,(Math.floor((i/(q+1)+1)*2.5)&1)?'#f0dcb4':'#c8584a');}f(x-3,Y+8,1,3,mapInk);f(x+3,Y+8,1,3,mapInk);f(x-3,Y+11,7,4,mapInk);f(x-2,Y+12,5,2,'#a0704c');}},
   kites:{live(f,x,y,t){const o=Math.round(Math.sin(t*2.2+x)*2),X=x+o,Y=y-Math.round(Math.cos(t*1.7+x)*2);for(let j=0;j<11;j++){const q=j<4?j:Math.max(0,4-Math.round((j-4)*.6));f(X-q-1,Y+j,q*2+3,1,mapInk);}for(let j=1;j<10;j++){const q=j<4?j-1:Math.max(0,3-Math.round((j-4)*.6));f(X-q,Y+j,q*2+1,1,j<4?'#d06048':'#e0b060');}for(let i=0;i<6;i++)f(X+(i&1)-(i>>1),Y+12+i*2,1,1,mapInk);}},
   gate:{paint(f,x,y,L){const a=L.wall.map(c=>worn(c,.3));f(x-5,y-9,11,10,mapInk);f(x-4,y-12,9,3,mapInk);f(x-2,y-13,5,1,mapInk);f(x-4,y-9,9,9,a[2]);f(x-3,y-12,7,3,a[3]);f(x-4,y-9,2,9,a[3]);f(x-2,y-8,5,8,worn(C.orange,.15));f(x-1,y-9,3,9,worn(C.gold,.1));}},
+  cog:{live(f,x,y,t){const R=x&1?6:7,a0=(x&1?-1:1)*t*.8,n=x&1?7:8,c=x&1?'#4c9c90':'#c88448',l=x&1?'#8ccab8':'#ecb87c';
+    for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++){const d=Math.hypot(i,j);if(d>R+3)continue;const k=Math.cos((Math.atan2(j,i)-a0)*n)>.1?R+1.2:R-1;if(d<=k+1)f(x+i,y-6+j,1,1,d>k||d<1.8?mapInk:j+i<-3?l:c);}}},
+  stacks:{live(f,x,y,t){for(const[a,o]of[[-13,0],[-2,.9],[9,1.7]])for(let k=0;k<4;k++){const u=(t*.3+o+k/4)%1,q=2+Math.round(u*4);f(x+Math.round(a*MAPZ+Math.sin(u*5+o)*3+u*6)-q,y-Math.round(u*20)-q,q*2,q*2-1,u<.6?'#f4ead0':'#dccaa0');}}},
+  steam:{live(f,x,y,t){for(let k=0;k<5;k++){const u=(t*.45+k/5)%1,q=1+Math.round(u*4);f(x-q+Math.round(Math.sin(u*6+k)*2),y-Math.round(u*22)-q,q*2+1,q*2,u<.65?'#f8f0dc':'#dccaa0');}}},
+  bigdial:{live(f,x,y,t){const X=x,Y=y-27;for(let j=-9;j<=9;j++){const q=Math.round(Math.sqrt(90-j*j));f(X-q-1,Y+j,q*2+3,1,mapInk);}f(X-3,Y-11,7,2,mapInk);f(X-3,Y+10,7,1,mapInk);for(let j=-8;j<=8;j++){const q=Math.round(Math.sqrt(70-j*j));f(X-q,Y+j,q*2+1,1,'#f8ecc4');}
+    for(let k=0;k<12;k++)f(X+Math.round(Math.sin(k*.5236)*7),Y-Math.round(Math.cos(k*.5236)*7),1,1,'#b07848');for(const[a,l]of[[Math.floor(t)*.5236,6],[t*.05+2,4]])for(let k=0;k<=l;k++)f(X+Math.round(Math.sin(a)*k),Y-Math.round(Math.cos(a)*k),1,1,mapInk);}},
+  smalldial:{live(f,x,y,t){for(let j=-3;j<=3;j++){const q=Math.round(Math.sqrt(14-j*j));f(x-q,y+j,q*2+1,1,mapInk);}for(let j=-2;j<=2;j++){const q=Math.round(Math.sqrt(6-j*j));f(x-q,y+j,q*2+1,1,'#f8ecc4');}const a=(Math.floor(t+x)%4)*1.571;for(let k=0;k<3;k++)f(x+Math.round(Math.sin(a)*k),y-Math.round(Math.cos(a)*k),1,1,'#96302c');}},
+  bird:{live(f,x,y,t){const u=(t*.4+x*.1)%1;if(u>.5)return;const X=x-Math.round(u*36);f(X-3,y-2,6,4,mapInk);f(X-2,y-1,4,2,'#d86848');f(X-5,y-1,2,1,'#c88430');f(X,y-3+(Math.floor(t*10)&1)*3,3,2,'#f0b494');}},
   wind:{live(f,x,y,t){for(const[a,b,o]of[[0,0,0],[8,7,1.7]]){const k=(t*.35+o)%2;if(k>1.5)continue;const n=Math.min(13,k*22|0);for(let i=0;i<n;i++){const q=i<8?[i,0]:[[8,-1],[8,-2],[7,-3],[6,-3],[5,-2]][i-8];f(x+a+q[0]+k*5,y+b+q[1],1,1,'#fbf4dc');f(x+a+q[0]+k*5,y+b+q[1]+1,1,1,'#7f9ca0');}}}},
   vault:{paint(f,x,y,L){const a=L.wall.map(c=>worn(c,.35));f(x-13,y-15,27,16,mapInk);for(let i=0;i<4;i++)f(x-14+i*8,y-19,5,6,mapInk);f(x-14,y-16,29,4,mapInk);
     f(x-12,y-13,25,13,a[2]);f(x+8,y-13,5,13,a[1]);f(x-13,y-15,27,3,a[3]);for(let i=0;i<4;i++)f(x-13+i*8,y-18,3,4,a[3]);f(x-12,y-13,1,13,a[4]);
@@ -6736,6 +6832,11 @@ function paintMap(){
       if(s<.6){for(let k=0;k<6;k++)f(i-1-k,y-7+k,3+k*2,1,mapInk);for(let k=0;k<5;k++)for(let a=-k;a<=k;a++)f(i+a,y-6+k,1,1,(a+9)%4<2?c[0]:c[1]);f(i-5,y-1,11,1,mapInk);f(i-4,y-1,9,1,c[2]);}
       else{f(i,y-9,1,10,mapInk);f(i+1,y-10,6,5,mapInk);f(i+1,y-9,5,3,c[0]);f(i+1,y-8,4,1,c[1]);}
       continue;}
+    if(LOOKS[LEVELS[n].look].scenery==='clockwork'){                       // little houses with a pointed roof, and lamps
+      const c=K?K.metal.map(q=>worn(q,.3)):[SEPIA[3],SEPIA[2],SEPIA[1]],w=K?K.trim.map(q=>worn(q,.3)):[SEPIA[4],SEPIA[4],SEPIA[3]];
+      if(s<.6){f(i-4,y-6,9,7,mapInk);f(i-3,y-6,7,6,w[1]);f(i+2,y-6,2,6,w[2]);f(i-1,y-3,2,3,mapInk);for(let k=0;k<5;k++){f(i-5+k,y-7-k,11-k*2,1,mapInk);if(k<4)f(i-4+k,y-7-k,9-k*2,1,k<1?c[1]:c[0]);}}
+      else{f(i,y-8,1,9,mapInk);f(i-2,y-12,5,5,mapInk);f(i-1,y-11,3,3,K?'#f4cc78':SEPIA[4]);}
+      continue;}
     const c=K?(s<.6?K.caps:K.gems)[(s*97|0)%3].map(q=>worn(q,.38)):[SEPIA[3],SEPIA[4],SEPIA[2]];
     if(s<.6){f(i-3,y-6,7,3,mapInk);f(i-2,y-7,5,1,mapInk);f(i-1,y-4,3,5,mapInk);f(i,y-4,1,4,K?'#f0dfc0':SEPIA[4]);f(i-2,y-5,5,1,c[2]);f(i-2,y-6,5,1,c[0]);f(i-1,y-6,2,1,c[1]);}
     else{f(i-2,y-6,4,7,mapInk);f(i-1,y-7,2,1,mapInk);f(i+1,y-3,3,4,mapInk);f(i-1,y-6,1,6,c[1]);f(i,y-6,1,6,c[2]);f(i+2,y-2,1,2,c[0]);}
@@ -6787,9 +6888,9 @@ function pickSpot(n){
   trip.note=0;if(n===trip.to){enter(n);return;}
   trip.to=n;sfx('tap');if(calm)trip.at=n;
 }
-/* The other chapter's page: opens at its first unfinished level */
-function turnPage(){
-  const n=LEVELS.findIndex((l,i)=>!onPage(i)),all=LEVELS.map((l,i)=>i).filter(i=>!onPage(i)),go=all.find(i=>!best[i]);
+/* Another chapter's page: opens at its first unfinished level */
+function turnPage(c){
+  const all=LEVELS.map((l,i)=>i).filter(i=>chapterOf(i)===c),n=all[0],go=all.find(i=>!best[i]);
   if(!unlocked(n)){sfx('thud');trip.note=2.2;trip.where=trip.to;trip.why='FINISH LEVEL '+n+' FIRST';return;}
   trip.at=trip.to=go===undefined?all[all.length-1]:go;trip.note=0;sfx('tap');
 }
@@ -7616,6 +7717,7 @@ function frame(now){
       moveCamera(game,S,was==='out'&&game.mode==='play');
       if(game.stop<=0)stepParts(game.slow>0?S*SLOW:S);
     }
+    if(BASE.beat&&game.bell<=0&&game.stop<=0&&game.mode==='play')Snd.follow(game.m);
   }else if(screen==='story')stepStory(dt);
   else if(screen==='title')stepMap(dt);
   draw();stepLater();watchSpeed(dt);

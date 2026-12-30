@@ -28,5 +28,5 @@ ok('code restores progress on another phone',s.best[0]===50.25&&s.idols[0]===7);
 const all=await n.evaluate(()=>{for(let i=1;i<LEVELS.length;i++)record(i,1e3,7);return upNext();});ok('nothing left to finish',all===-1);
 await n.evaluate(()=>navigator.serviceWorker.ready);await n.waitForTimeout(300);srv.closeAllConnections();await new Promise(r=>srv.close(r));
 await n.reload();s=await st(n);ok('opens with the server gone',s.screen==='title'&&s.best[0]===50.25);
-if(await n.evaluate(()=>!menuRows().level0))await tap(n,'page');await tap(n,'level0');await tap(n,'play');ok('and plays offline',(await st(n)).screen==='play');
+if(await n.evaluate(()=>!menuRows().level0))await tap(n,'page'+await n.evaluate(()=>1));await tap(n,'level0');await tap(n,'play');ok('and plays offline',(await st(n)).screen==='play');
 ok('no errors '+errs.join(' | '),!errs.length);await b.close();})();

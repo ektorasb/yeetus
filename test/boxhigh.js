@@ -5,7 +5,7 @@ const {open}=require('./lib');(async()=>{const{b,p}=await open();
 if(process.argv[2]){const u=await p.url();await p.route(u,r=>r.fulfill({path:process.argv[2],contentType:'text/html'}));await p.reload();await p.waitForTimeout(1500);}
 const o=await p.evaluate(()=>{QUIET=true;const all=[],tooHigh=[];const st=(G,n,i={})=>{for(let k=0;k<n;k++)stepGame(G,{l:0,r:0,jump:0,yeet:0,...i})};
 const name=(lv,x)=>{for(const q of LEVELS[lv].parts){if(x<q.width)return q.name;x-=q.width}};
-for(let lv=0;lv<8;lv++){loadLevel(lv);const base=newGame(3);base.ents.forEach(e=>{if(e.foe){e.st='gone';e.t=-1e9}});
+for(let lv=0;lv<LEVELS.length;lv++){loadLevel(lv);const base=newGame(3);base.ents.forEach(e=>{if(e.foe){e.st='gone';e.t=-1e9}});
  for(let i=0;i<LW*LH;i++){const k=base.tiles[i];if(k!==11&&k!==12)continue;const bx=i%LW,by=i/LW|0;const c={full:[0,0],short:[0,0],mid:0,gap:[]};
   const tryAt=(G0,x,y)=>{for(const[n,hold]of[['full',70],['short',20]]){const G=structuredClone(G0),h=G.hero;h.x=x;h.y=y-h.h;h.vx=h.vy=0;h.safeT=0;st(G,6);if(!h.ground)return;const feet=h.y+h.h,mid=Math.abs(h.x+h.w/2-bx*16-8)<4;c.gap.push(+((feet-(by+1)*16)/16).toFixed(1));
     st(G,hold,{jump:1});st(G,40);const ok=G.tiles[i]===0;c[n][1]++;c[n][0]+=ok;if(ok&&mid&&n==='short')c.mid++}};
