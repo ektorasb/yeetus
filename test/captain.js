@@ -1,6 +1,6 @@
 // Captain Skarl's rules. Expect: hopeless [] (every attack can be avoided from everywhere), retry back at the fire with a full bar
 const {open}=require('./lib');(async()=>{const{b,p}=await open();
-console.log(JSON.stringify(await p.evaluate(()=>{QUIET=true;const o={},st=(G,n,i={})=>{for(let k=0;k<n;k++)stepGame(G,{l:0,r:0,jump:0,yeet:0,...i})};loadLevel(7);const A=BASE.arena,fire=BASE.ents.find(e=>e.k==='fire'&&e.part===A.part);
+console.log(JSON.stringify(await p.evaluate(()=>{QUIET=true;const o={},st=(G,n,i={})=>{for(let k=0;k<n;k++)stepGame(G,{l:0,r:0,jump:0,yeet:0,...i})};PHYS.BOSS_RETRY=true;loadLevel(7);const A=BASE.arena,fire=BASE.ents.find(e=>e.k==='fire'&&e.part===A.part);
  const atFire=form=>{const G=newGame(form);G.hero.x=fire.x+3;G.hero.y=A.floor-24;st(G,20);return G},enter=G=>{let n=0;while(G.mode==='play'&&!G.boss.shut&&n++<2000)st(G,1,{r:1});return G},ready=form=>{const G=enter(atFire(form));endTalk(G);return G};
  let G=enter(atFire(1)),n=0;while(G.mode==='talk'&&n<9000){st(G,1);n++}o.intro={sec:+(n/120).toFixed(1),then:G.mode,st:G.boss.st};
  G=ready(1);G.boss.phase=2;G.boss.hp=4;st(G,300);const vents=G.tiles.filter((t,i)=>t!==BASE.tiles[i]).length;hurt(G,1);st(G,200);o.retry={vents,mode:G.mode,at:Math.round(G.hero.x-fire.x),hp:G.boss.hp,st:G.boss.st,ventsLeft:G.tiles.filter((t,i)=>t!==BASE.tiles[i]).length,kegs:G.ents.filter(e=>e.keg&&e.st!=='gone').length};

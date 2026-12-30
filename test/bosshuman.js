@@ -1,6 +1,6 @@
 // A player with slow, sloppy reactions fights the golem again and again, to see how hard it is. args: FIGHTS FORM DELAY(seconds) MISS(0-1)
 const {open}=require('./lib');(async()=>{const{b,p}=await open();
-const res=await p.evaluate(async([N,form,delay,miss])=>{QUIET=true;loadLevel(3);const A=BASE.arena,out=[],causes={};
+const res=await p.evaluate(async([N,form,delay,miss])=>{QUIET=true;PHYS.BOSS_RETRY=true;loadLevel(3);const A=BASE.arena,out=[],causes={};
  for(let run=0;run<N;run++){const r=rng(run*77+5);let G=newGame(form);const fire=G.ents.find(e=>e.k==='fire'&&e.part===A.part);G.hero.x=fire.x+3;G.hero.y=A.floor-24;for(let i=0;i<20;i++)stepGame(G,{});while(G.mode!=='talk')stepGame(G,{r:1});endTalk(G);
   const lag=delay*(.7+r()*.6),D=Math.round(lag*60),off=(r()-.5)*36,old=[];let idle=0;for(let i=0,k=r()*90|0;i<k;i++)stepGame(G,{});let press={jump:0,yeet:0},wait=0,side=1,shaft=0,hits=0,last=form,careless={};const at=[];
   const skip=(k,p=miss)=>{if(careless[k]===undefined)careless[k]=r()<p;return careless[k]};

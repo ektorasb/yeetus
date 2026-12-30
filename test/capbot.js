@@ -1,6 +1,6 @@
 // A bot fights Captain Skarl from the fire in front of the deck. args: SEED FORM [PHASE]. Expect "win"; hurt counts how often it was hit
 const {open}=require('./lib'),fs=require('fs');(async()=>{const{b,p}=await open();
-const res=await p.evaluate(async([seed,form,phase])=>{QUIET=true;loadLevel(7);const r=rng(seed),t0=performance.now(),A=BASE.arena;
+const res=await p.evaluate(async([seed,form,phase])=>{QUIET=true;PHYS.BOSS_RETRY=true;loadLevel(7);const r=rng(seed),t0=performance.now(),A=BASE.arena;
  let G=newGame(form);const h0=G.hero,fire=G.ents.find(e=>e.k==='fire'&&e.part===A.part);h0.x=fire.x+3;h0.y=A.floor-24;for(let i=0;i<20;i++)stepGame(G,{});
  while(G.mode!=='talk'){stepGame(G,{r:1});if(G.t>20)return{no:1}}endTalk(G);if(phase>1){G.boss.phase=phase;G.boss.hp=golemLeft(phase-1)}
  const seg=()=>{const q=r();return{l:q<.4,r:q>=.4&&q<.8,jump:r()<.5,yeet:r()<.14,n:5+(r()*24|0)}};

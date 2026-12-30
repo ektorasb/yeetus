@@ -3,7 +3,7 @@ const {open}=require('./lib'),fs=require('fs');const src=fs.readFileSync(__dirna
 (async()=>{const{b,p}=await open();const[lv,g,seed]=[+process.argv[2],+process.argv[3],+process.argv[4]||1];
 console.log(lv,g,JSON.stringify(await p.evaluate(([lv,g,seed,W])=>{QUIET=true;loadLevel(lv);const r=rng(seed*9+g),G=newGame(2),h=G.hero,I=G.ents.filter(e=>e.k==='idol')[g],ix=I.x/16,iy=I.y/16;
  let k=0;W.forEach(([x,y],i)=>{if(x<ix-3)k=i});k=Math.max(0,k-1);const q=W[k],after=W.slice(k+1).find(w=>w[0]>ix+6)||W[W.length-1];
- for(const e of G.ents)if(e.k==='fire'&&e.x<q[0]*16)G.lit[e.part]=1;h.x=q[0]*16;h.y=q[1]*16-10;G.cp={x:h.x,y:h.y};for(let i=0;i<40;i++)stepGame(G,{});
+ for(const e of spots(LEVELS.indexOf(LEVEL)))if(e.x<q[0]*16)G.lit[e.part]=1;h.x=q[0]*16;h.y=q[1]*16-10;G.cp={x:h.x,y:h.y};for(let i=0;i<40;i++)stepGame(G,{});
  const wall=S=>S.tiles.reduce((a,t,i)=>a+(t===4&&Math.abs(i%LW-ix)<14),0),w0=wall(G);let got=false,back=false;const t0=performance.now();
  while(!back&&performance.now()-t0<70000){let bs=-1e9,ba;for(let k=0;k<60;k++){const S=structuredClone(G),a=[];for(let m=0;m<100;){const z=r(),s={l:z<.35,r:z>.45,jump:r()<.55,yeet:r()<.12,n:r()<.2?25+(r()*40|0):5+(r()*20|0)};a.push(s);m+=s.n}
   for(const s of a)for(let i=0;i<s.n*2;i++)stepGame(S,{...s,yeet:s.yeet&&i<6});const f=S.hero;let v=S.mode==='out'?-3000:0;v+=f.form*100+r()*40;

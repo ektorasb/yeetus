@@ -1,6 +1,6 @@
 // A player with slow, sloppy reactions fights Captain Skarl again and again, to see how hard it is. args: FIGHTS FORM DELAY(seconds) MISS(0-1)
 const {open}=require('./lib');(async()=>{const{b,p}=await open();
-const res=await p.evaluate(async([N,form,delay,miss])=>{QUIET=true;loadLevel(7);const A=BASE.arena,P=PHYS,out=[],causes={},phT=[0,0,0];
+const res=await p.evaluate(async([N,form,delay,miss])=>{QUIET=true;PHYS.BOSS_RETRY=true;loadLevel(7);const A=BASE.arena,P=PHYS,out=[],causes={},phT=[0,0,0];
  let why='';const hurt0=hurt;hurt=(G,d)=>{why=(new Error().stack.match(/at (touchCaptain|blast|stepBalls)/)||[])[1];return hurt0(G,d)};for(let run=0;run<N;run++){const r=rng(run*77+5);let G=newGame(form);const fire=G.ents.find(e=>e.k==='fire'&&e.part===A.part);G.hero.x=fire.x+3;G.hero.y=A.floor-24;for(let i=0;i<20;i++)stepGame(G,{});while(G.mode!=='talk')stepGame(G,{r:1});endTalk(G);
   const D=Math.round(delay*(.7+r()*.6)*60),lag=D/60,off=(r()-.5)*36,old=[],careless={},at=[];let jumpT=0,wait=0,last=form,n=0,gl=0;
   const skip=(k,p=miss)=>careless[k]===undefined?careless[k]=r()<p:careless[k];

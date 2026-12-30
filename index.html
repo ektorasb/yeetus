@@ -177,7 +177,7 @@ const PHYS = {
   CHARM_FALL: 42,         // ...then floats down this fast
 
   // --- the crystal golem. Lists hold one number for each of its three phases
-  BOSS_RETRY: true,       // losing to it goes back to the fire in front of its hall; false: back to the start of the level
+  BOSS_RETRY: false,      // false: losing to it goes back to the level's checkpoint, like any other loss; true: an extra fire in front of its hall
   GOLEM_HITS: [3, 3, 2],  // hits it takes
   GOLEM_ORB: 8,           // energy balls that count as one hit
   GOLEM_REST: [0.6, 0.45, 0.35],      // seconds between two attacks
@@ -234,7 +234,9 @@ const PHYS = {
      |  rising wind
      S  sun seal             G  sky gate, opened by the part's sun seal
      M  floating slab, drifts `move` tiles to the right
-     C  crate                K  checkpoint brazier
+     C  crate                K  bonfire in front of a boss's hall, only there if PHYS.BOSS_RETRY is on
+     H  the level's one checkpoint, a bonfire with a banner. Put it near the middle, but never say so in the game.
+        Once he is past it, losing his last form or falling brings him back here (section 5, comeBack)
      u  Urnling (bop it, grab it, yeet it)
      m  Maskwing (flies)     t  Thornhead (cannot be bopped)
      d  sky drum: launches Yeetus
@@ -286,7 +288,7 @@ const LEVELS = [{
       '                               ======',
       '                  o  o',
       '           c u  c  oo            c  t  c',
-      ' K   i   #########    i C C ##############',
+      '     i   #########    i C C ##############',
       '##################    ######################'] },
 
     { name: 'Bridge of light', width: 38, top: 9,
@@ -311,7 +313,7 @@ const LEVELS = [{
       '          ||||                     o      ?',
       '          |oo|                     ==',
       '          ||||',
-      ' K   i  c ||||                          c',
+      ' H   i  c ||||                          c',
       '######### ||||                         #####',
       '          ||||',
       '          ||||'] },
@@ -323,7 +325,7 @@ const LEVELS = [{
       '                   o              o',
       '              o         c      o    o  o',
       '         o        %%%  ####  M            c',
-      ' c K i       %%%                       #########',
+      ' c   i       %%%                       #########',
       '######  %%%                            #########'] },
 
     { name: 'Thorn court', width: 48, top: 7,
@@ -346,7 +348,7 @@ const LEVELS = [{
       '         $$      i  C C c     G    c',
       '                ########################',
       '    o  o      ##########################',
-      '      K  c  ############################',
+      '         c  ############################',
       '    ####################################'] }
   ]
 }, {
@@ -379,7 +381,7 @@ const LEVELS = [{
       '                        @@@   o   o  $$',
       '                 @      D',
       '                 @      D',
-      '   K c i C C  c  @   s  D    a     u  c',
+      '     c i C C  c  @   s  D    a     u  c',
       '  ############ W #######################',
       '              ###'] },
 
@@ -405,7 +407,7 @@ const LEVELS = [{
       '                    m                      $',
       '',
       '                       c  d  c',
-      ' K c                   ######',
+      '   c                   ######',
       '######                                 #######',
       '          d      d               d',
       '         ===    ===             ==='] },
@@ -423,7 +425,7 @@ const LEVELS = [{
       '                @       @@',
       '                @       D',
       '            @ W @@@     D          o o o',
-      '  K  i C C  @@@@@@@  u  D  a  C C',
+      '  H  i C C  @@@@@@@  u  D  a  C C',
       '#################################----------###'] },
 
     { name: 'Long hall', width: 48, top: 4,
@@ -435,7 +437,7 @@ const LEVELS = [{
       '    $$                            B  I @    $?',
       '        e      M                  @@@@@@',
       '       ####                            o o o',
-      ' K  c  ####  C    ^^^^^^^   C  t     c     s',
+      '    c  ####  C    ^^^^^^^   C  t     c     s',
       '##############################################'] },
 
     { name: 'The vault gate', width: 44, top: 4,
@@ -447,7 +449,7 @@ const LEVELS = [{
       '                 o        o oe o   G     c s',
       '                 o        ##################',
       '                          ##################',
-      '    K c i C C   c d       ##################',
+      '      c i C C   c d       ##################',
       '  ##########################################'] }
   ]
 }, {
@@ -494,7 +496,7 @@ const LEVELS = [{
       '        @@    @@',
       '           o  @@',
       '              @@',
-      '  K   s       @@',
+      '      s       @@',
       '##############@@',
       '##############@@'] },
 
@@ -541,7 +543,7 @@ const LEVELS = [{
       '           @@     @@',
       '               o  @@',
       '                  @@',
-      '  K   i C s       @@',
+      '      i C s       @@',
       '##################@@',
       '##################@@'] },
 
@@ -558,7 +560,7 @@ const LEVELS = [{
       '          @@ o  @@           %%%',
       '                @@               M        c',
       '              o @@                      ######',
-      '  K    c        @@                      ######',
+      '  H    c        @@                      ######',
       '############    @@',
       '############    @@',
       '                @@',
@@ -573,7 +575,7 @@ const LEVELS = [{
       '',
       '',
       '',
-      '  K   a       e',
+      '      a       e',
       '####################',
       '####################',
       '               #####',
@@ -616,7 +618,7 @@ const LEVELS = [{
       '          @@    @@',
       '              o @@',
       '                @@',
-      '  K  c  i       @@',
+      '     c  i       @@',
       '################@@',
       '################@@'] }
   ]
@@ -662,7 +664,7 @@ const LEVELS = [{
       '            @@@@@@    @@',
       '                    o @@',
       '                      @@',
-      '  K   c  i          d @@',
+      '      c  i          d @@',
       '######################@@',
       '######################@@'] },
 
@@ -676,7 +678,7 @@ const LEVELS = [{
       '                          @@          e  C  B I @',
       '                          @@ o   @@###############',
       '                          @@     @@###############',
-      '  K  s                    @@   o @@',
+      '     s                    @@   o @@',
       '########@@                @@     @@',
       '########@@                @@   ==@@',
       '        @@        $?      @@     @@',
@@ -700,7 +702,7 @@ const LEVELS = [{
       '              ===                @@    @@',
       '                                 @@    @@',
       '                                 @@ o  @@',
-      '   K c             $             @@    @@',
+      '   H c             $             @@    @@',
       '########@@                       @@    @@',
       '########@@                       D   o @@',
       '        @@               @       D     @@',
@@ -762,7 +764,7 @@ const LEVELS = [{
       '          ======',
       '',
       '                                 o  o',
-      ' K    i        c      r    C   s        r   ',
+      '      i        c      r    C   s        r   ',
       '############################################',
       '############################################'] },
 
@@ -789,7 +791,7 @@ const LEVELS = [{
       '              @@   o @@',
       '                     @@',
       '                     @@',
-      ' K  i   c        o   @@',
+      '    i   c        o   @@',
       '#######################',
       '#######################'] },
 
@@ -805,7 +807,7 @@ const LEVELS = [{
       '                 ?             $',
       '',
       '            o  o     o     o     o  o',
-      '  K i  i                                     s  c',
+      '    i  i                                     s  c',
       '########V                V                 #########',
       '########                                   #########'] },
 
@@ -820,7 +822,7 @@ const LEVELS = [{
       '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
       '         >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
       '                             ||',
-      '    i s                      ||',
+      '  H i s                      ||',
       '########                     ||',
       '########                     ||',
       '                             ||                 c',
@@ -843,7 +845,7 @@ const LEVELS = [{
       '              o  o',
       '             ======                B@@@@',
       '                                   B   @',
-      ' K  s  C C   r    c    e    r   C  B I @   a',
+      '    s  C C   r    c    e    r   C  B I @   a',
       '################################################',
       '################################################'] },
 
@@ -869,7 +871,7 @@ const LEVELS = [{
       '          @@    @@',
       '                @@          I    d',
       '              o @@         =========',
-      '  K  s          @@',
+      '     s          @@',
       '##################',
       '##################'] },
 
@@ -881,7 +883,7 @@ const LEVELS = [{
       '   $?$                  S',
       '',
       '                              o   o',
-      ' K   c   i C C C                       G    s',
+      '     c   i C C C                       G    s',
       '####################          ################',
       '####################          ################'] }
   ]
@@ -923,7 +925,7 @@ const LEVELS = [{
       '                                      D',
       '               o   o                  D   o o',
       '                                      D',
-      ' K i C C  s                 s         D     r   c',
+      '   i C C  s                 s         D     r   c',
       '############V            ####### W ###############',
       '############             #########################'] },
 
@@ -951,7 +953,7 @@ const LEVELS = [{
       '                      @@    @@',
       '                            @@',
       '                            @@',
-      '  K  c    d   i   s     o   @@',
+      '     c    d   i   s     o   @@',
       '##############################',
       '##############################'] },
 
@@ -967,7 +969,7 @@ const LEVELS = [{
       '',
       '             o        o         o     o',
       '',
-      ' K  i  c                                         s  c',
+      '    i  c                                         s  c',
       '#########                                      #########',
       '#########  V                                   #########',
       '                      V',
@@ -986,7 +988,7 @@ const LEVELS = [{
       '            ||',
       '            ||',
       '            ||',
-      '  K  i  s   ||                  ||           c',
+      '  H  i  s   ||                  ||           c',
       '########@@  ||                  || @@###############',
       '########@@  ||                  || @@###############',
       '        @@  ||                  || @@',
@@ -1027,7 +1029,7 @@ const LEVELS = [{
       '               @@',
       '               @@',
       '               @@',
-      '  K   i        @@',
+      '      i        @@',
       '########@@     @@',
       '########@@ o   @@',
       '        @@     @@',
@@ -1063,7 +1065,7 @@ const LEVELS = [{
       '',
       '',
       '',
-      ' K   c  i C C C                     G    a',
+      '     c  i C C C                     G    a',
       '##################       #########################',
       '##################V      #########################'] }
   ]
@@ -1114,7 +1116,7 @@ const LEVELS = [{
       '            ||               @@',
       '            ||               @@',
       '            ||   I           @@',
-      ' K  i   c   ||   ^           @@',
+      '    i   c   ||   ^           @@',
       '#########   ||  ###   ^^^^^  @@',
       '#########   || ################'] },
 
@@ -1140,7 +1142,7 @@ const LEVELS = [{
       '      $?$           @@',
       '                    @@',
       '                    @@',
-      '  K   a   c      o  @@',
+      '      a   c      o  @@',
       '######################',
       '######################'] },
 
@@ -1156,7 +1158,7 @@ const LEVELS = [{
       '',
       '                 o             o',
       '            o         o   o',
-      '  K i i                               k         c',
+      '    i i                               k         c',
       '########                         ',
       '########         ###',
       '                          ###',
@@ -1178,7 +1180,7 @@ const LEVELS = [{
       '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>          $',
       '      >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>',
       '',
-      '  K i',
+      '  H i',
       '########^^^^^^^^^^^^^^^^^^^^^^^^^^^^          c  s',
       '########################################################',
       '########################################################'] },
@@ -1197,7 +1199,7 @@ const LEVELS = [{
       '    $?           o       %%%     o',
       '           o     %%%            %%%      o',
       '',
-      '  K i c    %%%                           %%%',
+      '    i c    %%%                           %%%',
       '########                                       #######',
       '########                                       #######'] },
 
@@ -1214,7 +1216,7 @@ const LEVELS = [{
       '                                      @@',
       '                                      @@',
       '                                      @@',
-      '  K  i  c                             @@',
+      '     i  c                             @@',
       '#########@@                           @@',
       '#########@@                           @@',
       '         @@>>>>>>>>>>>>>>             @@',
@@ -1262,7 +1264,7 @@ const LEVELS = [{
       '    ?$      @@    @@',
       '                  @@',
       '                  @@',
-      '  K  s   c    o   @@',
+      '     s   c    o   @@',
       '####################',
       '####################'] }
   ]
@@ -1304,7 +1306,7 @@ const LEVELS = [{
       '                                          r',
       '',
       '                       r                  V',
-      ' K  i  c                                             s c',
+      '    i  c                                             s c',
       '########  V         V          V                    ########',
       '########                                            ########'] },
 
@@ -1336,7 +1338,7 @@ const LEVELS = [{
       '                 @@',
       '     ?         o @@',
       '                 @@',
-      '  K    i         @@',
+      '       i         @@',
       '###################',
       '###################'] },
 
@@ -1351,8 +1353,8 @@ const LEVELS = [{
       '         >>>>>>>>>>>>>>>>>>>>>>>',
       '         >>>>>>>>>>>>>>>>>>>>>>>',
       '                      ||',
-      '  K c i               ||            B@@@@',
-      '                      ||            B   @    s',
+      '                      ||            B@@@@',
+      '  H c i               ||            B   @    s',
       '########              ||     e   C  B I @',
       '########              ||   #############################',
       '                      ||   #############################',
@@ -1964,7 +1966,8 @@ function buildLevel(){
       else if(ch==='W')add('plate',44,4,{});
       else if(ch==='o'){totals.shards++;add('shard',10,12,{});const w=tiles[ty*LW+tx-1];if(w===TILE.GUSTR||w===TILE.GUSTL)tiles[ty*LW+tx]=w;}      // no hole in the wind
       else if(ch==='I')add('idol',12,14,{n:totals.idols++});
-      else if(ch==='K')add('fire',16,28,{});
+      else if(ch==='K'){if(PHYS.BOSS_RETRY)add('fire',16,28,{});}
+      else if(ch==='H')add('fire',16,28,{mark:1});
       else if(ch==='S')add('seal',24,24,{y:by-20,hy:by-20});
       else if(ch==='G')add('gate',48,64,{});
       else if(ch==='M')add('mover',46,8,{x:tx*T+1,hx:tx*T+1,y:ty*T,hy:ty*T,move:(p.move||5)*T});
@@ -2005,7 +2008,7 @@ function newGame(form=1){                 // form: the one Yeetus starts the lev
     orbs:[],cp:{x:s.x,y:s.y},lit:{},crumble:{},plate:{},door:{},shards:0,idols:[0,0,0],yeets:0,coins:0,loot:[],toss:[],
     mode:'play',mt:0,stop:0,shake:0,slow:0,
     gift:LEVEL.chapter>1,                   // the golem's piece of the cloak: gliding, and energy balls without a limit
-    boss:null,talk:null,mighty:-1,met:false,snap:null};      // boss: section 14; met: he has talked to it; snap: how everything was at the fire in front of its hall
+    boss:null,talk:null,mighty:-1,met:false,snap:null};      // boss: section 14; met: he has talked to it; snap: how everything was at the checkpoint, later at the fire in front of the boss's hall
   if(BASE.arena){const p=BASE.arena.part;G.boss=newBoss();G.door[p]=1;for(const i of BASE.doors[p].list)G.tiles[i]=TILE.DOORWAY;}
   return G;
 }
@@ -2304,16 +2307,16 @@ function hurt(G,dir){
   G.stop=.07;G.shake=3;sfx('hurt');burst(h.x+5,h.y+8,8,[C.aqua,C.teal,C.cream],90,-40);
   if(!alive)leave(G,true);
 }
-function leave(G,lost){                   // lost: he was in form 1, so the level starts over
+function leave(G,lost){                   // lost: he was in form 1, so it goes on from the checkpoint, or from the start if he hasn't passed it
   G.mode='out';G.mt=0;G.lost=lost;const h=G.hero;
   if(h.held>=0){const e=G.ents[h.held];h.held=-1;vanish(e);}
   sfx('fall');
 }
 function comeBack(G){
   if(G.lost){
-    const{snap,met,cp,t,time,yeets}=G;Object.assign(G,newGame(1));G.again=true;G.met=met;
-    if(!snap||!PHYS.BOSS_RETRY){sfx('back');return;}
-    Object.assign(G,{cp,t,time,yeets});backToFire(G,snap);     // lost to the boss: on from the fire
+    const{snap,met,t,time,yeets}=G;Object.assign(G,newGame(1));G.again=true;G.met=met;
+    if(!snap){sfx('back');return;}
+    Object.assign(G,{t,time,yeets});backToFire(G,snap);        // the clock runs on
   }
   const h=G.hero,p=G.cp;
   Object.assign(h,{x:p.x,y:p.y,top:p.y,vx:0,vy:0,ground:true,held:-1,ride:-1,slide:0,wCoy:0,lock:0,glide:0,gustT:0,safeT:PHYS.SAFE_TIME-.3,jbuf:0,ybuf:0,cut:false});
@@ -2402,7 +2405,8 @@ function stepThings(G,dt){
     switch(e.k){
     case'shard':if(!e.st&&play&&overlap(h,e,2)){e.st='got';G.shards++;burst(e.x+5,e.y+6,4,[C.gold,C.cream],50,-20);sfx('shard');}break;
     case'idol':if(!e.st&&play&&overlap(h,e,2)){e.st='got';G.idols[e.n]=1;G.stop=.08;burst(e.x+6,e.y+7,18,[C.gold,C.cream,C.orange],110,-40);sfx('idol');}break;
-    case'fire':if(!e.st&&play&&overlap(h,e)){e.st='lit';e.t=0;G.cp.x=e.x+3;G.cp.y=e.y+e.h-h.h;burst(e.x+8,e.y+4,14,[C.gold,C.orange,C.coral],80,-70);sfx('fire');if(G.boss&&e.part===BASE.arena.part)keepSnap(G);}break;
+    case'fire':if(!e.st&&play&&(overlap(h,e)||(e.mark&&h.x>=e.x&&(h.y+h.h<=e.y+e.h+1||(h.ground&&h.x>e.x+160))))){      // the checkpoint counts too when he flies past above it, or stands well beyond it
+      e.st='lit';e.t=0;G.cp.x=e.x+3;G.cp.y=e.y+e.h-h.h;burst(e.x+8,e.y+4,14,[C.gold,C.orange,C.coral],80,-70);sfx('fire');if(e.mark||(G.boss&&e.part===BASE.arena.part&&PHYS.BOSS_RETRY))keepSnap(G);}break;
     case'gate':if(play&&G.lit[e.part]!==undefined&&G.t-G.lit[e.part]>.7&&h.ground&&Math.abs(h.x+5-e.x-24)<9&&h.y+h.h<=e.y+e.h+1){
       if(h.held>=0)release(G,0,0,G.ents[h.held].foe?'stun':'idle');G.mode='win';G.mt=0;sfx('win');}break;
     case'drum':if(play&&h.vy>=0&&overlap(h,e)){
@@ -3512,6 +3516,20 @@ function paintThings(){
   PIC.ember=[0,1].map(n=>pixels(15,15,7.5,7.5,x=>{for(const[r,c]of[[5.4,'#8c1c34'],[4.6,'#ff5c3c'],[3.4,'#ffa040'],[2,'#fff4c0']]){x.fillStyle=c;x.beginPath();x.arc(0,0,r-(n?.4:0),0,7);x.fill();}}));
   PIC.orb=[0,1].map(n=>pixels(19,19,9.5,9.5,x=>{for(const[r,c]of[[7.6,'#1a1030'],[6.6,'#a868f8'],[5,'#5ce8e0'],[3.2,'#f4fffc']]){x.fillStyle=c;x.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,q=r*(i&1?.8:1+.08*n);x[i?'lineTo':'moveTo'](Math.cos(a+n*.39)*q,Math.sin(a+n*.39)*q);}x.closePath();x.fill();}}));
 }
+/* The checkpoint's banner: rolled up until he has been there, then it drops and waves. On it: his mask */
+function drawBanner(e,on,t,cx,bot){
+  const top=bot-70,k=on?1-Math.pow(1-Math.min(1,e.t/.45),3):0,n=Math.round(5+k*41),K=['#3c1c6c','#5c2c9c','#7c42b8','#a468dc'];
+  if(on)lit(()=>shine(cx,bot-50,64,'#b57bff',.3));
+  for(let j=0;j<n;j++){
+    const w=Math.round(on?Math.sin(t*2.6-j*.13)*j*.05:0),v=j/46,cut=on&&j>n-8?j-(n-8):0,c=K[on?(Math.sin(t*2.6-j*.13+1)>.45?2:1):j<2?3:j<4?2:0];
+    if(cut){const q=19-cut*2;rect(cx-19+w,top+j,q,1,c);rect(cx+19-q+w,top+j,q,1,K[0]);}
+    else{rect(cx-19+w,top+j,38,1,c);rect(cx+13+w,top+j,6,1,K[0]);}
+    rect(cx-19+w,top+j,2,1,C.gold);rect(cx+17+w,top+j,2,1,C.gold);
+    const m=j-10;if(on&&m>=0&&m<9){const a=[9,12,13,13,13,12,11,8,4][m];rect(cx-a+w,top+j,a*2,1,'#181030');if(m>2&&m<6){rect(cx-9+w,top+j,5,1,C.cream);rect(cx+4+w,top+j,5,1,C.cream);}if(m>6)rect(cx-2+w,top+j,4,1,c);}
+  }
+  g.drawImage(PIC.mark,cx-32,bot-88);
+  if(on&&e.t<2.2){g.globalAlpha=Math.min(1,e.t*6,(2.2-e.t)*3);const y=bot-134-Math.round(Math.min(1,e.t*4)*6);panel(cx-36,y,72,19);text(g,'CHECKPOINT',cx,y+6,C.gold,.5);g.globalAlpha=1;}
+}
 /* Things in the colors of the level's own stone */
 let doorArt=new Map();
 function paintLevelThings(){
@@ -3523,6 +3541,9 @@ function paintLevelThings(){
   PIC.hint=pixels(24,30,2,2,x=>{part(x,STONE(),p=>p.roundRect(0,0,19,30,[8,8,0,0]),{k:1.5,m:1.2});for(const[a,b]of[[9,10],[14,7],[19,10]]){x.fillStyle=dark(WL[0],.4);x.fillRect(4,a,b,2);x.fillStyle=WL[4];x.fillRect(4,a+2,b,1);}});
   const P=[dark(GR[0],.6),GR[1],GR[2],GR[3]];doorArt.clear();
   PIC.fire=pixels(36,50,18,46,x=>{part(x,P,p=>p.roundRect(-10,-5.4,20,5.4,1.4),{line:1.7,k:1.2});part(x,P,p=>{p.moveTo(-4.6,-5);p.lineTo(-3.2,-23);p.lineTo(3.2,-23);p.lineTo(4.6,-5);p.closePath();},{line:1.7,k:1.6});part(x,CLAY,p=>{p.moveTo(-13.6,-30);p.lineTo(13.6,-30);p.quadraticCurveTo(11.4,-22,4,-21);p.lineTo(-4,-21);p.quadraticCurveTo(-11.4,-22,-13.6,-30);p.closePath();},{k:1.8,m:1.2});part(x,GOLDS,p=>p.roundRect(-14.6,-32,29.2,3.4,1.2),{line:1.4,k:.9});});
+  PIC.mark=pixels(64,92,32,88,x=>{                       // the checkpoint's frame: two posts and a bar, the banner hangs from it
+    for(const c of[-25,20]){part(x,P,p=>p.roundRect(c,-76,5,76,1.2),{line:1.6,k:1.2});part(x,P,p=>p.roundRect(c-2.5,-5,10,5,1.2),{line:1.6,k:1});part(x,GOLDS,p=>p.arc(c+2.5,-79,3.6,0,7),{line:1.4,k:1});}
+    part(x,GOLDS,p=>p.roundRect(-28,-74,56,4,1.4),{line:1.5,k:1});});
   PIC.seal=[0,1].map(on=>pixels(44,44,22,22,x=>{part(x,S,p=>p.arc(0,0,18,0,7),{line:2.2,k:2,m:1.6});x.strokeStyle=S[0];x.lineWidth=1.2;x.beginPath();x.arc(0,0,14.4,0,7);x.stroke();
     for(let i=0;i<8;i++){const a=i*Math.PI/4;x.save();x.rotate(a);part(x,on?GOLDS:ramp('#6c1c34','#a83448','#d85860'),p=>poly(p,8,-2.6,13.2,0,8,2.6),{line:1,k:.7});x.restore();}
     part(x,on?GOLDS:ramp('#8c1830','#dc3c48','#ff9088'),p=>p.arc(0,0,6.8,0,7),{line:1.8,k:1.6,m:1.2});x.fillStyle=on?'#fffbe6':'#ffd0c4';x.beginPath();x.ellipse(-2,-2.4,2.2,1.6,-.6,0,7);x.fill();}));
@@ -3706,7 +3727,7 @@ function drawThing(G,e,t,held){
     if(e.st==='thrown'||(e.st!=='held'&&!big&&Math.abs(e.vx)>60&&Math.abs(e.vy)>30)){g.save();g.translate(cx,bot-10);g.rotate(Math.round((e.spin||t*8)*2)/2*Math.sign(e.vx||1)*.5);g.drawImage(pic,-(pic.width>>1),-(pic.height>>1));g.restore();}
     else{if(!held&&e.st!=='drop')shadowAt(e.x+7,e.y+e.h,13);g.drawImage(pic,cx-(big?13:12),bot-(big?24:23)-(held?7:0));}break;}
   case'hint':lit(()=>shine(cx,bot-14,30,WL[3],.25));g.drawImage(PIC.hint,cx-11,bot-28);break;
-  case'fire':{const on=e.st==='lit';if(on)lit(()=>{shine(cx,bot-44,78,'#ff9030',.62+.08*Math.sin(t*9));shine(cx,bot-40,34,'#ffd060',.5);});g.drawImage(PIC.fire,cx-18,bot-46);
+  case'fire':{const on=e.st==='lit';if(e.mark)drawBanner(e,on,t,cx,bot);if(on)lit(()=>{shine(cx,bot-44,78,'#ff9030',.62+.08*Math.sin(t*9));shine(cx,bot-40,34,'#ffd060',.5);});g.drawImage(PIC.fire,cx-18,bot-46);
     if(on){g.drawImage(PIC.flame[Math.floor(t*12)%8],cx-16,bot-67);for(let i=0;i<4;i++){const s=(t*.7+i*.25)%1;rect(cx-9+hash(i,Math.floor(t*.7+i*.25))*18+Math.sin(t*4+i)*2,bot-40-s*40,s<.5?2:1,s<.5?2:1,s<.5?C.gold:C.orange);}}
     else{rect(cx-8,bot-33,16,2,'#3a2430');rect(cx-5,bot-34,4,1,'#6a4a50');}break;}
   case'seal':{const on=e.st==='lit',y=Math.round((e.y+12)*Z+Math.sin(t*2)*3);if(on)lit(()=>shine(cx,y,62,'#ffb030',.75));else lit(()=>shine(cx,y,36,'#ff5040',.2+.18*Math.sin(t*4)));
@@ -5476,15 +5497,15 @@ function stepTalk(G,inp,dt){
   if(T.shown>=n&&(T.full+=dt)>1.3+n*.03)nextTalk(G);
 }
 
-/* ---- losing to it: back to the fire in front of its hall, everything as it was when the fire was lit ---- */
+/* ---- losing the last form: back to the checkpoint, or to the fire in front of the boss's hall, everything as it was when that fire was lit ---- */
 function keepSnap(G){
   G.snap={tiles:G.tiles.slice(),ents:G.ents.map(e=>({...(e.st==='held'?BASE.ents[e.id]:e)})),crumble:Object.fromEntries(Object.entries(G.crumble).map(([k,c])=>[k,{...c}])),
-    lit:{...G.lit},plate:{...G.plate},door:{...G.door},shards:G.shards,idols:[...G.idols],coins:G.coins};
+    lit:{...G.lit},plate:{...G.plate},door:{...G.door},shards:G.shards,idols:[...G.idols],coins:G.coins,cp:{...G.cp},loot:structuredClone(G.loot),toss:structuredClone(G.toss)};
 }
 function backToFire(G,s){
   Object.assign(G,{tiles:s.tiles.slice(),ents:s.ents.map(e=>({...e})),crumble:Object.fromEntries(Object.entries(s.crumble).map(([k,c])=>[k,{...c}])),
-    lit:{...s.lit},plate:{...s.plate},door:{...s.door},shards:s.shards,idols:[...s.idols],coins:s.coins,snap:s});
-  tune(null);
+    lit:{...s.lit},plate:{...s.plate},door:{...s.door},shards:s.shards,idols:[...s.idols],coins:s.coins,cp:{...s.cp},loot:structuredClone(s.loot),toss:structuredClone(s.toss),snap:s});
+  if(G.boss)tune(null);
 }
 
 /* ---- its looks: boulders held together by magic, so it is a set of pictures moved around by a pose. Sizes are in units, painted Z times as large ---- */

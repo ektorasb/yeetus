@@ -6,8 +6,8 @@ const {open}=require('./lib'),fs=require('fs');const src=fs.readFileSync(__dirna
 console.log(JSON.stringify(await p.evaluate(([lv,N,react,W])=>{QUIET=true;loadLevel(lv);let real=null,why='';const hurt0=hurt;hurt=(S,d)=>{if(S===real)why=/stepFoe/.test(new Error().stack)?'foe':'other';return hurt0(S,d)};const out=[],R=Math.round(react*60);
  const tick=(S,i)=>{stepGame(S,i);if(S.mode==='play')stepGame(S,i)};
  BASE.ents.filter(e=>e.k==='kite').forEach(K=>{const kx=K.x/16,res={kite:LEVELS[lv].parts[K.part].name+' '+Math.round(kx),passes:0,dives:0,trapped:0,lostAnyway:0,hits:0,falls:0,past:0};
-  const fire=BASE.ents.filter(e=>e.k==='fire'&&e.x<K.x-32).sort((a,b)=>b.x-a.x)[0];let k0=0;W.forEach(([x,y],i)=>{if(x<=fire.x/16+3)k0=i});const kEnd=W.findIndex(([x])=>x>kx+7);
-  for(let run=0;run<N;run++){const r=rng(run*31+7),G=newGame(2),h=G.hero;h.x=fire.x+3;h.y=fire.y+fire.h-25;real=G;G.cp={x:h.x,y:h.y};G.t=r()*9;for(const e of G.ents)if(e.k==='fire'&&e.x<h.x)G.lit[e.part]=1;for(let i=0;i<30+(r()*60|0);i++)tick(G,{});G.wp=k0;
+  const fire=spots(LEVELS.indexOf(LEVEL)).filter(e=>e.x<K.x-32).sort((a,b)=>b.x-a.x)[0];let k0=0;W.forEach(([x,y],i)=>{if(x<=fire.x/16+3)k0=i});const kEnd=W.findIndex(([x])=>x>kx+7);
+  for(let run=0;run<N;run++){const r=rng(run*31+7),G=newGame(2),h=G.hero;h.x=fire.x+3;h.y=fire.y+fire.h-25;real=G;G.cp={x:h.x,y:h.y};G.t=r()*9;for(const e of spots(LEVELS.indexOf(LEVEL)))if(e.x<h.x)G.lit[e.part]=1;for(let i=0;i<30+(r()*60|0);i++)tick(G,{});G.wp=k0;
    const blind=S=>{const C=structuredClone(S);for(const e of C.ents)if(e.k==='kite')Object.assign(e,{st:'gone',t:-1e9});return C};
    const seg=()=>{const q=r();return{l:q<.12,r:q>=.12&&q<.95,jump:r()<.6,n:r()<.25?25+(r()*50|0):6+(r()*20|0)}};
    const plan=()=>{let bs=-1e9,ba;const B=blind(G);for(let k=0;k<36;k++){const S=structuredClone(B),a=[];S.wp=G.wp;for(let n=0;n<100;){const s=seg();for(let i=0;i<s.n;i++)a.push(s);n+=s.n}

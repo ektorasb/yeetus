@@ -4,7 +4,7 @@ const {open}=require('./lib'),fs=require('fs');const src=fs.readFileSync(__dirna
 console.log(lv,JSON.stringify(await p.evaluate(([lv,sec,W,only])=>{QUIET=true;loadLevel(lv);const all=BASE.ents.filter(e=>e.k==='shard'&&(!only.length||only.includes((e.x/16).toFixed()+','+(e.y/16).toFixed()))),missed=[],done=new Set();let tries=0;
  for(let round=0;round<2;round++)for(const I of all){if(done.has(I.id))continue;tries++;const r=rng(I.id+round*99),G=newGame(2),h=G.hero,ix=I.x/16;
   // from the fire before it on the second try, from close by on the first
-  let k=0;W.forEach(([x,y],i)=>{if(x<ix-3)k=i});k=Math.max(0,k-1);const fire=BASE.ents.filter(e=>e.k==='fire'&&e.x<I.x-20).sort((a,b)=>b.x-a.x)[0];
+  let k=0;W.forEach(([x,y],i)=>{if(x<ix-3)k=i});k=Math.max(0,k-1);const fire=spots(LEVELS.indexOf(LEVEL)).filter(e=>e.x<I.x-20).sort((a,b)=>b.x-a.x)[0];
   if(round&&fire){h.x=fire.x+3;h.y=fire.y+fire.h-25}else{h.x=W[k][0]*16;h.y=W[k][1]*16-10}G.cp={x:h.x,y:h.y};for(let i=0;i<40;i++)stepGame(G,{});if(G.mode!=='play'&&!round)continue;
   G.wp=round?Math.max(0,W.findIndex(([x])=>x*16>h.x)):k;const got=S=>S.ents[I.id].st!==I.st,t0=performance.now();
   const near=S=>{const q=W[S.wp];if(q&&Math.abs(S.hero.x+5-q[0]*16-8)<26&&Math.abs(S.hero.y+24-q[1]*16-16)<30)S.wp++};
