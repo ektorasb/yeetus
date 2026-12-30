@@ -4495,14 +4495,14 @@ const Snd=(()=>{
       let q=n===null?SILENCE:n.chords?n:SONGS[n%SONGS.length];const was=SONG;if(q.lost)q=BOSS_SONG;if(q===SONG)return;SONG=q;
       if(ac){unpack();pos=0;next=ac.currentTime+wait;if(musicOn&&(q===SILENCE||was===SILENCE)){music.gain.cancelScheduledValues(ac.currentTime);music.gain.setTargetAtTime(q===SILENCE?0:level,ac.currentTime,q===SILENCE?.04:.004);}}
     },
-    /* The clock song only. pos: where in it the fight is now, in seconds; a, z: the part that goes round. Starts it there, or moves it there when it is more than .07 s off */
+    /* The clock song only. pos: where in it the fight is now, in seconds; a, z: the part that goes round (z not after a: to the end of the song, once). Starts it there, or moves it there when it is more than .07 s off */
     at(pos,a,z){
-      if(!ac||!SONG.cued||!SONG.tape||ac.state!=='running')return;const t=ac.currentTime,T=SONG.tape;
+      if(!ac||!SONG.cued||!SONG.tape||ac.state!=='running')return;if(z<=a)z=1e9;const t=ac.currentTime,T=SONG.tape;
       if(T.lead===undefined){const d=T.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;T.lead=i<d.length/9?i/T.sampleRate:.2;}
       if(reel){let p=reel.pos+t-reel.t;if(p>=reel.z)p=reel.a+(p-reel.a)%(reel.z-reel.a);const off=Math.abs(p-pos);if(reel.a===a&&reel.z===z&&(off<.07||Math.abs(off-(z-a))<.07))return;
         reel.g.gain.setTargetAtTime(0,t,.006);reel.s.stop(t+.06);reel=null;}
-      const s=ac.createBufferSource(),g=ac.createGain();s.buffer=T;s.loop=z>a;s.loopStart=T.lead+a;s.loopEnd=T.lead+z;g.gain.value=TAPE;s.connect(g).connect(music);s.start(t+.01,T.lead+pos+.01);reel={s,g,t,pos,a,z:z>a?z:1e9};
-      if(z<=a)s.stop(t+SONG.bars*240/SONG.bpm-pos);
+      const s=ac.createBufferSource(),g=ac.createGain();s.buffer=T;s.loop=z<1e8;s.loopStart=T.lead+a;s.loopEnd=T.lead+z;g.gain.value=TAPE;s.connect(g).connect(music);s.start(t+.01,T.lead+pos+.01);reel={s,g,t,pos,a,z};
+      if(z>1e8)s.stop(t+SONG.bars*240/SONG.bpm-pos);
     },
     /* S: the boss song a level is going to need */
     ready(S){want=S;if(ac)prepare(S);},
