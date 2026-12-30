@@ -127,7 +127,10 @@ const PHYS = {
   POWER_TIME: 10,         // seconds
   POWER_SPEED: 1.15,      // running speed while it is on
   POWER_JUMP: 1.06,       // jump take-off speed while it is on: 3.9 tiles, because 4 would get past puzzles
-  ORB_SPEED: 245,         // energy balls fly straight ahead: they never drop and never turn towards an enemy
+  ORB_SPEED: 245,         // energy balls fly ahead at hand height: they never drop and never turn towards an enemy
+  ORB_WIGGLE: 7,          // px: on the way they wander this far above and below that height, every ball differently
+  ORB_TURN_MIN: 0.07,     // seconds between two turns of the wiggle, picked anew for each turn
+  ORB_TURN_MAX: 0.17,
   ORB_STEP: 10,           // px: they glide up over an edge this high, so one step in the ground doesn't stop them
   ORB_MAX: 3,             // chapter 1: balls in the air at once, then he has to wait
   ORB_EVERY: 0.16,        // chapter 1: shortest time between two
@@ -2324,16 +2327,31 @@ function useAbility(G){
   }
   if(h.orbT>0||(!G.gift&&G.orbs.length>=P.ORB_MAX))return;            // the press is remembered for a moment
   h.abuf=0;h.orbT=G.gift?P.ORB_QUICK:P.ORB_EVERY;const d=h.slide?-h.slide:h.dir,o={w:8,h:8,x:h.x+1,y:h.y+7,vx:d*P.ORB_SPEED,t:0};
+  Object.assign(o,{line:o.y,from:0,to:0,turn:0,turnT:0,past:[],seed:(Math.imul(Math.round(G.t*960)+1,0x9E3779B1)^Math.imul(Math.round(h.x*64)+7,0x85EBCA6B))>>>0});
   if(boxFree(G,o.x+d*8,o.y,8,8))o.x+=d*8;
   G.orbs.push(o);if(h.held<0)h.throwT=Math.max(h.throwT,.12);sfx('orb');
 }
-/* Energy balls fly straight ahead at the height they were thrown, knock out enemies and burst on walls. They leave seals, crates and bricks alone. */
+/* The wiggle of a ball: it swings from one random height to the next, each swing with its own size and length. The dice start from the
+   moment and the place of the throw, so no two throws look alike, yet the same key presses always replay the same way */
+function orbWiggle(o,dt){
+  const P=PHYS,W=P.ORB_WIGGLE;o.turnT+=dt;
+  if(o.turnT>=o.turn){
+    const dice=()=>rng(o.seed=(Math.imul(o.seed,1664525)+1013904223)>>>0)();
+    o.from=o.to;o.turnT=0;o.turn=P.ORB_TURN_MIN+dice()*(P.ORB_TURN_MAX-P.ORB_TURN_MIN);
+    const side=(o.from||dice()-.5)>0?1:-1;o.to=(dice()<.8?-side:side)*W*(.35+.65*dice());      // mostly across the line, now and then not
+  }
+  const k=o.turnT/o.turn;return o.from+(o.to-o.from)*k*k*(3-2*k);
+}
+/* Energy balls fly ahead around the height they were thrown at (o.line), knock out enemies and burst on walls. They leave seals, crates and bricks alone.
+   Only what stands in the way of that line stops them: the wiggle itself never runs a ball into the ground, a ceiling or an edge. */
 function stepOrbs(G,dt){
   if(!G.orbs.length)return;const P=PHYS;
   for(const o of G.orbs){
-    o.t+=dt;const x=o.x+o.vx*dt;
+    o.t+=dt;const x=o.x+o.vx*dt;o.past.unshift(o.y);if(o.past.length>8)o.past.pop();
     if(boxFree(G,x,o.y,8,8))o.x=x;
-    else{const up=Math.floor((o.y+7.9)/T)*T-8;if(o.y-up<=P.ORB_STEP&&boxFree(G,x,up,8,8)&&boxFree(G,o.x,up,8,8)){o.x=x;o.y=up;}else o.end=true;}
+    else if(boxFree(G,x,o.line,8,8)){o.x=x;o.y=o.line;o.from=o.to=o.turn=o.turnT=0;}
+    else{const up=Math.floor((o.line+7.9)/T)*T-8;if(o.line-up<=P.ORB_STEP&&boxFree(G,x,up,8,8)&&boxFree(G,o.x,up,8,8)){o.x=x;o.y=o.line=up;o.from=o.to=o.turn=o.turnT=0;}else o.end=true;}
+    const y=o.line+orbWiggle(o,dt);if(!o.end&&boxFree(G,o.x,y,8,8))o.y=y;
     if(!o.end)for(const e of G.ents){
       if(e.foe&&(e.st==='walk'||e.st==='stun')&&overlap(o,e,2)){shatter(G,e);G.stop=.04;G.shake=2;o.end=true;break;}
       if(e.k==='ember'&&e.st==='fly'&&overlap(o,e,2)){puff(e);o.end=true;break;}
@@ -3743,7 +3761,7 @@ function drawWorld(G){
     const cx=(h.x+5)*Z,cy=(h.y+9)*Z;lit(()=>{shine(cx,cy,54,'#a050ff',.6);shine(cx,cy,34,'#40e0d8',.45);});
     for(let i=0;i<5;i++){const a=t*5+i*1.257,X=cx+Math.cos(a)*25,Y=cy+Math.sin(a)*29;rect(X-1,Y-1,3,3,i&1?C.cream:'#7cf4ea');rect(X-Math.sin(a)*-5,Y-Math.cos(a)*5,2,2,'#b57bff');}}
   if(G.actor)inUnits(G.actor,t);else if(G.mighty>=0)inUnits(drawMightyHero,G,t);else if(G.mode!=='win'||G.mt<1.5)drawHero(G,t);
-  for(const o of G.orbs){const X=Math.round((o.x+4)*Z),Y=Math.round((o.y+4)*Z),d=Math.sign(o.vx)||1;lit(()=>shine(X,Y,26,'#40e0d8',.7));for(let i=1;i<4;i++)rect(X-d*(6+i*5),Y-1+(i&1),4-i,3-(i>>1),i&1?'#7cf4ea':'#b57bff');g.drawImage(PIC.orb[Math.floor(o.t*16)%2],X-9,Y-9);}
+  for(const o of G.orbs){const X=Math.round((o.x+4)*Z),Y=Math.round((o.y+4)*Z),d=Math.sign(o.vx)||1;lit(()=>shine(X,Y,26,'#40e0d8',.7));for(let i=1;i<4;i++)rect(X-d*(6+i*5),Math.round(((o.past[i*2]??o.y)+4)*Z)-1+(i&1),4-i,3-(i>>1),i&1?'#7cf4ea':'#b57bff');g.drawImage(PIC.orb[Math.floor(o.t*16)%2],X-9,Y-9);}
   if(h.held>=0)drawThing(G,G.ents[h.held],t,true);
   for(const c of G.toss)if(c.t>0&&c.t<.55)g.drawImage(PIC.coin[Math.floor(c.t*16)%4],Math.round(c.x*Z)-8,Math.round((c.y-150*c.t+250*c.t*c.t)*Z)-8);
   for(const p of parts){const s=p.life<p.max*.3?1:p.life<p.max*.6?p.s:p.s+1,x=Math.round(p.x*Z),y=Math.round(p.y*Z);g.fillStyle=p.col;if(s>2){g.fillRect(x-1,y,s+1,s-1);g.fillRect(x,y-1,s-1,s+1);}else g.fillRect(x,y,s,s);}
