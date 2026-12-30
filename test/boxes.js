@@ -1,4 +1,4 @@
-// Boxes: every one breaks from below and pays out; also by a throw. Expect notOk [] except over open sky or ships in chapter 2, see skyboxes.js
+// Boxes: every one breaks from below and pays out; also by a throw. Expect notOk [] except over open sky or ships in chapter 2, see boxhigh.js
 const {open}=require('./lib');(async()=>{const{b,p}=await open({d:2});
 console.log(JSON.stringify(await p.evaluate(()=>{QUIET=true;const o={};const st=(G,n,i={})=>{for(let k=0;k<n;k++)stepGame(G,{l:0,r:0,jump:0,yeet:0,...i})};
 for(const lv of[0,1,2,3,4,5,6,7]){loadLevel(lv);const bad=[];let cn=0,my=0,left=0;for(let i=0;i<LW*LH;i++)if(BASE.tiles[i]===11||BASE.tiles[i]===12){const tx=i%LW,ty=i/LW|0;BASE.tiles[i]===11?cn++:my++;let f=ty+1;while(f<LH&&!isSolid(BASE.tiles[f*LW+tx])&&BASE.tiles[f*LW+tx]!==2)f++;
