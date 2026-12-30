@@ -1,0 +1,2 @@
+// A phone that can't keep up loses only the costly light; 60, 120 and power saving 30 a second keep it
+const {open}=require('./lib');(async()=>{const{b,p}=await open();const r=await p.evaluate(()=>{const o={};const go=(k,f)=>{plain=false;pace.n=pace.slow=pace.half=0;for(let i=0;i<600;i++)watchSpeed(f(i));o[k]=plain;};begin(0);go('60',()=>1/60);go('120',()=>1/120);go('30 power saving',()=>1/30);go('60 with hitches',i=>i%20?1/60:.05);go('slow 40',i=>i%2?.0167:.0334);go('slow 24',()=>.041);plain=true;__f(10);return o});console.log(JSON.stringify(r),p.errs);await b.close()})()

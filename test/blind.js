@@ -1,0 +1,11 @@
+// Leaps into the unknown: for every jump, fall or glide of a recorded run, was the landing spot on screen when he left the ground? args: LEVEL
+// (listed when the landing spot came on screen less than .75 s before the landing)
+// also follows the camera from before the closer view (216 units high) to compare. Prints [second, column, rows down, how far off the new screen in units, old screen]
+const {open}=require('./lib'),fs=require('fs');(async()=>{const L=+process.argv[2],{b,p}=await open({d:1});const rec=JSON.parse(fs.readFileSync(`/tmp/rec${L}.json`));
+const r=await p.evaluate(([rec,L])=>{__f(3);begin(L);__f(1);const S=PHYS.STEP,O={x:0,y:0,look:0,base:0},OW=467,OH=216;
+ const old=(G,snap)=>{const h=G.hero,feet=h.y+h.h,want=h.dir*34*Math.min(1,Math.abs(h.vx)/80);O.look+=(want-O.look)*Math.min(1,S*(want?2.2:.8));if(h.ground||h.slide||feet>O.base+18||feet<O.base-74)O.base+=(feet+(feet<O.base-74&&!h.ground?50:0)-O.base)*Math.min(1,S*(feet>O.base+40?10:6));let x=h.x+h.w/2+O.look-OW*.46,y=O.base-140;if(snap){O.look=0;O.base=feet;x=h.x-OW*.46;y=feet-140;}O.x=Math.max(0,Math.min(LW*T-OW,x));O.y=Math.max(0,Math.min(LH*T-OH,y));};
+ old(game,true);let t0=null,H0=[],out=[],n=0,wall=0;const hist=[];
+ for(const v of rec){if(v<0){endTalk(game);continue;}input.left=!!(v&1);input.right=!!(v&2);input.jump=!!(v&4);input.yeet=!!(v&8);const was=game.hero.ground;__f(1);old(game);const h=game.hero;if(game.boss&&game.boss.shut)break;
+  if(!h.ground&&t0)H0.push([cam.x,cam.y,O.x,O.y]);if(was&&!h.ground)H0=[],t0={t:game.time,x:h.x+5,y:h.y+h.h,c:{x:cam.x,y:cam.y},o:{...O}};
+  else if(!was&&h.ground&&t0){n++;const x=h.x+5,y=h.y+h.h,off=(c,W,H)=>[Math.max(0,c.x+4-x,x-(c.x+W-4)),Math.max(0,c.y+4-y,y-(c.y+H-2))].map(Math.round);const see=(k,W,H)=>{let m=0;for(let f=H0.length-1;f>=0;f--){const a=off({x:H0[f][k],y:H0[f][k+1]},W,H);if(a[0]||a[1])break;m++;}return +(m*S).toFixed(2);};const air=+(H0.length*S).toFixed(2),a=see(0,VW/Z,VH/Z),q=see(2,OW,OH);if(a<.75&&a<air)out.push([+t0.t.toFixed(1),'col',Math.round(x/T),'down',Math.round((y-t0.y)/T*10)/10,'air',air,'seen for',a,'before',q]);t0=null;}
+ }return{n,out};},[rec,L]);console.log('LEVEL',L+1,'landings',r.n,'unseen',r.out.length);for(const o of r.out)console.log('  ',o.join(' '));if(p.errs.length)console.log(p.errs);await b.close()})()

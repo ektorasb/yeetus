@@ -1,0 +1,6 @@
+// The talking scenes of the bosses, the results, the pause menu, and forms with the ability on, side by side -> /tmp/talk.png
+const {open}=require('./lib'),fs=require('fs');(async()=>{const{b,p}=await open({d:3});const u=await p.evaluate(()=>{for(let i=0;i<8;i++)best[i]=99;__f(3);ui.touch=true;const c=mk(VW*3,VH*4),x=c2d(c);let k=0;const snap=()=>{draw();x.drawImage(cv,k%3*VW,Math.floor(k/3)*VH,VW,VH);k++;};
+for(const L of[3,7]){begin(L);__f(2);const A=BASE.arena;game.hero.x=A.x0+60;game.hero.y=A.floor-24;__f(5);let n=0;while(game.mode!=='talk'&&n++<200)__f(1);__f(150);snap();tapped.talk=true;__f(3);tapped.talk=true;__f(120);snap();endTalk(game);__f(30);
+ game.boss.hp=0;game.boss.st='dead';game.boss.t=0;game.boss.y=A.floor;startTalk(game,'end');for(let i=0;i<14&&game.mode==='talk';i++){tapped.talk=true;__f(100);if(i===8)snap();}if(L===3){__f(20);}n=0;while(game.mode!=='win'&&n++<900){tapped.talk=true;__f(2);}__f(240);snap();}
+begin(4);game.hero.form=3;__f(60);tapped.ability=true;__f(30);tapped.ability=true;__f(6);snap();input.jump=true;tapped.jump=true;__f(50);snap();input.jump=false;__f(60);setScreen('pause');__f(3);snap();begin(0);__f(60);hurt(game,1);__f(20);snap();return c.toDataURL()});
+fs.writeFileSync('/tmp/talk.png',Buffer.from(u.split(',')[1],'base64'));console.log(p.errs.slice(0,4));await b.close()})()

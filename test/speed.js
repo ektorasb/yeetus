@@ -1,0 +1,4 @@
+// How long starting, loading a level and the work between frames take here
+const {open}=require('./lib');(async()=>{const t0=Date.now(),{b,p}=await open({d:3});const boot=Date.now()-t0;const r=await p.evaluate(()=>{const o=[],T=f=>{const t=performance.now();f();return +(performance.now()-t).toFixed(1);};__f(3);const nav=performance.getEntriesByType('navigation')[0];o.push('page ready ms',Math.round(nav.domContentLoadedEventEnd-nav.responseEnd));
+for(const L of[0,4,6]){o.push('level '+(L+1)+' load',T(()=>begin(L)));const n=later.length,j=later.map(f=>T(f));later=[];j.sort((a,b)=>b-a);o.push('jobs',n,'total',Math.round(j.reduce((a,b)=>a+b,0)),'worst',j.slice(0,3).join('/'));}
+begin(4);__f(60);let s=0;for(const k of['drawBack','drawWorld','drawAir','drawStatus'])o.push(k,T(()=>{for(let i=0;i<50;i++)window.eval(k)(game)})/50);o.push('cache',figures.size,litFigures.size);return o});console.log(boot,r.join(' '),p.errs);await b.close()})()
