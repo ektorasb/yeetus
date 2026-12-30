@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Yeetus</title>
-<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, chasing a villain you name yourself. Run, wall jump and throw crates across crystal and mushroom islands, then glide with the cloak between flying ships and floating markets in the sky harbor. Touch buttons or keyboard, chiptune music, eight levels in two chapters on a drawn treasure map, boss fights with a crystal golem and a pirate captain, hidden idols and a best time.">
+<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, chasing a villain you name yourself. Run, wall jump and throw crates across crystal and mushroom islands, then glide with the cloak between flying ships and floating markets in the sky harbor, then dash through a clockwork city of great gears and stamping presses. Touch buttons or keyboard, chiptune music, thirteen levels in three chapters on a drawn treasure map, boss fights with a crystal golem, a pirate captain and a grumpy inventor who turns back time, hidden idols and a best time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4227,10 +4227,11 @@ const Snd=(()=>{
   /* Gets a boss song ready ahead of the fight: unpacks a recording, or sets up the band */
   function prepare(S){
     if(S.sections){if(!band)band=Band(ac,music,S);return;}
-    if(!S.file||S.tape||S.asked)return;S.asked=true;
+    if(!S.file||S.tape||S.asked)return;S.asked=true;for(const o of[GOLEM_SONG,CLOCK_SONG])if(o!==S&&o!==SONG&&o.tape){o.tape=null;o.asked=false;}      // unpacked, one takes about 40 MB: never both at once
     const lost=()=>{S.lost=true;if(SONG===S){SONG=BOSS_SONG;unpack();pos=0;next=ac.currentTime+.05;}};      // can't be read: the villain's theme steps in
     try{const s=atob(document.getElementById(S.file).textContent.trim()),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
-      const p=ac.decodeAudioData(b.buffer,d=>{S.tape=d;},lost);if(p&&p.catch)p.catch(()=>{});}catch(e){lost();}
+      let by=ac;if(S.cued)try{by=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,32000);}catch(e){}      // the long one unpacks to 32000 dots a second, all that is in the file
+      const p=by.decodeAudioData(b.buffer,d=>{S.tape=d;},lost);if(p&&p.catch)p.catch(()=>{});}catch(e){lost();}
   }
   /* A recording ends with a copy of its own beginning, so .2 s later in both places the jump back can't be heard */
   function roll(){
@@ -7805,7 +7806,7 @@ function stepInventor(G,b,dt){
     }
     go('dizzy');b.long=P.INV_STUCK[b.phase-1];break;}
   case'spin':{                                         // the hand goes all the way round, on the spin of the song
-    const hit=1.25*BAR_LEN;if(since<hit){if(since-dt<.3)sfx('handUp');b.hand=approach(b.hand,-60,200*dt);if(Math.floor(since*8)!==Math.floor((since-dt)*8))sfx('ticktock');break;}
+    const hit=1.25*BAR_LEN;if(since<hit){if(at(dt))sfx('handUp');b.hand=approach(b.hand,-60,200*dt);if(Math.floor(since*8)!==Math.floor((since-dt)*8))sfx('ticktock');break;}
     if(since-dt<hit)sfx('spinGo');const k=Math.min(1,(since-hit)/.62);b.hand=-60+360*k;if(handHits(b,h,b.hand%360))hurt(G,Math.sign(b.x-hx)||1);
     const f=b.hand%360;if(f>130&&f<230){const x=b.x+b.dir*(4+Math.tan((180-f)*Math.PI/180)*P.INV_AXLE);burst(x,A.floor-2,1,[C.gold,C.cream],90,-60);}
     if(k===1){go('dizzy');b.long=P.INV_STUCK[1]*.85;b.hand=300;}break;}
@@ -8009,10 +8010,11 @@ function drawMagicClock(x,y,t,big){
   for(const[a,l,w]of[[-t*2.2,4.6,1],[-t*.36,3.1,1.2]]){g.save();g.translate(X,Y);g.rotate(a);g.fillStyle='#4c1c84';g.fillRect(-w*z/2,-l*z,w*z,l*z);g.restore();}
 }
 /* How far each part is from where it belongs: 0 in place, 1 on the heap. n counts the parts from the first to leave to the last */
+const BACK_AT=[7,6,4,3,5,1,2];                        // hand, key, case, base, glass, legs: who comes back when
 function invLoose(b,n){
   if(b.st==='heap')return 1;
   if(b.st==='dead'){const t=b.t;return t<.5?ease(t,n*.03,.28+n*.03):t<1.95?1-.34*ease(t,.75+n*.05,1.75)*(1+.05*Math.sin(t*70)):1-.34*(1-ease(t,1.95,2.15+n*.03));}      // once more it tries to turn back time
-  if(b.st!=='apart')return 0;const bar=b.pos/BAR_LEN;return bar<33.4?ease(bar,31.5+n*.03,31.85+n*.04):1-ease(bar,33.6+(7-n)*.72,34.5+(7-n)*.72);
+  if(b.st!=='apart')return 0;const bar=b.pos/BAR_LEN;return bar<33.4?ease(bar,31.5+n*.03,31.85+n*.04):1-ease(bar,33.6+BACK_AT[n]*.72,34.5+BACK_AT[n]*.72);
 }
 /* Draws a part where the pose has it. extra: a function that draws on top, in the same place */
 function invPart(P,k,extra,cv=P.cv,lift=0){
@@ -8023,7 +8025,7 @@ const invFace=(G,b,t)=>{const L=b.st==='dizzy'?'dizzy':b.st==='hit'||(b.st==='de
   const says=G.mode==='talk'&&talkLines(G)[G.talk.i]?.who==='g'&&G.talk.shown<G.talk.full+99&&talkLines(G)[G.talk.i].say&&G.talk.shown<talkText(talkLines(G)[G.talk.i]).length;return says&&L==='grumpy'?(Math.floor(t*9)&1?'shout':'grumpy'):L;};
 function drawInventor(G,b,t){
   const A=inventorArt(),shown=b.flash>0&&Math.floor(b.flash*30)%2===0&&!calm,q0=c=>shown?white(c):c,two=b.phase===2||(b.st==='apart'&&b.pos/BAR_LEN>31.6)||((b.st==='dead'||b.st==='heap')),heap=b.st==='heap',loose=n=>invLoose(b,n),all=loose(0),walk=b.step/9;
-  const low=Math.round((b.low||0)*Z),bob=all?0:Math.round(Math.sin(t*3.2)*.9),shake=(b.st==='swing'&&b.hand<-20)||b.st==='squat'?Math.round(Math.sin(t*64)):0,flip=b.flip>0&&!all?Math.max(.18,Math.abs(Math.cos(b.flip/.25*Math.PI/2+Math.PI/2)*2-1)):1;
+  const low=Math.round((b.low||0)*Z),bob=all?0:Math.round(Math.sin(t*3.2)*.9),shake=(b.st==='swing'&&b.hand<-20)||b.st==='squat'?Math.round(Math.sin(t*64)):0,turned=1-b.flip/.125,flip=b.flip>0&&!all?(turned<0?-1:1)*Math.max(.15,Math.sin(Math.abs(turned)*Math.PI/2)):1;      // turning round: narrow, then wide the other way
   if(heap||all>.5)for(const q of[-40,-10,24])shadowAt(b.x+q,b.y,26);else for(const q of[-15,17])shadowAt(b.x+q,b.y,22);
   if(b.inv>0&&b.inv<9&&b.st!=='dead'&&!heap&&!shown&&Math.floor(t*16)%4===0)return;
   g.save();g.translate(Math.round(b.x*Z)+shake,Math.round(b.y*Z)+1);g.scale(b.dir*flip,1);
@@ -8038,7 +8040,7 @@ function drawInventor(G,b,t){
   const lift=k=>k?0:low+bob,head=()=>{const n=invFace(G,b,t),y=-138;g.drawImage(q0(A.face[n][Math.floor(t*9)&1]),2-32,y-44);};
   if(all<.02||loose(4)<.6){                              // the glass and the inventor below it
     const k=loose(4),D={...A.dome};g.save();g.globalAlpha=.85;invPart(D,k,0,q0(A.glass),lift(k)+4);g.restore();
-    if(k<.3){g.save();g.translate(0,lift(k)-Math.round(k*30));head();g.restore();}
+    if(k<=.3){g.save();g.translate(0,lift(k)-Math.round(k*30));head();g.restore();}
   }
   invPart(A.base,loose(3),0,q0(A.base.cv),lift(loose(3)));
   const k0=loose(2);invPart(A.body,k0,()=>{
@@ -8055,7 +8057,7 @@ function drawInventor(G,b,t){
   if(!k0)g.drawImage(q0(A.axle),INV_AT[0]-11,INV_AT[1]-11+low+bob);
   g.restore();
   // out of the glass: the inventor sits on what is left, with the small clock held up while time runs backwards
-  if(k0>.6||heap){const s=inventorSeat(b),bar=b.pos/BAR_LEN,on=b.st==='apart'&&bar>32.8&&bar<39.4,hop=b.st==='apart'&&bar<32.4?-Math.sin(ease(bar,31.7,32.4)*Math.PI)*30:0;
+  if(hk>.3||heap){const s=inventorSeat(b),bar=b.pos/BAR_LEN,on=b.st==='apart'&&bar>32.8&&bar<39.4,hop=b.st==='apart'&&bar<32.4?-Math.sin(ease(bar,31.7,32.4)*Math.PI)*30:0;
     const cv=A.sit[on||(b.st==='dead'&&b.t>.7)?2:G.mode==='talk'&&invFace(G,b,t)==='shout'?1:0];g.save();g.translate(Math.round(s.x*Z),Math.round(s.y*Z+hop));g.scale(b.dir,1);g.drawImage(q0(cv),-32,-56);g.restore();
     if(on||(b.st==='dead'&&b.t>.7)){const y=s.y-29;drawMagicClock(s.x+b.dir*16,y,t*3);for(let i=0;i<3;i++){const v=1-(t*.9+i/3)%1;g.globalAlpha=.5*(1-v)*Math.min(1,v*4);ring(s.x+b.dir*16,y,10+v*90,'#a4d4ff');g.globalAlpha=1;}}}
   if(b.st==='dizzy'&&!all)stars(Math.round(b.x*Z),Math.round((b.y-118)*Z)+low,t,30);
