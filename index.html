@@ -141,6 +141,20 @@ const PHYS = {
   GLIDE_FROM: 24,         // falling at least this fast before the cloak opens
   ORB_QUICK: 0.03,        // energy balls: every press throws one, with no limit and no wait
 
+  // --- dash: an arrow tapped twice, on the ground or in the air. Works in every level from chapter 3 on, or with `dash: true`
+  DASH_ON: true,
+  DASH_TAP: 0.27,         // seconds from the first tap to the second. Longer: easier to do, but also easier to do by accident
+  DASH_SPEED: 335,
+  DASH_TIME: 0.17,        // about 3.5 tiles straight ahead: no falling, and nothing can hurt him
+  DASH_EXIT: 172,         // speed right after it, which fades to running speed
+  DASH_LEAP: 290,         // the same when he jumps out of a dash, for a longer jump...
+  DASH_FADE: 450,         // ...because in the air it fades this slowly
+  DASH_WAIT: 0.2,         // seconds after a dash until the next one
+  DASH_AIR: 1,            // dashes per jump; ground, wind, drums, a bop and the next wall give it back
+  DASH_BUFFER: 0.12,      // a dash asked for too early is remembered this long
+  DASH_GRACE: 0.06,       // still can't be hurt this long after it
+  DASH_LEDGE: 7,          // px: lifts the feet onto a ledge just missed
+
   // --- side winds and ships (chapter 2)
   GUST_RIDE: 235,         // gliding in a side wind carries him this fast...
   GUST_AGAINST: 0.5,      // ...times this while he steers against it
@@ -225,6 +239,7 @@ const PHYS = {
    LEVELS holds one entry per level. `look` names its colors and scenery (LOOKS, section 3). `map` is its place on the home screen (section 13). A level is a row of parts, joined left to right. `top` is the row of
    the first text line (row 0 is the top of the world, `rows` is its height).
    Short lines are fine: the rest is sky. `chapter: 2` and up: Yeetus can glide and throw energy balls without a limit.
+   `chapter: 3` and up: he can also dash. Not every level has to need gliding or wall jumps.
 
      #  island ground (its rocky underside is added automatically)
      @  wall                B  cracked bricks: break with a yeet
@@ -1637,6 +1652,8 @@ function poseOf(p,u){
     const k=Math.min(1,u*1.9),e=1-(1-k)*(1-k);q.hy=-12+e*.6;q.lean=-3.5+e*10;q.f0=[-8,0,e*.5];q.f1=[3+e*6.5,k<.7?-1.5:0,0];const g=-2.3+e*2.75;q.h1=[4+q.lean*.8+c(g)*13,-24+s(g)*12.5];q.h0=[-9-e*3,-18+e*2];q.hr=-.1+e*.2;q.mouth=2;
   }else if(p==='glide'){                              // hanging under the piece of the golem's cloak
     q.hy=-14.2+s(a)*.4;q.lean=2.4;q.hr=.06;q.f1=[3.5+s(a)*.8,-5.5,.5];q.f0=[-6.5+s(a)*.8,-3.5,.9];q.hd=.3;q.eye=0;
+  }else if(p.startsWith('dash')){                     // low and stretched out, one leg far behind
+    q.hy=-11.2+s(a)*.3;q.hx=-1;q.lean=8.5;q.hr=.1;q.hd=.6;q.f1=[11.5,-2.6+s(a)*.4,-.35];q.f0=[-13.5,-4.4-s(a)*.5,1.25];q.h1=[-1.5,-12.5+s(a)*.5];q.h0=[-12.5,-17-s(a)*.6];q.mouth=2;q.eye=1;
   }else if(p==='kneel'){
     q.hy=-8.6;q.lean=2;q.hr=.1;q.f1=[6.5,0,0];q.f0=[-8,-.6,1.1];q.h1=[8,-10];q.h0=[-7,-8];
   }else if(p==='float'){                              // held up by the power of the cloak
@@ -1744,7 +1761,7 @@ function paintFace(x,q,blink){
   if(q.mouth===2){f(m[0],m[1]-1,3,2,'#6a1a2c');f(m[0],m[1]-1,3,1,'#fff4e8');}else{f(m[0],m[1],3,1,l);if(q.mouth===1||!q.mouth)f(m[0]+3,m[1]-1,1,1,l);}
   if(ME.girl&&q.mouth!==2)f(m[0]+1,m[1]+1,2,1,mix(l,sk[1],.4));if(ME.beard&1){const u=at(3,-4.4);f(u[0],u[1]+1,1,1,ME.hair[0]);f(u[0]+1,u[1],5,1,ME.hair[2]);f(u[0]+1,u[1]+1,2,1,ME.hair[1]);f(u[0]+5,u[1]+1,2,1,ME.hair[0]);}const n=at(8.6,-5.4);f(n[0],n[1],1,1,sk[1]);const k=at(-1.4,-3.8);f(k[0],k[1],2,1,mix(sk[0],'#ff7a70',.4));
 }
-const figures=new Map(),FRAMES={run:14,runCarry:14,idle:10,idleCarry:10,coin:20,jump:5,fall:6,land:5,skid:1,slide:4,throw:7,hurt:1,airCarry:1,glide:6,float:6,kneel:1};
+const figures=new Map(),FRAMES={run:14,runCarry:14,idle:10,idleCarry:10,coin:20,jump:5,fall:6,land:5,skid:1,slide:4,throw:7,hurt:1,airCarry:1,glide:6,float:6,kneel:1,dash:3,dashCarry:3};
 function figure(p,i,form,blink){
   const key=p+i+form+(blink?'b':'')+ME.look;let c=figures.get(key);if(c)return c;
   const q=poseOf(p,p==='jump'||p==='land'||p==='throw'?i/(FRAMES[p]-1):i/FRAMES[p]);
@@ -2004,10 +2021,11 @@ loadLevel(0);
 function newGame(form=1){                 // form: the one Yeetus starts the level in
   const s=BASE.start,G={t:0,time:0,tiles:BASE.tiles.slice(),ents:BASE.ents.map(e=>({...e})),
     hero:{x:s.x,y:s.y,w:10,h:24,vx:0,vy:0,dir:1,ground:false,coyote:0,jbuf:0,ybuf:0,cut:false,held:-1,ride:-1,
-      safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,pow:0,orbT:0,abuf:0,glide:0,air:0,blow:0,gustT:0,pa:false,pj:false,py:false,idle:0},
+      safeT:0,throwT:0,landT:0,jumpT:0,runA:0,form,oldForm:form,evoT:0,near:-1,top:s.y,slide:0,wSide:0,wStick:0,wCoy:0,lock:0,pow:0,orbT:0,abuf:0,glide:0,air:0,blow:0,gustT:0,dash:0,dashDir:0,dashes:0,dashWait:0,dashWall:0,dbuf:0,tapDir:0,tapT:0,rush:false,pa:false,pj:false,py:false,idle:0},
     orbs:[],cp:{x:s.x,y:s.y},lit:{},crumble:{},plate:{},door:{},shards:0,idols:[0,0,0],yeets:0,coins:0,loot:[],toss:[],
     mode:'play',mt:0,stop:0,shake:0,slow:0,
     gift:LEVEL.chapter>1,                   // the golem's piece of the cloak: gliding, and energy balls without a limit
+    dash:PHYS.DASH_ON&&(LEVEL.chapter>2||!!LEVEL.dash),        // the captain's piece of the cloak
     boss:null,talk:null,mighty:-1,met:false,snap:null};      // boss: section 14; met: he has talked to it; snap: how everything was at the checkpoint, later at the fire in front of the boss's hall
   if(BASE.arena){const p=BASE.arena.part;G.boss=newBoss();G.door[p]=1;for(const i of BASE.doors[p].list)G.tiles[i]=TILE.DOORWAY;}
   return G;
@@ -2067,7 +2085,7 @@ function stepGame(G,inp){
   let dt=PHYS.STEP;
   G.shake=Math.max(0,G.shake-dt*14);
   if(G.stop>0){G.stop-=dt;                       // short freeze on big hits; presses are kept
-    if(inp.jump&&!G.hero.pj)G.hero.jbuf=PHYS.JUMP_BUFFER+.05;if(inp.yeet&&!G.hero.py)G.hero.ybuf=PHYS.GRAB_BUFFER+.05;if(inp.ability&&!G.hero.pa)G.hero.abuf=.17;
+    if(inp.jump&&!G.hero.pj)G.hero.jbuf=PHYS.JUMP_BUFFER+.05;if(inp.yeet&&!G.hero.py)G.hero.ybuf=PHYS.GRAB_BUFFER+.05;if(inp.ability&&!G.hero.pa)G.hero.abuf=.17;feelTap(G.hero,inp.tap);
     G.hero.pj=inp.jump;G.hero.py=inp.yeet;G.hero.pa=!!inp.ability;return;}
   if(G.slow>0){G.slow-=dt;dt*=SLOW;}
   G.t+=dt;G.mt+=dt;
@@ -2123,6 +2141,7 @@ function stepHero(G,inp,dt){
   h.jbuf=jp?P.JUMP_BUFFER:h.jbuf-dt;h.ybuf=yp?P.GRAB_BUFFER:h.ybuf-dt;
   for(const k of['evoT','safeT','throwT','landT','jumpT','orbT'])h[k]=Math.max(0,h[k]-dt);
   h.abuf=inp.ability&&!h.pa?.12:h.abuf-dt;h.pa=!!inp.ability;
+  h.tapT-=dt;h.dbuf-=dt;h.dashWait-=dt;feelTap(h,inp.tap);
   if(h.pow>0&&(h.pow-=dt)<=0){setForm(G,2);sfx('powerEnd');burst(h.x+5,h.y+10,14,[C.aqua,C.teal,C.cream],80,-40);}
   const fast=h.pow>0?P.POWER_SPEED:1,high=h.pow>0?P.POWER_JUMP:1;
   // --- run
@@ -2145,12 +2164,16 @@ function stepHero(G,inp,dt){
     h.glide=G.gift&&P.GLIDE_ON&&inp.jump&&!g&&!h.slide&&!h.wind&&h.held<0&&!stunned&&(h.air>0||h.blow)&&(was?h.vy>-90:h.vy>P.GLIDE_FROM)?1:0;
     if(h.glide&&!was)sfx('glide');}
   const riding=h.glide&&h.blow;if(riding)h.gustT=P.GUST_KEEP;
+  if(G.dash)startDash(G,riding,want,stunned);
   if(h.jbuf>0&&h.coyote<=0&&!g&&h.wCoy>0&&h.vy>-70){
+    h.dash=0;
     const x=h.wSide>0?h.x+h.w:h.x;
     h.vy=-P.WALL_JUMP_Y;h.vx=-h.wSide*P.WALL_JUMP_X;h.dir=-h.wSide;h.lock=P.WALL_LOCK;h.jbuf=0;h.wCoy=0;h.wStick=0;h.slide=0;h.cut=true;h.jumpT=.12;
     ax=0;burst(x,h.y+h.h-6,5,[C.s4,C.cream],55,-10);sfx('kick');
   }
-  if(riding){h.vx=approach(h.vx,h.blow*P.GUST_RIDE*(ax===-h.blow?P.GUST_AGAINST:1),P.GUST_ACCEL*dt);h.dir=h.blow;}
+  if(h.dash>0){h.vx=h.dashDir*P.DASH_SPEED;h.dir=h.dashDir;}
+  else if(h.rush&&ax!==-Math.sign(h.vx)&&Math.abs(h.vx)>P.RUN_SPEED*fast)h.vx=approach(h.vx,0,(!ax?P.AIR_TURN:g?P.RUN_ACCEL:P.DASH_FADE)*dt);      // the speed of a dash fades
+  else if(riding){h.vx=approach(h.vx,h.blow*P.GUST_RIDE*(ax===-h.blow?P.GUST_AGAINST:1),P.GUST_ACCEL*dt);h.dir=h.blow;}
   else if(h.gustT>0&&!g&&h.lock<=0&&Math.abs(h.vx)>P.RUN_SPEED&&ax!==-Math.sign(h.vx))h.vx=approach(h.vx,0,(ax?90:420)*dt);        // still carried by the wind he left
   else if(ax){
     h.dir=ax;
@@ -2162,13 +2185,15 @@ function stepHero(G,inp,dt){
   h.coyote=g?P.COYOTE:h.coyote-dt;
   if(h.jbuf>0&&h.coyote>0){
     h.vy=-P.JUMP_SPEED*high;h.jbuf=0;h.coyote=0;h.ground=false;h.cut=true;h.jumpT=.12;
+    if(h.dash>0){h.dash=0;h.vx=h.dashDir*P.DASH_LEAP;}
     dust(h.x+h.w/2,h.y+h.h,4);sfx('jump');
   }
   // --- gravity
   let gr=h.vy<0?(h.cut&&!inp.jump?P.GRAVITY_CUT:P.GRAVITY_UP):P.GRAVITY_DOWN;
   if(inp.jump&&Math.abs(h.vy)<P.HANG_SPEED&&!g)gr*=P.HANG_GRAVITY;
   const mid=tileAt(G,Math.floor((h.x+h.w/2)/T),Math.floor((h.y+h.h-4)/T));
-  if(mid===TILE.WIND){h.vy=approach(h.vy,-P.WIND_SPEED,P.WIND_LIFT*dt);h.cut=false;h.wind=true;}
+  if(h.dash>0){h.vy=g?20:0;h.wind=false;h.top=h.y;}                    // straight ahead; on the ground just enough to stay on it
+  else if(mid===TILE.WIND){h.vy=approach(h.vy,-P.WIND_SPEED,P.WIND_LIFT*dt);h.cut=false;h.wind=true;}
   else{h.wind=false;
     if(h.slide){                                    // friction: ease into the slow slide
       h.vy=h.vy>P.WALL_SLIDE?approach(h.vy,P.WALL_SLIDE,P.WALL_BRAKE*dt):Math.min(P.WALL_SLIDE,h.vy+gr*dt);h.cut=false;h.dir=h.slide;h.top=h.y;
@@ -2176,10 +2201,11 @@ function stepHero(G,inp,dt){
     }else if(riding){const m=streamAt(G,cx,Math.floor((h.y+12)/T));h.vy=approach(h.vy,m?Math.max(-60,Math.min(60,(m-h.y-12)*P.GUST_CENTER)):-6,P.GUST_ACCEL*dt);h.air=Math.max(h.air,P.GLIDE_TIME*.6);}
     else if(h.glide&&h.vy>P.GLIDE_FALL-1){h.vy=approach(h.vy,P.GLIDE_FALL,P.GLIDE_BRAKE*dt);h.air-=dt;}
     else h.vy=Math.min(P.MAX_FALL,h.vy+gr*dt);}
-  if(h.blow&&!riding&&!h.slide&&!stunned)moveX(G,h,h.blow*P.GUST_PUSH*dt);
+  if(h.blow&&!riding&&!h.slide&&!stunned&&h.dash<=0)moveX(G,h,h.blow*P.GUST_PUSH*dt);
   if(h.vy<0)headBox(G);
   // --- move
-  if(moveX(G,h,h.vx*dt,h.pow>0?1:P.LEDGE_NUDGE))h.vx=0;
+  if(moveX(G,h,h.vx*dt,h.dash>0?P.DASH_LEDGE:h.pow>0?1:P.LEDGE_NUDGE)){h.vx=0;h.dash=Math.min(h.dash,0);}
+  if(h.dash>0&&(h.dash-=dt)<=0)h.vx=h.dashDir*P.DASH_EXIT;
   const fell=h.vy,hit=moveY(G,h,h.vy*dt,P.CORNER_NUDGE);
   h.ground=hit===1;
   h.top=g?h.y:Math.min(h.top,h.y);              // highest point of this jump, for the landing sound
@@ -2216,6 +2242,26 @@ function stepHero(G,inp,dt){
   if(h.y>LH*T+24)leave(G,!dropForm(G));
 }
 
+/* An arrow was tapped (dir -1 or 1). The second tap on the same one, with no other in between, asks for a dash */
+function feelTap(h,dir){
+  if(!dir)return;
+  if(h.tapT>0&&h.tapDir===dir){h.dbuf=PHYS.DASH_BUFFER;h.tapT=0;}else h.tapT=PHYS.DASH_TAP;
+  h.tapDir=dir;
+}
+/* Starts a dash when one was asked for, and counts the ones left in the air. Steering back ends it early */
+function startDash(G,riding,want,stunned){
+  const h=G.hero,P=PHYS,g=h.ground||h.coyote>0;
+  if(h.ground||h.wind||riding){h.dashes=P.DASH_AIR;h.dashWall=0;}
+  else if(h.slide){                          // every new wall gives the dash back, but the same one only once: one wall alone can't be climbed with it
+    const w=h.slide*(Math.floor((h.x+h.w/2)/T)+h.slide+1);if(w!==h.dashWall){h.dashWall=w;h.dashes=P.DASH_AIR;}
+  }
+  if(h.dash>0&&(stunned||want===-h.dashDir)){h.dash=0;h.vx=stunned?h.vx:h.dashDir*P.RUN_SPEED;}
+  if(riding||Math.abs(h.vx)<=P.RUN_SPEED)h.rush=false;
+  if(h.dbuf<=0||h.dash>0||h.dashWait>0||stunned||(!g&&h.dashes<1)||wallBeside(G,h,h.tapDir))return;
+  if(!g)h.dashes--;
+  Object.assign(h,{dbuf:0,dash:P.DASH_TIME,dashDir:h.tapDir,dashWait:P.DASH_TIME+P.DASH_WAIT,rush:true,slide:0,wCoy:0,wStick:0,lock:0,glide:0,gustT:0,cut:false});
+  const x=h.x+h.w/2-h.dashDir*6;if(g)dust(x,h.y+h.h,6);burst(x,h.y+h.h/2,7,['#c890ff','#9a58dc',C.cream],70,-10);sfx('dash');
+}
 /* A wall counts only if it covers both the shoulders and the knees */
 function wallBeside(G,h,s){
   const tx=Math.floor((s>0?h.x+h.w+1.5:h.x-1.5)/T);
@@ -2301,8 +2347,8 @@ function stepOrbs(G,dt){
   if(G.orbs.some(o=>o.end))G.orbs=G.orbs.filter(o=>!o.end);
 }
 function hurt(G,dir){
-  const h=G.hero;if(h.safeT>0||G.mode!=='play')return;
-  const alive=dropForm(G);h.safeT=PHYS.SAFE_TIME;h.vx=-dir*PHYS.HURT_X;h.vy=-PHYS.HURT_Y;h.cut=false;h.glide=0;h.gustT=0;h.ground=false;
+  const h=G.hero;if(h.safeT>0||G.mode!=='play'||h.dashWait>PHYS.DASH_WAIT-PHYS.DASH_GRACE)return;      // nothing hurts him during a dash
+  const alive=dropForm(G);h.safeT=PHYS.SAFE_TIME;h.vx=-dir*PHYS.HURT_X;h.vy=-PHYS.HURT_Y;h.cut=false;h.glide=0;h.gustT=0;h.rush=false;h.ground=false;
   if(h.held>=0){const e=G.ents[h.held];release(G,-dir*40,-90,e.foe?'stun':'idle');}
   G.stop=.07;G.shake=3;sfx('hurt');burst(h.x+5,h.y+8,8,[C.aqua,C.teal,C.cream],90,-40);
   if(!alive)leave(G,true);
@@ -2319,7 +2365,7 @@ function comeBack(G){
     Object.assign(G,{t,time,yeets});backToFire(G,snap);        // the clock runs on
   }
   const h=G.hero,p=G.cp;
-  Object.assign(h,{x:p.x,y:p.y,top:p.y,vx:0,vy:0,ground:true,held:-1,ride:-1,slide:0,wCoy:0,lock:0,glide:0,gustT:0,safeT:PHYS.SAFE_TIME-.3,jbuf:0,ybuf:0,cut:false});
+  Object.assign(h,{x:p.x,y:p.y,top:p.y,vx:0,vy:0,ground:true,held:-1,ride:-1,slide:0,wCoy:0,lock:0,glide:0,gustT:0,dash:0,dbuf:0,tapT:0,rush:false,safeT:PHYS.SAFE_TIME-.3,jbuf:0,ybuf:0,cut:false});
   G.mode='play';G.mt=0;sfx('back');
 }
 function vanish(e){e.st='gone';e.t=0;e.vx=e.vy=0;e.ride=-1;}
@@ -2410,7 +2456,7 @@ function stepThings(G,dt){
     case'gate':if(play&&G.lit[e.part]!==undefined&&G.t-G.lit[e.part]>.7&&h.ground&&Math.abs(h.x+5-e.x-24)<9&&h.y+h.h<=e.y+e.h+1){
       if(h.held>=0)release(G,0,0,G.ents[h.held].foe?'stun':'idle');G.mode='win';G.mt=0;sfx('win');}break;
     case'drum':if(play&&h.vy>=0&&overlap(h,e)){
-      h.vy=-P.DRUM;h.cut=false;h.ground=false;h.coyote=0;h.jbuf=0;h.jumpT=.12;h.y=Math.min(h.y,e.y-h.h);e.t=0;sfx('drum');dust(e.x+13,e.y+2,5);}break;
+      h.vy=-P.DRUM;h.cut=false;h.ground=false;h.coyote=0;h.dash=0;h.dashes=P.DASH_AIR;h.jbuf=0;h.jumpT=.12;h.y=Math.min(h.y,e.y-h.h);e.t=0;sfx('drum');dust(e.x+13,e.y+2,5);}break;
     case'ember':stepEmber(G,e,dt);break;
     case'crate':stepCrate(G,e,dt);break;
     case'urn':case'mask':case'thorn':case'jar':case'barrel':case'kite':stepFoe(G,e,dt);break;
@@ -2550,7 +2596,7 @@ function stepFoe(G,e,dt){
   if(soft&&!above&&!overlap(h,e,-1))return;
   if(above&&e.k!=='thorn'){
     e.st='stun';e.t=0;e.vx=0;e.vy=e.k==='mask'?0:-60;if(e.act)e.act=0;
-    h.vy=-(h.pj?P.BOP_HELD:P.BOP);h.cut=h.pj;h.y=e.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;
+    h.vy=-(h.pj?P.BOP_HELD:P.BOP);h.cut=h.pj;h.y=e.y-h.h;h.jumpT=.12;h.ground=false;h.coyote=0;h.dashes=P.DASH_AIR;
     G.stop=.045;sfx('bop');burst(e.x+e.w/2,e.y,6,[C.cream,C.gold],70,-10);
   }else hurt(G,Math.sign(e.x+e.w/2-h.x-h.w/2)||1);
 }
@@ -3007,6 +3053,7 @@ const Snd=(()=>{
     plateUp:()=>{tone({type:'tri',f:90,to:150,dur:.08,vol:.4});hiss({f:900,dur:.03,vol:.2});},
     door:()=>{hiss({kind:'lowpass',f:420,to:220,t:at(.05),dur:.35,vol:.6});tone({type:'tri',f:70,to:55,t:at(.05),dur:.28,vol:.4});},
     glide:()=>{hiss({f:500,to:2600,dur:.2,vol:.4});tone({type:'tri',f:240,to:420,dur:.14,vol:.18});},
+    dash:()=>{const v=vary();hiss({f:900*v,to:5200,dur:.07,vol:.45});hiss({f:3600*v,to:500,t:at(.06),dur:.17,vol:.4});tone({type:'tri',f:150*v,to:330,dur:.08,vol:.35});tone({type:'thin',f:520*v,to:1180,t:at(.02),dur:.1,vol:.1});},
     // --- enemies
     kite:()=>{for(let i=0;i<4;i++)hiss({f:1500+i*120,to:900,t:at(i*.09),dur:.06,vol:.35});tone({type:'thin',f:1650,to:1980,dur:.3,vol:.07});},
     spit:()=>{hiss({f:600,to:2400,dur:.16,vol:.35});tone({type:'tri',f:240,to:420,dur:.1,vol:.3});},
@@ -3091,7 +3138,7 @@ const Snd=(()=>{
     blip:()=>tone({type:'thin',f:620*vary(),dur:.022,vol:.1}),
     blipLow:()=>tone({type:'tri',f:190*vary(),to:150,dur:.035,vol:.22})
   };
-  const VOLUME={chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4,glide:1.09,kite:1.22,boot:0.96,capLaugh:0.72,capHit:0.65,fuse:2.43,tick:7.74,cannon:0.48,kaboom:0.55,blade:4.39,stuck:0.63,propeller:2.85,gale:0.5,blipCap:3.84};                          // loudness of each effect, set by measuring them against the music
+  const VOLUME={dash:1.27,chest:0.72,swoop:1.04,burst:0.6,eyes:0.42,boom:0.54,laugh:1.3,rip:1.5,blip:3,blipLow:1.6,power:0.76,powerEnd:1.7,orb:2.02,orbHit:2.29,box:1.75,coin:2.1,charm:1.67,step:2.35,step2:2.91,skid:2.95,jump:2.48,land:2.06,thud:1.09,grab:2.66,grabFoe:4.09,yeet:2.42,wail:1.6,hurt:1.3,fall:0.7,back:2.23,wind:2.77,bop:1.08,clink:2.88,flap:5.47,wake:2.48,growl:0.77,stomp:1.25,smash:1.76,crack:1.2,knock:1.46,pop:3.8,wall:0.69,creak:1.91,crumble:1.35,bridge:1.64,gate:0.55,shard:2.69,idol:0.86,fire:1.52,seal:0.64,win:0.75,tap:3.81,evolve:0.89,start:1.4,drum:0.6,plate:1.45,plateUp:1.12,door:0.65,spit:1.44,sizzle:4.54,scrape:3.96,kick:1.67,shade:0.31,heart:0.54,slash:4.2,clasp:0.73,slow:0.61,flutter:1.97,swish:4.59,gasp:1.63,drop:0.37,rumble:0.38,roar:0.87,tread:0.58,heave:0.39,pound:0.48,golemHit:0.62,gemBreak:0.59,gemLand:0.85,deflect:1.64,thorns:0.87,crumbleBig:0.69,blipStone:1.4,glide:1.09,kite:1.22,boot:0.96,capLaugh:0.72,capHit:0.65,fuse:2.43,tick:7.74,cannon:0.48,kaboom:0.55,blade:4.39,stuck:0.63,propeller:2.85,gale:0.5,blipCap:3.84};                          // loudness of each effect, set by measuring them against the music
   const DUCK={burst:.8,boom:.8,rip:.3,power:.6,evolve:.6,wall:1,seal:1.1,idol:.7,win:1.6,hurt:.4,gate:1.2,yeet:.18,smash:.3,crack:.25,roar:.6,golemHit:.3,gemBreak:.5,crumbleBig:1,kaboom:.3,capHit:.3,capLaugh:.5};     // music steps back for these
   /* iPhones silence web sound when the ringer switch is off. Asking for the "playback"
      kind of sound, plus a silent looping clip for older iOS, makes the game audible.
@@ -3580,7 +3627,7 @@ function shipArt(w,n){
    ===================================================================== */
 let VW=480;                               // view width in pixels, follows the screen shape
 let buf=mk(VW,VH),g=buf.getContext('2d',{alpha:false});
-const cam={x:0,y:0,look:0,base:0,drop:0,climb:0};      // in units
+const cam={x:0,y:0,look:0,base:0,drop:0,climb:0,lag:0};      // in units
 let ui={touch:false,safe:{l:0,r:0,t:0,b:0},size:1,swap:false},clock=0,shownHint=null,hintT=0;
 const wideU=()=>VW/Z,HIGH=VH/Z;                 // the view in units
 
@@ -3599,8 +3646,9 @@ function moveCamera(G,dt,snap){
   cam.climb=h.slide||h.vy<-PHYS.JUMP_SPEED*1.12?.7:Math.max(0,cam.climb-dt);      // on a wall or thrown high up by a drum he sees more of what is above
   cam.look+=(want-cam.look)*Math.min(1,dt*(Math.abs(h.vx)>20?2.6:.9));cam.drop+=(low-cam.drop)*Math.min(1,dt*(low>0?7:up?4:2.5));
   if(h.ground||h.wind||h.slide||feet>cam.base+10||feet<cam.base-62)cam.base+=(feet+(feet<cam.base-62&&!h.ground&&!h.wind?40:0)-cam.base)*Math.min(1,dt*(feet>cam.base+30||h.vy<-PHYS.JUMP_SPEED*1.12?11:6));
-  let x=h.x+h.w/2+cam.look-W*.48,y=cam.base-114+cam.drop;
-  if(snap){cam.look=h.dir*12;cam.drop=0;cam.base=feet;x=h.x+h.w/2+cam.look-W*.48;y=feet-114;}
+  cam.lag=h.dash>0?cam.lag+h.vx*dt*.5:Math.abs(cam.lag)<.05?0:cam.lag*Math.exp(-dt*7);            // a dash runs ahead of the view, which catches up
+  let x=h.x+h.w/2+cam.look-cam.lag-W*.48,y=cam.base-114+cam.drop;
+  if(snap){cam.look=h.dir*12;cam.drop=cam.lag=0;cam.base=feet;x=h.x+h.w/2+cam.look-W*.48;y=feet-114;}
   cam.x=Math.max(0,Math.min(LW*T-W,x));cam.y=Math.max(0,Math.min(LH*T-H,y));
 }
 /* A backdrop layer that repeats. par: how much of the camera's way it moves */
@@ -3775,6 +3823,7 @@ function choosePose(h,G){
   if(!h.ground)vis.air=true;else if(vis.air){vis.air=false;vis.land=clock;}
   if(h.safeT>PHYS.SAFE_TIME-.32||G.mode==='out')return['hurt',0];
   const th=clock-vis.thr;if(th<.26&&!held)return['throw',Math.floor(th/.26*7)];
+  if(h.dash>0)return[held?'dashCarry':'dash',Math.floor(clock*18)%3];
   if(h.slide)return['slide',Math.floor(clock*8)%4];
   if(h.glide)return['glide',Math.floor(clock*7)%6];
   if(!h.ground)return held?['airCarry',0]:h.vy<30?['jump',Math.max(0,Math.min(4,Math.floor((1+h.vy/300)*5)))]:['fall',Math.floor(clock*14)%6];
@@ -3789,7 +3838,18 @@ function drawHero(G,t){
   const[p,i]=choosePose(h,G),dir=p==='skid'?-h.dir:h.dir,form=h.evoT>0&&!calm&&Math.floor(h.evoT*14)%2?h.oldForm:h.form,fig=figure(p,i,form,p==='idle'&&clock%3.1<.13),X=Math.round((h.x+h.w/2)*Z),Y=Math.round((h.y+h.h)*Z);
   shadowAt(h.x+5,h.y+h.h,13);const hide=h.safeT>0&&G.mode==='play'&&Math.floor(h.safeT*16)%2;
   if(h.glide&&!hide)drawWing(h,X,Y,t);
+  if(h.dash>0||ghosts.length)drawGhosts(h,fig,X,Y,dir);
   drawFigure(g,myRopes,fig,X,Y,dir,form,h.vx*Z,h.vy*Z,{floor:h.ground?Y-2:Y+60,hide,light:(VW*LOOK.sun[0]>X-cam.x*Z)===dir>0});
+}
+/* A dash leaves shadows of him behind that fade, and streaks of wind */
+const ghosts=[],shades=new Map();
+function shade(cv){let c=shades.get(cv);if(c)return c;c=mk(cv.width,cv.height);const x=c2d(c);x.drawImage(cv,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#a868f0';x.fillRect(0,0,c.width,c.height);shades.set(cv,c);return c;}
+function drawGhosts(h,fig,X,Y,dir){
+  const last=ghosts[ghosts.length-1];
+  if(h.dash>0&&!(last&&clock-last.at<.024&&clock>=last.at))ghosts.push({x:X,y:Y,dir,cv:shade(fig.cv),at:clock});
+  while(ghosts.length&&!(clock-ghosts[0].at<.26&&clock>=ghosts[0].at))ghosts.shift();
+  for(const q of ghosts){const k=(clock-q.at)/.26;if(Math.abs(q.x-X)<3)continue;g.save();g.globalAlpha=(calm?.25:.5)*(1-k);g.translate(q.x,q.y);if(q.dir<0)g.scale(-1,1);g.drawImage(q.cv,-FX,-FY+1);g.restore();}
+  if(h.dash>0&&!calm)for(let i=0;i<6;i++){const n=14+hash(i,Math.floor(clock*30))*26;rect(h.dashDir>0?X-22-n-i%3*9:X+22+i%3*9,Y-7-i*8,n,1,i&1?'#ffffff':'#d8b0ff');}
 }
 /* The piece of the cloak won from the golem, spread out like a sail over his hands */
 let wingAt=-9,wingT=0;
@@ -3927,6 +3987,7 @@ function draw(){
 const cv=document.getElementById('screen');let pg=cv.getContext('2d',{alpha:false});
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const input={left:false,right:false,jump:false,yeet:false,ability:false};
+const arrowTaps=[];                      // fresh taps on the arrows, -1 left and 1 right: two in a row make a dash (feelTap, section 5)
 const tapped={jump:false,yeet:false,ability:false,talk:false};           // a tap shorter than one frame still counts
 const keys={},used=new Set(),held=new Map();                   // held: finger id -> what it is pressing
 let view={left:0,top:0,scale:1,rot:false};
@@ -3997,6 +4058,7 @@ function touches(ev){
     let f=held.get(t.identifier);if(!f)held.set(t.identifier,f={now:'',jump:false});
     const z=zone(toGame(t.clientX,t.clientY),f.now,!f.now&&ev.type==='touchstart');
     if(z!==f.now){if(z in tapped)tapped[z]=true;
+      if(!f.now&&ev.type==='touchstart'&&(z==='left'||z==='right'))arrowTaps.push(z==='left'?-1:1);      // a thumb that slides over from the other arrow doesn't count
       f.jump=(f.now==='jump'||f.jump)&&(z==='yeet'||z==='ability');     // rolling the thumb from jump to another button keeps the jump held
       f.now=z;}
   }
@@ -4019,7 +4081,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='KeyM'){Snd.toggle('music');return;}
   if(screen==='title'){const n=/^Digit[1-9]$/.test(e.code)?+e.code[5]-1:e.code==='ArrowLeft'||e.code==='ArrowDown'?trip.to-1:e.code==='ArrowRight'||e.code==='ArrowUp'?trip.to+1:-1;
     if(go)choose('play');else if(n>=0&&n<LEVELS.length&&n!==trip.to)choose('level'+n);return;}if(go&&screen==='pause'){setScreen('play');return;}if(go&&game.mode==='win'){if(game.mt>2.6)choose(Object.keys(menuRows())[0]);return;}
-  keys[e.code]=true;const was={...input};readInput();for(const k of['jump','yeet','ability'])if(input[k]&&!was[k])tapped[k]=true;
+  keys[e.code]=true;const was={...input};readInput();for(const k of['jump','yeet','ability'])if(input[k]&&!was[k])tapped[k]=true;if(input.left&&!was.left)arrowTaps.push(-1);if(input.right&&!was.right)arrowTaps.push(1);
 });
 document.addEventListener('keyup',e=>{delete keys[e.code];readInput();});
 function away(){for(const k in keys)delete keys[k];held.clear();readInput();if(screen==='play'&&game.mode!=='win')setScreen('pause');}
@@ -6048,7 +6110,7 @@ function setScreen(s){screen=s;Snd.duck(s==='pause'?.25:1);sfx('tap');last=0;}
 function begin(n=levelNo){
   if(n!==levelNo){loadLevel(n);dress();}
   Snd.song(n);
-  shownHint=null;hintT=0;game=newGame(startForm(n));parts.length=0;newBest=false;tapped.jump=tapped.yeet=tapped.ability=tapped.talk=false;held.clear();readInput();moveCamera(game,0,true);paintAhead(game.hero.x);setScreen('play');sfx('start');}
+  shownHint=null;hintT=0;game=newGame(startForm(n));parts.length=0;newBest=false;tapped.jump=tapped.yeet=tapped.ability=tapped.talk=false;arrowTaps.length=0;held.clear();readInput();moveCamera(game,0,true);paintAhead(game.hero.x);setScreen('play');sfx('start');}
 
 /* A phone that can't keep up for a while gets the scene without sunbeams, turning rays and dust in the air. Steady 30 is a phone saving power, that's no reason */
 const pace={n:0,slow:0,half:0};
@@ -6068,7 +6130,7 @@ function frame(now){
     acc+=dt;
     while(acc>=S-1e-6){
       acc-=S;const was=game.mode,had=won(game);
-      stepGame(game,{l:input.left,r:input.right,jump:input.jump||tapped.jump,yeet:input.yeet||tapped.yeet,ability:input.ability||tapped.ability,talk:tapped.talk});
+      stepGame(game,{l:input.left,r:input.right,jump:input.jump||tapped.jump,yeet:input.yeet||tapped.yeet,ability:input.ability||tapped.ability,talk:tapped.talk,tap:arrowTaps.shift()});
       tapped.jump=tapped.yeet=tapped.ability=tapped.talk=false;
       if(!had&&won(game)){newBest=record(levelNo,game.time,game.idols.reduce((m,on,i)=>m|(on?1<<i:0),0));recordForm(levelNo,formAfter(game.hero));}
       moveCamera(game,S,was==='out'&&game.mode==='play');
