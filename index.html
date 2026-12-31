@@ -180,6 +180,11 @@ const PHYS = {
   PRESS_RISE: 0.8,        // beats a press takes to go up again
   PRESS_SHAKE: 1,         // it shakes for this many beats before it slams
   PRESS_SLAM: 0.16,       // beats from the top to the floor
+  PRESS_QUICK: [0.2, 0.62], // a press that slams on every beat goes up between these parts of it, and trembles until it falls
+  PRESS_ROOM: 7,          // px: a dash holds a falling press up this far above his head...
+  PRESS_WAIT: 0.45,       // ...for this many seconds at most, long enough to come out on the other side. It slams right behind him
+  PRESS_DROP: 1000,       // px a second: that late slam...
+  PRESS_BACK: 560,        // ...and how fast the press catches up with the others after it
   STEAM_SPEED: 165,       // a glider goes up this fast in a steam vent. Without the cloak open steam does nothing
   STEAM_LIFT: 1700,
   BELL_BEATS: 8,          // the stop bell holds everything clockwork this long, about 4 seconds
@@ -2261,17 +2266,17 @@ const LEVELS = [{
   parts: [
     { name: 'The clock door', width: 48, top: 22,
       hints: ['RING THE BELL WITH A THROW'],
-      presses: [{ w: 4, every: 1 }, { w: 4, every: 1 }],
+      presses: [{ w: 2, every: 1 }, { w: 2, every: 1 }],
       map: [
       '                          @@@@@@@@@@@@',
       '                          @@@@@@@@@@@@',
       '                          @@@@@@@@@@@@',
       '                          @@@@@@@@@@@@',
-      '                            T   T',
+      '                            T    T',
       '       $?$',
       '                      U',
       '',
-      '                              o   o     o',
+      '                               o    o   o',
       '   P  c     i  C  C     s                  a',
       '################################################',
       '################################################',
@@ -3015,7 +3020,7 @@ function buildLevel(){
       else if(ch==='O'){const q=spec('gears'),r=(q.r||3)*T,n=q.n||4,c={id:ents.length,k:'gear',x:cx-r,y:by-8-r,w:r*2,h:r*2,cx,cy:by-8,r,n,dir:q.dir||1,every:q.every||1,notch:(q.notch||22.5)*Math.PI/180,at:(q.at||0)*Math.PI/180,part:pi,st:'',t:0};ents.push(c);
         for(let i=0;i<n;i++)add('mover',q.w?q.w*T:38,8,{deck:1,cog:c.id,i});}
       else if(ch==='Y'){const q=spec('hands'),l=(q.l??0)*T,r=(q.r??4)*T,L=Math.max(l,r)+4;ents.push({id:ents.length,k:'hand',cx,cy:by-8,l,r,seq:q.seq,turn:q.turn||30,every:q.every||2,at:q.at||0,x:cx-L,y:by-8-L,w:L*2,h:L*2,part:pi,a:0,st:'',t:0});}
-      else if(ch==='T'){const q=spec('presses'),w=(q.w||2)*T;ents.push({id:ents.length,k:'press',x:tx*T,y:ty*T,w,h:28,lo:0,part:pi,every:q.every||4,at:q.at||0,st:'',t:0,bot:ty*T+28,col:tx,row:ty});}
+      else if(ch==='T'){const q=spec('presses'),w=(q.w||2)*T;ents.push({id:ents.length,k:'press',x:tx*T,y:ty*T,w,h:28,lo:0,late:0,wait:0,hit:false,part:pi,every:q.every||4,at:q.at||0,st:'',t:0,bot:ty*T+28,col:tx,row:ty});}
       else if(ch==='v'){const q=spec('vents');add('vent',28,(q.h||8)*T,{on:q.on||4,off:q.off??4,at:q.at||0});}
       else if(ch==='U')add('bell',22,24,{y:by-20});
       else if(ch==='b')add('bug',17,13,{st:'walk',dir:-1,foe:1,act:0});
@@ -3062,10 +3067,11 @@ function handTop(e,x){
 /* The underside of a press: up, shaking, slamming, down on the floor, and up again */
 function pressAt(e,b){
   const P=PHYS,c=e.every,u=((b+e.at)%c+c)%c,up=e.y+e.h;
+  if(c<2){const[a,z]=P.PRESS_QUICK,k=Math.max(0,(u-1)/P.PRESS_SLAM+1);return k?up+(e.lo-up)*k*k:e.lo+(up-e.lo)*Math.min(1,Math.max(0,(u-a)/(z-a)));}
   if(u<P.PRESS_RISE)return e.lo+(up-e.lo)*u/P.PRESS_RISE;
   if(u<c-1)return up;const k=Math.min(1,(u-c+1)/P.PRESS_SLAM);return up+(e.lo-up)*k*k;
 }
-const pressShakes=(e,b)=>{const c=e.every,u=((b+e.at)%c+c)%c;return u>=c-1-PHYS.PRESS_SHAKE&&u<c-1;};
+const pressShakes=(e,b)=>{const c=e.every,u=((b+e.at)%c+c)%c;return c<2?u>=PHYS.PRESS_QUICK[1]&&u<1-PHYS.PRESS_SLAM:u>=c-1-PHYS.PRESS_SHAKE&&u<c-1;};
 const steamOn=(e,b)=>{const c=e.on+e.off,u=((b+e.at)%c+c)%c;return u<e.on;};
 /* The hall around the boss: x0 and x1 are the walls at the floor, l and r the pillars as seen from the middle.
    Also adds the crystals that will fall in there: they are crates that wait for their turn */
@@ -3180,22 +3186,40 @@ function stepMachines(G,dt){
       }
     }else if(e.k==='press'){                // after the stop bell a press waits for its next turn at the top, so it never comes down without shaking first
       const up=e.y+e.h,old=e.bot;let y=pressAt(e,b);if(G.bell>0)e.hold=true;
-      if(e.hold){if(G.bell<=0&&y<=up)e.hold=false;else y=Math.max(up,old-260*dt);}
+      if(e.hold){e.late=e.wait=0;if(G.bell<=0&&y<=up)e.hold=false;else y=Math.max(up,old-260*dt);}
+      else y=pressMeets(G,e,y,dt);
       e.bot=y;e.drop=Math.max(0,y-old);const by=Math.abs(e.x+e.w/2-h.x)<250;
       if(e.drop>0&&y>=e.lo){if(by){sfx('press');if(Math.abs(e.x+e.w/2-h.x)<110)G.shake=Math.max(G.shake,1.6);}dust(e.x+4,e.lo,3);dust(e.x+e.w-4,e.lo,3);}
-      else if(!e.hold&&by&&pressShakes(e,b)&&Math.floor(b*4)!==Math.floor(was*4))sfx('rattle');
+      else if(!e.hold&&by&&e.every>1&&pressShakes(e,b)&&Math.floor(b*4)!==Math.floor(was*4))sfx('rattle');
     }
   }
   if(beat&&near)sfx(Math.floor(b)&1?'tock':'ticktock');
+}
+/* A press never goes through Yeetus. A dash holds it up over his head until he is out on the other side, then it slams behind him, late, and
+   catches up with the beat. Without a dash it stops on his hat, and pressStep hurts him and pushes him out. y: where the beat wants its underside.
+   e.late: 1 it still has to come down, 2 it is catching up. e.wait: seconds left above a dash, below 0 when they are used up */
+function pressMeets(G,e,y,dt){
+  const P=PHYS,h=G.hero,old=e.bot,beat=y;
+  if(e.late===1)y=Math.min(e.lo,old+P.PRESS_DROP*dt);else if(e.late===2)y=Math.max(y,old-P.PRESS_BACK*dt);
+  const m=e.wait>0?6:0;                      // his cloak should be out too
+  if(G.mode!=='play'||h.x>=e.x+e.w+m||h.x+h.w<=e.x-m||h.y<old-8)e.wait=0;
+  else if(y>old){
+    const room=h.y-P.PRESS_ROOM-(h.held>=0?14:0);
+    if(!e.wait&&y>room&&h.dashWait>P.DASH_WAIT-P.DASH_GRACE){e.wait=P.PRESS_WAIT;sfx('rattle');burst(h.x+h.w/2,Math.max(old,room),8,[C.gold,C.cream,'#c890ff'],85,10);}
+    if(e.wait>0){if(y>room){y=Math.max(old,room);e.late=1;}if((e.wait-=dt)<=0)e.wait=-1;}
+    else if(y>h.y&&!boxFree(G,h.x,y,h.w,h.h)){y=Math.max(old,h.y);e.late=1;e.hit=true;}
+  }
+  if(e.late===1&&y>=e.lo)e.late=2;else if(e.late===2&&y===beat)e.late=0;
+  return y;
 }
 /* A press is a wall from its ceiling down to its underside. Coming down it hurts whoever is below, except in a dash */
 function pressStep(G,e){
   const h=G.hero,box={x:e.x,y:e.y,w:e.w,h:e.bot-e.y};
   if(e.drop>0)for(const o of G.ents)if((o.foe||o.k==='crate')&&(o.st==='walk'||o.st==='stun'||o.st==='idle')&&o.k!=='cuckoo'&&overlap(box,o,-3))shatter(G,o);
-  if((G.mode!=='play'&&G.mode!=='talk')||!overlap(h,box))return;
-  if(e.bot-h.y<=8&&boxFree(G,h.x,e.bot,h.w,h.h)){h.y=e.bot;h.vy=Math.max(h.vy,0);return;}            // only his hat
-  const s=h.dash>0&&e.drop>0?h.dashDir:h.x+h.w/2<e.x+e.w/2?-1:1,deep=s<0?h.x+h.w-e.x:e.x+e.w-h.x;
-  if(e.drop>0&&deep>4)hurt(G,-s);
+  const hit=e.hit;e.hit=false;if((G.mode!=='play'&&G.mode!=='talk')||!(overlap(h,box)||hit&&h.x<e.x+e.w&&h.x+h.w>e.x))return;
+  if(!hit&&e.bot-h.y<=8&&boxFree(G,h.x,e.bot,h.w,h.h)){h.y=e.bot;h.vy=Math.max(h.vy,0);return;}            // only his hat
+  const s=h.x+h.w/2<e.x+e.w/2?-1:1,deep=s<0?h.x+h.w-e.x:e.x+e.w-h.x;
+  if(hit&&deep>4)hurt(G,-s);
   moveX(G,h,s*Math.min(6,deep+.01));if(h.vx*s<0)h.vx=0;if(h.dash>0&&h.dashDir!==s)h.dash=0;
 }
 /* Is he inside a steam vent that is blowing? */
@@ -5517,10 +5541,11 @@ function drawMachine(G,e,x,y0,cx,bot,t){
     const o=PIC.dial;g.drawImage(o,X-(o.width>>1),Y-(o.height>>1));
     g.save();g.translate(X,Y);if(back)g.scale(-1,1);g.rotate(back?Math.PI-e.a:e.a);const l=Math.round(e.l*Z),r=Math.round(e.r*Z);g.drawImage(handArt(l,r),-l-20,-22);g.restore();if(held)lit(()=>shine(X,Y,40,'#60c8ff',.5));
   }else if(e.k==='press'){
-    const w=Math.round(e.w*Z),X=x+(!e.hold&&pressShakes(e,b)?Math.round(Math.sin(t*70)*1.6):0),low=Math.round(e.bot*Z),lo=e.lo*Z,W0=mix(D.metal[2],INKY,.35),pic=pressArt(w);
+    const w=Math.round(e.w*Z),dashed=e.late===1&&e.wait>0,X=x+(!e.hold&&!e.late&&pressShakes(e,b)||dashed?Math.round(Math.sin(t*70)*1.6):0),low=Math.round(e.bot*Z),lo=e.lo*Z,W0=mix(D.metal[2],INKY,.35),pic=pressArt(w);
     for(let i=0;i<w;i+=6)rect(x+i,lo,3,2,i%12?'#d8403c':'#fff0cc');
     const H=low-42-y0;if(H>0)for(const s of[0,1]){const a=s?w-15:5;rect(X+a,y0,10,H,W0);rect(X+a+1,y0,8,H,D.metal[1]);rect(X+a+2,y0,2,H,D.trim[0]);rect(X+a+7,y0,2,H,D.metal[2]);for(let q=(H%10)-10;q<H;q+=10)if(q>=0)rect(X+a+1,y0+q,8,1,W0);}
     g.drawImage(pic,X-4,low-42-4);rect(x-3,y0-2,w+6,5,W0);rect(x-2,y0-1,w+4,3,D.trim[1]);
+    if(dashed)lit(()=>shine((G.hero.x+5)*Z,low+4,34,'#a868f0',.8));                        // the magic of the dash holds it up
     if(e.bot>=e.lo-1&&!held){const u=((b+e.at)%e.every+e.every)%e.every-e.every+1;if(u>0&&u<.9)for(const s of[-1,1])for(let i=0;i<4;i++){const v=u*1.2+i*.12;if(v<1){g.globalAlpha=1-v;const q=4+v*7;rect((s<0?x:x+w)+s*(v*24+i*3)-q/2,lo-5-i*4-v*7,q,q*.7,'#ffffff');g.globalAlpha=1;}}}
     if(held)lit(()=>shine(cx,low-20,30,'#60c8ff',.5));
   }else if(e.k==='vent'){
@@ -5904,8 +5929,11 @@ function drawGhosts(h,fig,X,Y,dir){
   const last=ghosts[ghosts.length-1];
   if(h.dash>0&&!(last&&clock-last.at<.024&&clock>=last.at))ghosts.push({x:X,y:Y,dir,cv:shade(fig.cv),at:clock});
   while(ghosts.length&&!(clock-ghosts[0].at<.26&&clock>=ghosts[0].at))ghosts.shift();
+  const cut=game.ents.filter(e=>e.k==='press'&&Math.abs(e.x*Z-X)<160);g.save();                 // a press that has come down behind him covers them
+  if(cut.length){g.beginPath();g.rect(X-400,Y-300,800,600);for(const e of cut)g.rect(Math.round(e.x*Z)-1,Math.round(e.y*Z),Math.round(e.w*Z)+2,Math.round((e.bot-e.y)*Z));g.clip('evenodd');}
   for(const q of ghosts){const k=(clock-q.at)/.26;if(Math.abs(q.x-X)<3)continue;g.save();g.globalAlpha=(calm?.25:.5)*(1-k);g.translate(q.x,q.y);if(q.dir<0)g.scale(-1,1);g.drawImage(q.cv,-FX,-FY+1);g.restore();}
   if(h.dash>0&&!calm)for(let i=0;i<6;i++){const n=14+hash(i,Math.floor(clock*30))*26;rect(h.dashDir>0?X-22-n-i%3*9:X+22+i%3*9,Y-7-i*8,n,1,i&1?'#ffffff':'#d8b0ff');}
+  g.restore();
 }
 /* The piece of the cloak won from the golem, spread out like a sail over his hands */
 let wingAt=-9,wingT=0;
