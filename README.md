@@ -1,6 +1,6 @@
-# Yeetus
+# Thieve’s cloak
 
-An original retro pixel art platformer for iPhone Safari. The whole game is one file, `index.html`, with no libraries.
+The hero is Yeetus. An original retro pixel art platformer for iPhone Safari. The whole game is one file, `index.html`, with no libraries.
 
 **Install on iPhone:** open the game's web address in Safari, tap Share, then Add to Home Screen. Open it once with a connection and it also works offline.
 
@@ -11,7 +11,7 @@ An original retro pixel art platformer for iPhone Safari. The whole game is one 
 | `sw.js` | Keeps a copy of the game on the phone for offline play |
 | `test/`, `runs/` | Playwright test scripts and recorded winning runs |
 
-On the very first launch the player creates Yeetus: male or female, hair, hat or no hat, beard, skin and eyes. The choice is made once and kept with the progress. The lists of choices are in section 3 of the script, the screen in section 11.
+On the very first launch the player creates and names the hero (Yeetus, if no other name is typed; `hero()` in the script): male or female, hair, hat or no hat, beard, skin and eyes. The choice is made once and kept with the progress. The lists of choices are in section 3 of the script, the screen in section 11.
 
 The home screen is a map: tap a level to walk there, tap PLAY (or the level again) to start. Each level has a `map` entry with its place and landmarks; section 13 of the script draws them.
 
@@ -29,6 +29,6 @@ Both bosses have their own music (section 7). Captain Skarl's, "Throwdown" (`SKA
 
 The rules and the levels count in units, 16 to a tile. The drawing (sections 3, 8, 9 and on) counts in screen dots, 24 to a tile (`A`), and shows 270 dots, or 180 units, from top to bottom (`VH`, `HIGH`). `Z` = 1.5 turns one into the other, `inUnits` draws a piece in units. Yeetus is built from a skeleton with one pose per movement; the cloak and the scarf are cloth that moves by itself. `moveCamera` looks ahead, down in a fall and up in a climb. If a phone can't keep up, `watchSpeed` leaves out the sunbeams. `test/replay.js` makes a sheet of pictures from a recorded run, `test/talk.js` and `test/screens.js` of the talking scenes and menus, `test/sheet.js` of the story; `test/blind.js` lists landings that come into view late, `test/speed.js`, `test/slow.js` and `test/canvases.js` check time and memory.
 
-Progress is stored on the phone only. Settings (on the map and in the pause menu) holds music, sound effects, button size, swapped sides, simple light effects and the backup code, which moves the progress elsewhere. The settings themselves stay on the phone. `test/settings.js` checks them.
+Progress is stored on the phone only. Settings (on the map and in the pause menu) holds music, sound effects, button size, swapped sides, simple light effects and the backup code, which moves the progress elsewhere. The settings themselves stay on the phone. Typing `FRESH START` in place of a backup code starts the whole game over, `OLD GAME` brings the earlier progress back; `test/create.js` checks both. `test/settings.js` checks them.
 
 With the game's music off, the game asks the iPhone for sound that mixes, so music or a video from another app plays on; with it on, the game takes the sound for itself (`loud`, section 7). `test/othermusic.js` checks what is asked for.
