@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Yeetus</title>
-<meta name="claude:search" content="Yeetus is an original retro pixel art platformer game for iPhone in landscape. You play a masked thief who evolves through three forms, chasing a villain you name yourself. Wall jump and throw crates across crystal islands, glide between flying ships in a sky harbor, dash through a clockwork city of great gears. Touch buttons or keyboard, chiptune music, thirteen levels in three chapters on a drawn treasure map, boss fights with a crystal golem, a pirate captain and a grumpy inventor who turns back time, hidden idols and a best time.">
+<title>Thieve’s cloak</title>
+<meta name="claude:search" content="Thieve’s cloak is an original retro pixel art platformer game for iPhone in landscape. You play Yeetus, a masked thief who evolves through three forms, chasing a villain you name yourself. Wall jump and throw crates across crystal islands, glide between flying ships in a sky harbor, dash through a clockwork city of great gears. Touch buttons or keyboard, chiptune music, thirteen levels in three chapters on a drawn treasure map, boss fights with a crystal golem, a pirate captain and a grumpy inventor who turns back time, hidden idols and a best time.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1a1026">
-<meta name="apple-mobile-web-app-title" content="Yeetus">
+<meta name="apple-mobile-web-app-title" content="Thieve’s cloak">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -34,7 +34,7 @@ body{position:fixed;inset:0}
 </style>
 </head>
 <body>
-<canvas id="screen" tabindex="0" role="img" aria-label="Yeetus, a side-scrolling platform game"></canvas>
+<canvas id="screen" tabindex="0" role="img" aria-label="Thieve’s cloak, a side-scrolling platform game"></canvas>
 <div id="safe"></div>
 <div id="backup" role="dialog" aria-modal="true" aria-labelledby="backupNote"><form>
   <p id="backupNote" role="status"></p>
@@ -44,7 +44,7 @@ body{position:fixed;inset:0}
 <script>
 'use strict';
 /* =====================================================================
-   YEETUS
+   THIEVE'S CLOAK   (the hero is Yeetus; the name of the game stands in GAME_NAME, section 9, and in <head>)
    Sections, in order:
      1. PHYSICS VALUES      tune how everything moves
      2. LEVEL DATA          the map, drawn in text
@@ -5512,11 +5512,14 @@ function drawStatus(G){
 }
 const clockText=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+Math.floor(s*10%10);
 
+const GAME_NAME=["THIEVE'S",'CLOAK'];       // the big letters, one entry per line
 const makeLogo=k=>{                           // big block letters, k: pixels per dot
-  const s='YEETUS',c=mk(s.length*6*k+14,7*k+16),x=c2d(c),put=(ox,oy,col)=>[...s].forEach((ch,i)=>GLYPH[ch].forEach((b,cx)=>{for(let y=0;y<7;y++)if(b>>y&1){
-    x.fillStyle=typeof col==='string'?col:col[y];x.fillRect(4+ox+(i*6+cx)*k+Math.round((6-y)*.8),4+oy+y*k+(i%2?2:0),k,k);}}));
-  put(0,4,C.red0);put(0,3,C.red0);put(0,0,[C.cream,C.cream,C.gold,C.gold,C.orange,C.orange,C.coral]);outline(c);outline(c);return c;};
-const logo=makeLogo(7),mapLogo=makeLogo(4);
+  const at=l=>{let n=0;return[...l].map(ch=>{const p=ch==="'"?n-1:n;n+=ch==="'"?4:6;return[ch,p];});},wide=l=>at(l).at(-1)[1]+6,most=Math.max(...GAME_NAME.map(wide)),step=9*k;
+  const c=mk(most*k+14,step*(GAME_NAME.length-1)+7*k+16),x=c2d(c),put=(oy,col)=>GAME_NAME.forEach((l,n)=>{const ox=Math.round((most-wide(l))*k/2);
+    at(l).forEach(([ch,p],i)=>GLYPH[ch].forEach((b,cx)=>{for(let y=0;y<7;y++)if(b>>y&1){
+      x.fillStyle=typeof col==='string'?col:col[y];x.fillRect(4+ox+(p+cx)*k+Math.round((6-y)*.8),4+oy+n*step+y*k+(i%2?2:0),k,k);}}));});
+  put(4,C.red0);put(3,C.red0);put(0,[C.cream,C.cream,C.gold,C.gold,C.orange,C.orange,C.coral]);outline(c);outline(c);return c;};
+const logo=makeLogo(7),mapLogo=makeLogo(3);
 function drawTitle(){
   drawMap();
   if(ui.rotated||!ui.touch)text(g,ui.rotated?'TURN YOUR PHONE SIDEWAYS':'ARROWS CHOOSE AND MOVE  SPACE JUMP  X THROW  C ABILITY',VW/2,VH-17,C.cream,.5);
@@ -5562,7 +5565,7 @@ function drawSettings(){
 function drawResults(G){
   const k=Math.min(1,(G.mt-1.9)*3);if(k<=0)return;
   const w=224,h=150,x=Math.round(VW/2-w/2),y=Math.round(44+(1-k)*30);g.globalAlpha=k;panel(x,y,w,h);
-  text(g,LEVEL.clear||'LEVEL CLEAR!',VW/2,y+11,C.gold,.5);
+  text(g,LEVEL.clear||hero()+' MADE IT!',VW/2,y+11,C.gold,.5);
   const row=(i,a,b,c=C.cream)=>{text(g,a,x+18,y+34+i*17,C.s4);text(g,b,x+w-18,y+34+i*17,c,1);};
   row(0,'TIME',clockText(G.time));row(1,'BEST',clockText(best[levelNo]||G.time),newBest?C.gold:C.cream);
   row(2,'SUN SHARDS',G.shards+'/'+BASE.totals.shards);row(3,'THROWS',String(G.yeets));row(4,'COINS',String(G.coins));
@@ -5682,7 +5685,7 @@ document.addEventListener('keydown',e=>{
   if(backupBox.classList.contains('on')){if(e.code==='Escape')closeBackup();return;}
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(e.code))e.preventDefault();
-  if(e.repeat&&!(screen==='story'&&e.code==='Backspace'))return;Snd.unlock(true);
+  if(e.repeat&&!((screen==='story'||screen==='create')&&e.code==='Backspace'))return;Snd.unlock(true);
   const go=e.code==='Space'||e.code==='Enter';
   if(screen==='story'){storyKey(e,go);return;}
   if(screen==='create'){creatorKey(e,go);return;}
@@ -5724,18 +5727,33 @@ function record(n,time,idols){
 }
 function recordForm(n,form){formOf[n]=form;try{localStorage.setItem(formKey(n),form);}catch(e){}}
 /* Backup code: YEET1, then per level the idols and the time in milliseconds (base 36), then F and the form after
-   each level if any is above 1, then N and the villain's name, then C and Yeetus's look (older codes lack F, N and C), then a check against typos */
+   each level if any is above 1, then N and the villain's name, then C and Yeetus's look, then H and the hero's name (older codes lack F, N, C and H), then a check against typos */
 const checkOf=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1296;return h.toString(36).toUpperCase().padStart(2,'0');};
-function makeCode(){const s=['YEET1',...LEVELS.map((l,i)=>best[i]?idolsOf[i]+Math.round(best[i]*1000).toString(36).toUpperCase():'0'),...(formOf.some(f=>f>1)?['F'+formOf.join('')]:[]),...(villain?['N'+villain.replace(/[ '-]/g,c=>" '-".indexOf(c))]:[]),...(ownLook?['C'+ownLook.join('')]:[])].join('-');return s+'-'+checkOf(s);}
+const nameCode=n=>n.replace(/[ '-]/g,c=>" '-".indexOf(c)),codeName=q=>q.replace(/\d/g,d=>" '-"[d]);
+function makeCode(){const s=['YEET1',...LEVELS.map((l,i)=>best[i]?idolsOf[i]+Math.round(best[i]*1000).toString(36).toUpperCase():'0'),...(formOf.some(f=>f>1)?['F'+formOf.join('')]:[]),...(villain?['N'+nameCode(villain)]:[]),...(ownLook?['C'+ownLook.join('')]:[]),...(heroName?['H'+nameCode(heroName)]:[])].join('-');return s+'-'+checkOf(s);}
 function loadCode(code){
-  const m=code.toUpperCase().replace(/\s/g,'').match(/^(YEET1((?:-(?:0|[0-7][0-9A-Z]{1,6}))+)(?:-F([1-3]+))?(?:-N([A-Z0-2]{1,12}))?(?:-C([0-4]{6,7}))?)-([0-9A-Z]{2})$/);
-  if(!m||checkOf(m[1])!==m[6])return false;
+  const m=code.toUpperCase().replace(/\s/g,'').match(/^(YEET1((?:-(?:0|[0-7][0-9A-Z]{1,6}))+)(?:-F([1-3]+))?(?:-N([A-Z0-2]{1,12}))?(?:-C([0-4]{6,7}))?(?:-H([A-Z0-2]{1,12}))?)-([0-9A-Z]{2})$/);
+  if(!m||checkOf(m[1])!==m[7])return false;
   if(asLook(m[5]))keepLook(asLook(m[5]));
-  if(m[4])nameVillain(m[4].replace(/\d/g,d=>" '-"[d]));
+  if(m[4])nameVillain(codeName(m[4]));if(m[6])nameHero(codeName(m[6]));
   m[2].slice(1).split('-').forEach((q,i)=>{const t=parseInt(q.slice(1),36)/1000;if(i<LEVELS.length&&t>0)record(i,t,+q[0]);});
   [...(m[3]||'')].forEach((f,i)=>{if(i<LEVELS.length)recordForm(i,Math.max(formOf[i],+f));});
   openMap();return true;
 }
+/* Two words for the backup window. FRESH START begins the game anew: map, look, names and story; settings stay. What was there is kept
+   as a backup code under "yeetus.before" (with several fresh starts, the best of all of them), and OLD GAME brings it back. */
+const codeWord=s=>s.toUpperCase().replace(/[^A-Z]/g,'');
+function freshStart(){
+  try{
+    const now=makeCode(),old=localStorage.getItem('yeetus.before');if(old){loadCode(old);loadCode(now);}
+    if(best.some(t=>t>0))localStorage.setItem('yeetus.before',makeCode());
+    LEVELS.forEach((l,i)=>[bestKey(i),idolKey(i),formKey(i)].forEach(k=>localStorage.removeItem(k)));for(const k of[LOOK_KEY,'yeetus.villain','yeetus.name'])localStorage.removeItem(k);
+  }catch(e){}
+  LEVELS.forEach((l,i)=>{best[i]=idolsOf[i]=0;formOf[i]=1;});villain=heroName='';ownLook=null;
+  Object.assign(creator,{pick:[...FIRST_LOOK],row:0,sure:false,naming:false,name:HERO_NAME,typed:''});wear(FIRST_LOOK);figures.clear();litFigures.clear();
+  loadLevel(0);dress();Snd.song(0);game=newGame();parts.length=0;moveCamera(game,0,true);openMap();settingsFrom='title';setScreen('create');
+}
+function oldGame(){let c='';try{c=localStorage.getItem('yeetus.before')||'';}catch(e){}return!!c&&loadCode(c);}
 /* Settings of this phone: button size and sides, light effects ("" = the game decides, see watchSpeed). Music and sound effects are kept in section 7.
    They are not part of the backup code, since another phone may need others. */
 let settingsFrom='title',light='';
@@ -5760,17 +5778,20 @@ byId('backupClose').addEventListener('click',closeBackup);
 byId('backupCopy').addEventListener('click',async()=>{
   codeBox.value=makeCode();let ok=false;
   try{await navigator.clipboard.writeText(codeBox.value);ok=true;}
-  catch(e){codeBox.focus();codeBox.setSelectionRange(0,99);try{ok=document.execCommand('copy');}catch(e2){}}
+  catch(e){codeBox.focus();codeBox.setSelectionRange(0,999);try{ok=document.execCommand('copy');}catch(e2){}}
   say(ok?'Copied. Paste it somewhere safe, such as Notes.':'Hold a finger on the code and choose Copy.');
 });
 backupBox.querySelector('form').addEventListener('submit',e=>{
-  e.preventDefault();
+  e.preventDefault();const word=codeWord(codeBox.value);
+  if(word==='FRESHSTART'){freshStart();closeBackup();return;}
+  if(word==='OLDGAME'){if(oldGame()){codeBox.blur();codeBox.value=makeCode();byId('backupCopy').disabled=false;say('Your old game is back. Your best results are kept.');}else say('There is no older game on this phone.');return;}
   if(loadCode(codeBox.value)){codeBox.blur();codeBox.value=makeCode();byId('backupCopy').disabled=false;say('Loaded. Your best results from both are kept.');}
   else say('That code does not look right. Check that all of it was pasted.');
 });
 
 /* ---- Yeetus's look: chosen once, on the very first launch, and kept as "yeetus.look". The lists of choices are in section 3 ---- */
-const creator={pick:[...(oldLook||FIRST_LOOK)],row:0,sure:false};
+const HERO_NAME='YEETUS';                       // the name offered on the first launch
+const creator={pick:[...(oldLook||FIRST_LOOK)],row:0,sure:false,naming:false,name:HERO_NAME,typed:'',key:'',keyT:0};     // naming: the letter keys are open
 function keepLook(q){ownLook=q;wear(q);try{localStorage.setItem(LOOK_KEY,q.join(''));}catch(e){}figures.clear();litFigures.clear();}
 const tryLook=()=>asLook(creator.pick.join(''));
 /* The rows on screen: [label, which number of the look it sets]. A woman has no beard row */
@@ -5779,7 +5800,7 @@ const lookRows=()=>[['',0],['HAIR',1],['COLOR',5],['SKIN',3],['EYES',4],...(crea
 function creatorSpots(){
   const s=ui.safe,x0=s.l+8+creatorW()+8,x1=VW-s.r-8,top=Math.max(5,s.t+3),mid=(x0+x1)/2;
   if(creator.sure)return[{go:'yes',label:'YES, START',x:mid,y:146,w:Math.min(180,x1-x0),h:32},{go:'no',label:'GO BACK',x:mid,y:188,w:Math.min(180,x1-x0),h:28}];
-  const out=[],R=33;
+  const out=[{go:'name',x:s.l+8+creatorW()/2,y:top+15,w:creatorW(),h:30}],R=33;
   lookRows().forEach(([label,set],j)=>{const n=LOOK_SIZES[set],a=label?x0+36:x0,w=label?Math.min(50,(x1-a)/n):(x1-a)/n;
     for(let v=0;v<n;v++)out.push({set,v,row:j,label,x:a+(v+.5)*w,y:top+R*(j+.5),w,h:R});
     if(set===1)out.push({set:6,v:1-creator.pick[6],row:j,x:a+n*w+4+(Math.min(x1,a+5*w)-a-n*w-4)/2,y:top+R*(j+.5),w:Math.min(x1,a+5*w)-a-n*w-4,h:R});});
@@ -5789,28 +5810,41 @@ function creatorSpots(){
 const creatorW=()=>Math.min(186,Math.round((VW-ui.safe.l-ui.safe.r)*.34));
 function creatorGo(k){
   sfx('tap');
-  if(k==='done')creator.sure=true;else if(k==='no')creator.sure=false;
-  else{keepLook(tryLook());creator.sure=false;setScreen('title');sfx('start');}
+  if(k==='name'){creator.naming=true;creator.typed=creator.name===HERO_NAME?'':creator.name;creator.keyT=0;}
+  else if(k==='done')creator.sure=true;else if(k==='no')creator.sure=false;
+  else{nameHero(creator.name);keepLook(tryLook());creator.sure=false;setScreen('title');sfx('start');}
 }
 function creatorSet(set,v){if(figures.size>120){figures.clear();litFigures.clear();}creator.pick[set]=v;wear(tryLook());sfx('tap');}
 function creatorTap(p){
+  if(creator.naming){const k=nameKeyAt(p);if(k)nameKey(k,creator);return;}
   for(const q of creatorSpots())if(Math.abs(p.x-q.x)<=q.w/2&&Math.abs(p.y-q.y)<=q.h/2){if(q.go)creatorGo(q.go);else{creator.row=q.row;creatorSet(q.set,q.v);}return;}
 }
 function creatorKey(e,go){
+  if(creator.naming){if(e.code==='Escape')creator.naming=false;else nameType(e,creator);return;}
   if(creator.sure){if(go)creatorGo('yes');else if(e.code==='Escape')creatorGo('no');return;}
   const rows=lookRows(),d=e.code==='ArrowRight'?1:e.code==='ArrowLeft'?-1:0;
-  if(go)creatorGo('done');else if(e.code==='ArrowDown')creator.row=(creator.row+1)%rows.length;else if(e.code==='ArrowUp')creator.row=(creator.row+rows.length-1)%rows.length;
+  if(go)creatorGo('done');else if(e.code==='KeyN')creatorGo('name');else if(e.code==='ArrowDown')creator.row=(creator.row+1)%rows.length;else if(e.code==='ArrowUp')creator.row=(creator.row+rows.length-1)%rows.length;
   else if(d){const set=rows[Math.min(creator.row,rows.length-1)][1],n=LOOK_SIZES[set];creatorSet(set,(creator.pick[set]+d+n)%n);}
 }
 /* Yeetus's head in look q, for the small buttons */
 const chips=new Map();
 function chip(q){const k=q.join('');let c=chips.get(k);if(c)return c;const was=ME.look;wear(q);c=mk(FW,FH);drawFigure(c2d(c),newRopes(),figure('idle',0,1),FX,FY,1,1,0,0);wear([...was].map(Number));chips.set(k,c);return c;}
 const triedOn=[1,2,3].map(newRopes);
+/* The letter keys for the hero's name, over the creator */
+function drawHeroNaming(){
+  const S=creator,s=ui.safe,t=Math.max(4,s.t+3),mid=(VW+s.l-s.r)/2,bw=NAME_MAX*18+26,bx=Math.round(mid-bw/2);S.keyT=Math.max(0,S.keyT-1/60);
+  rect(0,0,VW,VH,'#1a1040');text(g,'NAME YOUR HERO',mid,t+5,C.gold,.5);
+  rect(bx,t+20,bw,40,C.gold);rect(bx+1,t+21,bw-2,38,'#0a0518');
+  const c=bigText(S.typed||S.name,3,S.typed?['#fffbe6','#fff0c4','#ffe49c','#ffd470','#ffc04c','#f4a43c','#dc8434','#4c2414']:['#a090a8','#a090a8','#8c7c98','#8c7c98','#786888','#786888','#645474','#241830']),nx=Math.round(bx+bw/2-c.width/2);
+  g.drawImage(c,nx,t+26);if(Math.floor(clock*2.4)%2)rect(S.typed?nx+S.typed.length*18+5:nx,t+29,2,22,C.cream);
+  drawNameKeys(S);
+}
 function drawCreator(){
+  if(creator.naming){drawHeroNaming();return;}
   const s=ui.safe,t=calm?0:clock,x0=s.l+8,w=creatorW(),top=Math.max(5,s.t+3),L=LOOKS.crystalDay,now=tryLook();
   g.globalAlpha=.55;rect(0,0,VW,VH,'#1a1040');g.globalAlpha=1;
   // the portrait, and below it how he looks in the game in each of the three forms
-  const ph=VH-top-s.b-92,py=top+13;text(g,'YOUR YEETUS',x0+w/2,top,C.gold,.5);
+  const ph=VH-top-s.b-114,py=top+35;if(creator.sure)text(g,creator.name,x0+w/2,top+12,C.gold,.5);
   rect(x0,py,w,ph,C.ink);rect(x0+1,py+1,w-2,ph-2,C.gold);rect(x0+2,py+2,w-4,ph-4,C.ink);
   g.save();g.beginPath();g.rect(x0+3,py+3,w-6,ph-6);g.clip();
   for(let i=0;i<8;i++)rect(x0+3,py+3+Math.floor(i*(ph-6)/8),w-6,Math.ceil(ph/8)+1,L.sky[i]);
@@ -5818,9 +5852,10 @@ function drawCreator(){
   const fy=VH-s.b-9;for(let f=1;f<4;f++){const x=Math.round(x0+w*(f-.5)/3);rect(x-25,fy,50,4,C.ink);rect(x-24,fy,48,2,L.moss[2]);rect(x-24,fy+2,48,1,L.moss[1]);
     drawFigure(g,triedOn[f-1],figure('idle',Math.floor(t*7)%10,f,t%3.1<.13),x+(f>1?5:0),fy+1,1,f,0,0,{floor:fy});}
   const spots=creatorSpots();
-  if(creator.sure){const m=spots[0].x;text(g,'IS THIS YOUR YEETUS?',m,84,C.gold,.5);text(g,'YOU CAN ONLY CHOOSE ONCE.',m,106,C.cream,.5);}
+  if(creator.sure){const m=spots[0].x;text(g,'IS THIS '+creator.name+'?',m,84,C.gold,.5);text(g,'YOU CAN ONLY CHOOSE ONCE.',m,106,C.cream,.5);}
   for(const q of spots){
     const X=Math.round(q.x-q.w/2)+1,Y=Math.round(q.y-q.h/2)+1,W=Math.round(q.w)-2,H=Math.round(q.h)-2;
+    if(q.go==='name'){panel(X,Y,W,H);text(g,'NAME',X+8,q.y-4,C.cream);text(g,creator.name,X+(W+4)/2,q.y-4,C.gold,.5);text(g,'EDIT',X+W-8,q.y-4,C.aqua,1);continue;}
     if(q.go){panel(X,Y,W,H);text(g,q.label,q.x,q.y-4,q.go==='no'?C.cream:C.gold,.5);continue;}
     if(q.set===6){const on=!creator.pick[6];rect(X+1,Y,W-2,H,on?C.gold:C.ink);rect(X,Y+1,W,H-2,on?C.gold:C.ink);rect(X+2,Y+2,W-4,H-4,on?'#6a4ab0':'#3a2a68');text(g,on?'HAT: ON':'HAT: OFF',q.x,q.y-4,on?C.gold:C.cream,.5);continue;}
     const on=creator.pick[q.set]===q.v;if(q.v===0&&q.label)text(g,q.label,X-37,q.y-4,!ui.touch&&creator.row===q.row?C.gold:C.cream);
@@ -5879,6 +5914,11 @@ const BAR_S=240/BOSS_SONG.bpm;                        // one bar of the villain'
 /* ---- the villain's name ---- */
 const NAME_MAX=12,NAME_IDEAS=['GRIMSNATCH','LORD PILFER','VEX MORROW','THE HUSH','SKULKMORE','MISTER NIX','OLD KEVIN'];
 const cleanName=s=>String(s).toUpperCase().replace(/[^A-Z '-]/g,'').replace(/ +/g,' ').trim().slice(0,NAME_MAX).trim();
+/* The hero's name, typed on the first launch and kept as "yeetus.name"; without one it is YEETUS */
+const HERO_IDEAS=['YEETUS','JINX','MAGPIE','ROOK','SABLE','NIMBLE','VESPER','PIP QUICKLY','SLY MARLOW'];
+let heroName='';try{heroName=cleanName(localStorage.getItem('yeetus.name')||'');}catch(e){}
+const hero=()=>heroName||HERO_NAME;
+function nameHero(s){heroName=cleanName(s)||HERO_NAME;try{localStorage.setItem('yeetus.name',heroName);}catch(e){}}
 let villain='';try{villain=cleanName(localStorage.getItem('yeetus.villain')||'');}catch(e){}
 function nameVillain(s){villain=cleanName(s)||villain;try{localStorage.setItem('yeetus.villain',villain);}catch(e){}}
 
@@ -6653,13 +6693,19 @@ function nameKeys(){
   const s=ui.safe,kw=Math.min(47,(VW-s.l-s.r-12)/10),y0=Math.max(80,s.t+78),kh=Math.min(42,(VH-s.b-6-y0)/4),mid=(VW+s.l-s.r)/2;
   return NAME_KEYS.flatMap((row,j)=>{const w=row.reduce((a,k)=>a+(KEY_SPAN[k]||1),0)*kw;let x=mid-w/2;return row.map(k=>{const q=(KEY_SPAN[k]||1)*kw,o={k,x:x+q/2,y:y0+(j+.5)*kh,w:q,h:kh};x+=q;return o;});});
 }
-function nameKey(k){
-  const S=story;S.key=k;S.keyT=.13;
-  if(k==='OK'){nameVillain(S.typed.trim()?S.typed:S.idea);sfx('tap');nextScene();return;}
+/* S: who is being named, the story (the villain) or the creator (the hero) */
+function nameKey(k,S=story){
+  S.key=k;S.keyT=.13;
+  if(k==='OK'){sfx('tap');if(S===creator){S.name=cleanName(S.typed)||S.name;S.naming=false;}else{nameVillain(S.typed.trim()?S.typed:S.idea);nextScene();}return;}
   if(k==='DEL')S.typed=S.typed.slice(0,-1);
-  else if(k==='RANDOM'){const left=NAME_IDEAS.filter(n=>n!==S.typed);S.typed=left[Math.random()*left.length|0];}
+  else if(k==='RANDOM'){const left=(S===creator?HERO_IDEAS:NAME_IDEAS).filter(n=>n!==S.typed);S.typed=left[Math.random()*left.length|0];}
   else{const c=k==='SPACE'?' ':k;if(S.typed.length>=NAME_MAX||(c===' '&&(!S.typed||S.typed.endsWith(' ')))){sfx('thud');return;}S.typed+=c;}
   sfx('blipLow');
+}
+function nameKeyAt(p){let best=null,d=1e9;for(const k of nameKeys()){if(Math.abs(p.y-k.y)>k.h/2+1)continue;const e=Math.max(0,Math.abs(p.x-k.x)-k.w/2);if(e<d){d=e;best=k;}}return best&&d<14?best.k:'';}
+function nameType(e,S){
+  if(e.code==='Enter')nameKey('OK',S);else if(e.code==='Backspace')nameKey('DEL',S);else if(e.code==='Space')nameKey('SPACE',S);
+  else if(/^[a-z'-]$/i.test(e.key))nameKey(e.key.toUpperCase(),S);
 }
 function drawNaming(){
   const S=story,s=ui.safe,t=Math.max(4,s.t+3),mid=(VW+s.l-s.r)/2;
@@ -6670,6 +6716,9 @@ function drawNaming(){
   rect(bx,t+20,bw,40,'#7cf04c');rect(bx+1,t+21,bw-2,38,'#0a0518');
   const name=S.typed||S.idea,c=bigText(name,3,S.typed?ACID:['#8ca094','#8ca094','#7c9086','#7c9086','#6c8076','#6c8076','#5c7066','#1c2422']),nx=Math.round(bx+bw/2-c.width/2);
   g.drawImage(c,nx,t+26);if(Math.floor(clock*2.4)%2)rect(S.typed?nx+S.typed.length*18+5:nx,t+29,2,22,C.cream);
+  drawNameKeys(S);
+}
+function drawNameKeys(S){
   for(const q of nameKeys()){
     const hot=S.keyT>0&&S.key===q.k,X=Math.round(q.x-q.w/2)+1,Y=Math.round(q.y-q.h/2)+1,W=Math.round(q.w)-2,H=Math.round(q.h)-2,ok=q.k==='OK';
     rect(X+1,Y,W-2,H,C.ink);rect(X,Y+1,W,H-2,C.ink);rect(X+1,Y+1,W-2,H-3,hot?C.gold:ok?'#2e7a3c':'#3c2a70');rect(X+1,Y+1,W-2,1,hot?C.cream:ok?'#7cf04c':'#7458c0');rect(X+1,Y+H-4,W-2,2,hot?C.orange:ok?'#1c5028':'#281a50');
@@ -6682,8 +6731,7 @@ function storyTap(p){
   const S=story,A=SCENES[S.i],q=skipAt();
   if(canSkip()&&Math.abs(p.x-q.x)<42&&p.y<q.y+22){skipStory();return;}
   if(A.naming){
-    let best=null,d=1e9;for(const k of nameKeys()){if(Math.abs(p.y-k.y)>k.h/2+1)continue;const e=Math.max(0,Math.abs(p.x-k.x)-k.w/2);if(e<d){d=e;best=k;}}
-    if(best&&d<14)nameKey(best.k);return;
+    const k=nameKeyAt(p);if(k)nameKey(k);return;
   }
   if(S.ff>S.t)return;
   if(S.said>=0&&S.shown<speech(A.says[S.said]).length){S.full=true;return;}
@@ -6692,8 +6740,7 @@ function storyTap(p){
 function storyKey(e,go){
   if(e.code==='Escape'){if(canSkip())skipStory();return;}
   if(!SCENES[story.i].naming){if(go)storyTap({x:0,y:VH});return;}
-  if(e.code==='Enter')nameKey('OK');else if(e.code==='Backspace')nameKey('DEL');else if(e.code==='Space')nameKey('SPACE');
-  else if(/^[a-z'-]$/i.test(e.key))nameKey(e.key.toUpperCase());
+  nameType(e,story);
 }
 function drawStory(){
   const S=story,A=SCENES[S.i],[wx,wy,z]=S.view,G=game,fit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -6718,7 +6765,7 @@ function drawStory(){
   if(A.title){                                        // the logo drops in
     const k=Math.min(1,S.t/.42),y=k<1?-60+(VH*.36+60)*k*k:VH*.36+(calm?0:Math.sin((S.t-.42)*22)*6*Math.max(0,1-(S.t-.42)*2.6));
     g.globalAlpha=.3*ease(S.t,.3,.6);rect(0,0,VW,VH,'#0c0624');g.globalAlpha=1;g.drawImage(logo,Math.round(VW/2-logo.width/2),Math.round(y-logo.height/2));
-    const line='THE HUNT FOR '+villain+' BEGINS';if(S.t>.9)text(g,line.slice(0,Math.floor((S.t-.9)*36)),VW/2-line.length*3,VH*.36+42,C.cream);
+    const line='THE HUNT FOR '+villain+' BEGINS';if(S.t>.9)text(g,line.slice(0,Math.floor((S.t-.9)*36)),VW/2-line.length*3,VH*.36+logo.height/2+10,C.cream);
   }
   if(S.flash>0){g.globalAlpha=Math.min(1,S.flash)*(calm?.25:.95);rect(0,0,VW,VH,'#fffdf0');g.globalAlpha=1;}
   // fades between places

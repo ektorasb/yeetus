@@ -27,4 +27,21 @@ ok('a code from before looks still loads',await p.evaluate(()=>{const s='YEET1-3
 await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.look','110223');});await p.reload();ok('a look saved before the hat was optional: the creator opens once more, set to it',await p.evaluate(()=>screen==='create'&&ME.look==='1102230'&&creator.pick.join('')==='1102230'));
 await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.look','999');});await p.reload();ok('a broken look asks again',(await st()).screen==='create');
 await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowDown');await p.keyboard.press('ArrowRight');await run(2);ok('keyboard',(await st()).pick.startsWith('11'));
+// the hero's name, and the two words for the backup window
+const key=async k=>{const q=await p.evaluate(k=>{const q=nameKeys().find(q=>q.k===k);return[q.x,q.y];},k);await at(...q);};
+await p.evaluate(()=>localStorage.clear());await p.reload();await run(3);await p.screenshot({path:`/tmp/create-${W}.png`});
+await tap({go:'name'});await key('OK');ok('OK without letters keeps YEETUS',await p.evaluate(()=>creator.name==='YEETUS'&&!creator.naming));
+await tap({go:'name'});for(const k of['K','I','T','SPACE',"'",'N','-','B','O','O','O','M','X','DEL','DEL'])await key(k);await run(20);await p.screenshot({path:`/tmp/create-name-${W}.png`});await key('OK');await run(2);await p.screenshot({path:`/tmp/create-named-${W}.png`});
+const small=await p.evaluate(()=>nameKeys().filter(q=>q.w*view.scale<40||q.h*view.scale<40).length);ok('letter keys are big enough',!small);
+s=await p.evaluate(()=>creator.name);ok('typed name: '+s,s==="KIT 'N-BOO");await tap({go:'done'});await run(2);await p.screenshot({path:`/tmp/create-sure-${W}.png`});await tap({go:'yes'});
+ok('the name is saved and survives a reload',await p.evaluate(()=>localStorage.getItem('yeetus.name')==="KIT 'N-BOO"));await p.reload();await run(3);ok('still named',await p.evaluate(()=>hero()==="KIT 'N-BOO"&&screen==='title'));
+const word=async(w,where)=>{await p.evaluate(where=>{if(where){begin(1);setScreen('pause');}choose('settings');choose('backup');},where);await p.fill('#backupCode',w);await p.locator('#backup button[type=submit]').tap();};
+await p.evaluate(()=>{record(0,41,7);record(1,39,3);recordForm(1,3);nameVillain('GRIM');keepSetting('size','LARGE');});
+await word('fresh start',true);await run(3);
+ok('FRESH START: creator, nothing finished, no names, settings kept',await p.evaluate(()=>screen==='create'&&!backupBox.classList.contains('on')&&levelNo===0&&best.every(t=>!t)&&idolsOf.every(t=>!t)&&formOf.every(f=>f===1)&&!villain&&hero()==='YEETUS'&&localStorage.getItem('yeetus.size')==='LARGE'));
+await p.reload();await run(3);ok('also after a reload',await p.evaluate(()=>screen==='create'&&best.every(t=>!t)&&!villain&&!unlocked(1)));
+await tap({go:'name'});for(const k of['A','B'])await key(k);await key('OK');await tap({go:'done'});await tap({go:'yes'});await p.evaluate(()=>{choose('play');__f(5);});ok('PLAY shows the opening story again',await p.evaluate(()=>screen==='story'));
+await p.evaluate(()=>{nameVillain('NEW');skipStory();setScreen('title');record(0,35,0);});await word('Fresh-Start');await run(3);await tap({go:'done'});await tap({go:'yes'});
+ok('a fresh start twice, then OLD GAME: best of both',(await word('old game'),await p.evaluate(()=>best[0]===35&&best[1]===39&&idolsOf[0]===7&&formOf[1]===3&&villain==='NEW'&&hero()==='AB')));
+await p.evaluate(()=>closeBackup());await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.look','0000100');localStorage.setItem('yeetus.best','40');});await p.reload();await run(3);ok('a save from before names: YEETUS, straight to the map',await p.evaluate(()=>screen==='title'&&hero()==='YEETUS'&&best[0]===40));
 ok('no errors '+p.errs.join(' | '),!p.errs.length);await b.close();})();
