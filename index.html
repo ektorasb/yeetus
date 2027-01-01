@@ -62,7 +62,8 @@ body{position:fixed;inset:0}
     14. THE CRYSTAL GOLEM   the boss at the end of chapter 1, and its talking scenes
     15. CAPTAIN SKARL       the boss at the end of chapter 2
     16. PROFESSOR GRUMBOLT  the boss at the end of chapter 3
-    17. MAIN LOOP
+    17. NEW POWERS          after each boss a short film in which Yeetus tries out what the cloak can do now
+    18. MAIN LOOP
    ===================================================================== */
 
 /* =====================================================================
@@ -3517,7 +3518,7 @@ function comeBack(G){
 function vanish(e){e.st='gone';e.t=0;e.vx=e.vy=0;e.ride=-1;}
 function stepWin(G,dt){
   const h=G.hero,g=G.ents.find(e=>e.k==='gate');
-  if(!g){G.mighty=Math.min(1,G.mighty+dt*1.2);stepHero(G,{},dt);return;}         // after a boss there is no gate, he stays where he is
+  if(!g){if(G.boss)G.mighty=Math.min(1,G.mighty+dt*1.2);stepHero(G,{},dt);return;}         // after a boss there is no gate, he stays where he is
   const cx=g.x+g.w/2-h.w/2;
   h.vy=Math.min(PHYS.MAX_FALL,h.vy+PHYS.GRAVITY_DOWN*dt);h.ground=moveY(G,h,h.vy*dt)===1;if(h.ground)h.vy=0;
   h.vx=Math.abs(cx-h.x)>2?Math.sign(cx-h.x)*70:0;h.x+=h.vx*dt;if(h.vx)h.dir=Math.sign(h.vx);h.runA+=Math.abs(h.vx)*dt;
@@ -5631,7 +5632,7 @@ function doorPic(h,on){const key=h+(on?'g':'r');let c=doorArt.get(key);if(!c){co
 const ships=new Map(),SHIP_X=30,SHIP_Y=112;
 function shipArt(w,n){
   const key=[w,n%3,LEVEL.look].join();let c=ships.get(key);if(c)return c;if(ships.size>40)ships.clear();
-  const W=Math.round(w*Z),D=LOOK.decor,[wl,wm,wd]=D.wood,q=D.cloth[n%3],dim=v=>mix(v,LOOK.sky[4],.24),B=ramp(wd,wm,wl),b2=B.map(dim),m=Math.round(W*.44),R=Math.min(52,W*.36),K=[ramp(q[2],q[0],mix(q[0],'#ffffff',.4)),ramp(mix(q[1],q[2],.35),q[1],'#ffffff')],K2=K.map(a=>a.map(dim));
+  const W=Math.round(w*Z),D=LOOK.decor.wood?LOOK.decor:LOOKS.harborMorning.decor,[wl,wm,wd]=D.wood,q=D.cloth[n%3],dim=v=>mix(v,LOOK.sky[4],.24),B=ramp(wd,wm,wl),b2=B.map(dim),m=Math.round(W*.44),R=Math.min(52,W*.36),K=[ramp(q[2],q[0],mix(q[0],'#ffffff',.4)),ramp(mix(q[1],q[2],.35),q[1],'#ffffff')],K2=K.map(a=>a.map(dim));
   c=pixels(W+66,SHIP_Y+46,SHIP_X,SHIP_Y,x=>{
     part(x,b2,p=>p.rect(m-2.4,-96,5,98),{line:1.8,k:1.2});x.strokeStyle=b2[0];x.lineWidth=1;x.beginPath();x.moveTo(m,-94);x.lineTo(4,-2);x.moveTo(m,-94);x.lineTo(W-6,-2);x.stroke();
     const sail=p=>{p.moveTo(m-R*.8,-86);p.lineTo(m+R*.9,-86);p.bezierCurveTo(m+R*1.36,-66,m+R*1.36,-46,m+R*1.02,-29);p.lineTo(m-R*.86,-29);p.bezierCurveTo(m-R*.5,-46,m-R*.5,-68,m-R*.8,-86);p.closePath();};
@@ -5657,11 +5658,11 @@ const wideU=()=>VW/Z,HIGH=VH/Z;                 // the view in units
 
 function moveCamera(G,dt,snap){
   const h=G.hero,feet=h.y+h.h,W=wideU(),H=HIGH;
+  if(G.mode==='win'&&(G.tried||G.boss&&G.boss.shut)){      // the results stand in the middle, Yeetus beside them
+    const off=(W-131)/4,a=h.x+5-off,end=LW*T-W;cam.x+=((a<=end?a:h.x+5-W+off)-cam.x)*Math.min(1,dt*(G.tried?20:3));return;
+  }
   if(G.boss&&G.boss.shut){                   // in the hall: keeps both fighters in view
     if(G.mode==='talk')return;
-    if(G.mode==='win'){                      // the results stand in the middle, Yeetus beside them
-      const off=(W-131)/4,a=h.x+5-off,end=LW*T-W;cam.x+=((a<=end?a:h.x+5-W+off)-cam.x)*Math.min(1,dt*3);return;
-    }
     const A=BASE.arena,B=G.boss,fly=B.kind==='captain'&&B.phase===2,lo=A.x0-16,hi=A.x1+32-W,k=snap?1:Math.min(1,dt*4.5),x=(h.x+5)*.62+B.x*.38-W/2,y=A.floor-(fly?163:150)-Math.max(0,Math.min(84,A.floor-h.y-(fly?112:96)));
     cam.x+=((lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,x)))-cam.x)*k;cam.y+=(y-cam.y)*k;cam.look=cam.drop=0;cam.base=feet;return;
   }
@@ -5809,7 +5810,7 @@ function drawWorld(G){
   if(h.pow>0&&G.mode==='play'&&(h.pow>3||calm||Math.floor(h.pow*6)%2)){          // the ability glows, and blinks before it runs out
     const cx=(h.x+5)*Z,cy=(h.y+9)*Z;lit(()=>{shine(cx,cy,54,'#a050ff',.6);shine(cx,cy,34,'#40e0d8',.45);});
     for(let i=0;i<5;i++){const a=t*5+i*1.257,X=cx+Math.cos(a)*25,Y=cy+Math.sin(a)*29;rect(X-1,Y-1,3,3,i&1?C.cream:'#7cf4ea');rect(X-Math.sin(a)*-5,Y-Math.cos(a)*5,2,2,'#b57bff');}}
-  if(G.actor)inUnits(G.actor,t);else if(G.mighty>=0)inUnits(drawMightyHero,G,t);else if(G.mode!=='win'||G.mt<1.5)drawHero(G,t);
+  if(G.actor)inUnits(G.actor,t);else if(G.mighty>=0)inUnits(drawMightyHero,G,t);else if(G.mode!=='win'||G.mt<1.5||G.tried)drawHero(G,t);
   for(const o of G.orbs){const X=Math.round((o.x+4)*Z),Y=Math.round((o.y+4)*Z),d=Math.sign(o.vx)||1;lit(()=>shine(X,Y,26,'#40e0d8',.7));for(let i=1;i<4;i++)rect(X-d*(6+i*5),Math.round(((o.past[i*2]??o.y)+4)*Z)-1+(i&1),4-i,3-(i>>1),i&1?'#7cf4ea':'#b57bff');g.drawImage(PIC.orb[Math.floor(o.t*16)%2],X-9,Y-9);}
   if(h.held>=0)drawThing(G,G.ents[h.held],t,true);
   for(const c of G.toss)if(c.t>0&&c.t<.55)g.drawImage(PIC.coin[Math.floor(c.t*16)%4],Math.round(c.x*Z)-8,Math.round((c.y-150*c.t+250*c.t*c.t)*Z)-8);
@@ -5956,16 +5957,18 @@ function buttons(){                          // centre points; the touch zones a
   return{left:at(m,m?94:34,36,26),right:at(m,m?34:94,36,26),jump:at(!m,35,40,30),yeet:at(!m,98,30,26),ability:at(!m,83,98,30),
     pause:{x:VW-s.r-21,y:s.t+20,r:12}};
 }
-function drawButtons(G){
-  const b=buttons();
+/* down and only: in a film, the keys it holds down and the buttons it shows */
+function drawButtons(G,down,only){
+  const b=buttons(),input=down?{left:down.l,right:down.r,jump:down.jump,yeet:down.yeet,ability:down.ability}:keysNow,has=k=>!only||only.includes(k);
   if(ui.touch){
     const put=(k,on,hot)=>{const q=b[k];g.globalAlpha=on?.85:hot?.75:.6;g.drawImage(disc(q.r,on?C.gold:hot?C.teal:C.night,on?C.cream:hot?C.aqua:C.s4),q.x-q.r,q.y-q.r+(on?1:0));g.globalAlpha=on||hot?1:.8;return on?C.ink:C.cream;};
-    for(const[k,d]of[['left',-1],['right',1]]){const c=put(k,input[k]),q=b[k],n=Math.round(10*BUTTON_SIZES[ui.size][1]);for(let i=0;i<n;i++)rect(q.x+d*(n-2-i)-(d<0?0:1),q.y-i+(input[k]?1:0),2,i*2+1,c);}
-    const c=put('jump',input.jump),j=b.jump,dy=input.jump?1:0;for(let i=0;i<9;i++)rect(j.x-i,j.y-15+i+dy,i*2+1,1,c);
-    g.drawImage(textSprite('JUMP',input.jump?'#fffbe6':C.cream),j.x-12,j.y-1+dy);
-    const hot=G.hero.near>=0||G.hero.held>=0;put('yeet',input.yeet,hot);const y=b.yeet;
-    g.drawImage(textSprite('THROW',input.yeet?'#fffbe6':hot?C.gold:C.cream),y.x-15,y.y-4+(input.yeet?1:0));
-    if(G.hero.form===3&&G.mode==='play'||screen==='settings'&&formOf.includes(3)){                                 // only there in form 3
+    if(only&&!calm)for(const k of only)if(input[k]){const q=b[k],r=q.r+4+Math.floor(clock*40)%8;for(let i=0;i<40;i++)rect(q.x+Math.cos(i*Math.PI/20)*r-1,q.y+Math.sin(i*Math.PI/20)*r-1,2,2,C.cream);}      // a ring spreads from the finger
+    for(const[k,d]of[['left',-1],['right',1]])if(has(k)){const c=put(k,input[k]),q=b[k],n=Math.round(10*BUTTON_SIZES[ui.size][1]);for(let i=0;i<n;i++)rect(q.x+d*(n-2-i)-(d<0?0:1),q.y-i+(input[k]?1:0),2,i*2+1,c);}
+    if(has('jump')){const c=put('jump',input.jump),j=b.jump,dy=input.jump?1:0;for(let i=0;i<9;i++)rect(j.x-i,j.y-15+i+dy,i*2+1,1,c);
+    g.drawImage(textSprite('JUMP',input.jump?'#fffbe6':C.cream),j.x-12,j.y-1+dy);}
+    if(has('yeet')){const hot=G.hero.near>=0||G.hero.held>=0;put('yeet',input.yeet,hot);const y=b.yeet;
+    g.drawImage(textSprite('THROW',input.yeet?'#fffbe6':hot?C.gold:C.cream),y.x-15,y.y-4+(input.yeet?1:0));}
+    if(only?has('ability'):G.hero.form===3&&G.mode==='play'||screen==='settings'&&formOf.includes(3)){                                 // only there in form 3
       const q=b.ability,on=G.hero.pow>0,dy=input.ability?1:0,y=q.y+dy;put('ability',input.ability,true);
       if(on){const k=G.hero.pow/PHYS.POWER_TIME;for(let i=0;i<38;i++)if(i<k*38){const a=-Math.PI/2+i*Math.PI/19;rect(q.x-1+Math.cos(a)*(q.r-3),y-1+Math.sin(a)*(q.r-3),3,3,C.gold);}}
       const c=input.ability?C.ink:C.cream;rect(q.x-2,y-15,4,10,c);rect(q.x-5,y-12,10,4,c);rect(q.x-4,y-14,8,8,c);rect(q.x-2,y-12,2,2,C.aqua);
@@ -5973,7 +5976,7 @@ function drawButtons(G){
     }
     g.globalAlpha=1;
   }
-  if(screen==='settings')return;
+  if(only||screen==='settings')return;
   const p=b.pause;g.globalAlpha=.6;g.drawImage(disc(p.r,C.night,C.s4),p.x-p.r,p.y-p.r);g.globalAlpha=1;rect(p.x-4,p.y-5,3,10,C.cream);rect(p.x+2,p.y-5,3,10,C.cream);
 }
 function drawStatus(G){
@@ -6073,7 +6076,7 @@ function draw(){
    ===================================================================== */
 const cv=document.getElementById('screen');let pg=cv.getContext('2d',{alpha:false});
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const input={left:false,right:false,jump:false,yeet:false,ability:false};
+const input={left:false,right:false,jump:false,yeet:false,ability:false},keysNow=input;
 const arrowTaps=[];                      // fresh taps on the arrows, -1 left and 1 right: two in a row make a dash (feelTap, section 5)
 const tapped={jump:false,yeet:false,ability:false,talk:false};           // a tap shorter than one frame still counts
 const keys={},used=new Set(),held=new Map();                   // held: finger id -> what it is pressing
@@ -6344,15 +6347,18 @@ function drawCreator(){
 /* =====================================================================
    12. OPENING STORY
    A short film in SCENES. It runs on two small stages (STAGES) with the game's own drawing and physics.
+   The films after the bosses (SHOWS, section 17) are made of the same kind of scenes.
    Each scene: at    where it plays, a name in STAGES
                dur   length in seconds. From the reveal to the end of the chase the lengths follow the bars of BOSS_SONG (BAR_S)
                shot  camera, [second, x, y, zoom] steps with soft moves between them; or a function
                says  speech, [second, who, text, until, how far left the cloud sits (0 to 1)]. who: y Yeetus, v the villain, n the storyteller. {V} is the villain's name
                cues  [second, what happens]
-               go    buttons "pressed" for Yeetus, cast  who else is moved, front / behind  what is drawn over / under him
+               go    buttons "pressed" for Yeetus; or keys  a list of [from, to, button], where a fresh left or right counts as a tap, cast  who else is moved, front / behind  what is drawn over / under him
                rate  speed of the world, 1 = normal, less = slow motion, bar  height of the black cinema bars
                over  drawn over the whole picture: close-ups, split screen, speed lines
                talk  during a close-up: [mouth x, mouth y, cloud x, cloud y] on screen, or nothing
+               pad   [from, to, button, ...] shows the phone's buttons, lit while the film presses them; tip a list of [from, to, text] under the picture;
+               band  [from, to, text, colors] big letters on a band near the top
    A tap finishes the bubble, the next tap runs ahead to the next one. It plays before the first level ever started
    and from STORY on the title screen. The player types the villain's name (kept as "yeetus.villain").
    ===================================================================== */
@@ -6400,31 +6406,31 @@ let story=null;
 function enter(n){if(villain)begin(n);else startStory(n);}
 /* then: the level to start afterwards, or -1 for the title screen */
 function startStory(then){
-  story={then,from:typeof levelNo==='number'&&levelNo>=0?levelNo:0,i:0,t:0,acc:0,ff:0,said:-1,shown:0,full:false,stage:'',bits:[],vil:null,cloth:null,typed:'',idea:NAME_IDEAS[Math.random()*NAME_IDEAS.length|0],keyT:0,skip:false,world:0,flash:0,jolt:0,view:[0,0,1]};
+  story={film:SCENES,then,from:typeof levelNo==='number'&&levelNo>=0?levelNo:0,i:0,t:0,acc:0,ff:0,said:-1,shown:0,full:false,stage:'',bits:[],vil:null,cloth:null,typed:'',idea:NAME_IDEAS[Math.random()*NAME_IDEAS.length|0],keyT:0,skip:false,world:0,flash:0,jolt:0,view:[0,0,1]};
   setScreen('story');goScene(0);
 }
 function goScene(i){
-  const S=story,A=SCENES[i];
+  const S=story,A=S.film[i];
   if(A.at&&A.at!==S.stage){
-    S.stage=A.at;loadLevel(STAGES[A.at]);dress();game=newGame(1);S.bits=[];S.vil=S.cloth=null;parts.length=0;hintT=0;S.camY=0;
+    S.stage=A.at;loadLevel(STAGES[A.at]);dress();game=newGame(S.won?3:1);S.bits=[];S.vil=S.cloth=null;parts.length=0;hintT=0;S.camY=0;
   }
-  Object.assign(S,{i,t:0,ff:0,said:-1,shown:0,full:false,cue:0,head:null,mouthV:null});
+  Object.assign(S,{i,t:0,ff:0,said:-1,shown:0,full:false,cue:0,head:null,mouthV:null,down:{}});
   game.actor=A.actor?t=>A.actor(S.t,t):null;
   game.behind=t=>{if(A.behind)A.behind(S.t,t);};
   game.front=t=>{if(S.cloth)drawCloth(S.cloth,t);if(S.vil)drawVillain(S.vil,t);for(const b of S.bits)drawScrap(b,t);if(A.front)A.front(S.t,t);};
   if(A.enter)A.enter(S);
 }
 function nextScene(){
-  const S=story;if(S.skip||S.i+1>=SCENES.length)endStory();else goScene(S.i+1);
+  const S=story;if(S.skip||S.i+1>=S.film.length)endStory();else goScene(S.i+1);
 }
 function endStory(){
-  const S=story;story=null;parts.length=0;
+  const S=story;if(S.won){endShow(S);return;}story=null;parts.length=0;
   if(S.then>=0){begin(S.then);return;}
   loadLevel(S.from);dress();Snd.song(S.from);game=newGame(startForm(S.from));moveCamera(game,0,true);setScreen('title');
 }
 function skipStory(){
   const S=story;sfx('tap');
-  if(villain){S.skip=true;endStory();return;}
+  if(villain||S.won){S.skip=true;endStory();return;}
   S.skip=true;goScene(SCENES.findIndex(A=>A.naming));          // the first time, the villain still needs a name
 }
 const speech=a=>a[2].replace('{V}',villain||'THIEF');
@@ -6432,11 +6438,11 @@ function stepStory(dt){
   const S=story;S.keyT=Math.max(0,S.keyT-dt);
   S.acc+=dt*(S.ff>S.t?6:1);
   while(story===S&&S.acc>=PHYS.STEP-1e-6){
-    S.acc-=PHYS.STEP;const A=SCENES[S.i],d=PHYS.STEP;S.t+=d;S.flash=Math.max(0,S.flash-d*2.2);
+    S.acc-=PHYS.STEP;const A=S.film[S.i],d=PHYS.STEP;S.t+=d;S.flash=Math.max(0,S.flash-d*2.2);
     while(A.cues&&S.cue<A.cues.length&&S.t>=A.cues[S.cue][0])A.cues[S.cue++][1](S);
     S.world+=A.rate?A.rate(S.t):1;                    // in slow motion the world skips steps, the film itself doesn't
     if(S.world>=1){
-      S.world-=1;const on=A.go?A.go(S.t):0;stepGame(game,{l:0,r:0,jump:0,yeet:0,...on});
+      S.world-=1;const on=A.keys?pressed(S,A.keys):A.go?A.go(S.t):0;stepGame(game,{l:0,r:0,jump:0,yeet:0,...on});
       for(const b of S.bits)stepScrap(b,d);if(S.bits.some(b=>b.end))S.bits=S.bits.filter(b=>!b.end);
       if(game.stop<=0)stepParts(d);
     }
@@ -6445,10 +6451,15 @@ function stepStory(dt){
     const n=(A.says||[]).findIndex(a=>S.t>=a[0]&&S.t<a[3]);
     if(n!==S.said){S.said=n;S.shown=0;S.full=false;S.sayT=0;}
     if(n>=0){const a=A.says[n],was=Math.floor(S.shown),len=speech(a).length;S.sayT+=d;S.shown=S.full?len:Math.min(len,S.shown+d*(a[1]==='n'?26:34));
-      if(Math.floor(S.shown)!==was&&Math.floor(S.shown)%2&&a[1]!=='n'&&S.ff<=S.t)sfx(a[1]==='v'?'blipLow':'blip');}
+      if(Math.floor(S.shown)!==was&&Math.floor(S.shown)%2&&a[1]!=='n'&&S.ff<=S.t)sfx({v:'blipLow',c:'blipCap',i:'blipInv'}[a[1]]||'blip');}
     const v=typeof A.shot==='function'?A.shot(S.t,S,d):shots(S.t,A.shot);S.view=v;
     if(S.t>=A.dur)nextScene();
   }
+}
+/* What a scene's list of keys holds down at this moment. tap: an arrow that was not down a step ago, for the dash */
+function pressed(S,keys){
+  const on={},was=S.down;for(const[a,b,k]of keys)if(S.t>=a&&S.t<b)on[k]=true;
+  on.tap=on.r&&!was.r?1:on.l&&!was.l?-1:0;S.down=on;return on;
 }
 /* Soft moves between [second, ...values] steps */
 function track(t,keys){
@@ -7202,9 +7213,9 @@ function drawNameKeys(S){
   }
 }
 const skipAt=()=>({x:VW-ui.safe.r-34,y:Math.max(17,ui.safe.t+15)});
-const canSkip=()=>!SCENES[story.i].naming||!!villain;
+const canSkip=()=>!story.film[story.i].naming||!!villain;
 function storyTap(p){
-  const S=story,A=SCENES[S.i],q=skipAt();
+  const S=story,A=S.film[S.i],q=skipAt();
   if(canSkip()&&Math.abs(p.x-q.x)<42&&p.y<q.y+22){skipStory();return;}
   if(A.naming){
     const k=nameKeyAt(p);if(k)nameKey(k);return;
@@ -7215,11 +7226,11 @@ function storyTap(p){
 }
 function storyKey(e,go){
   if(e.code==='Escape'){if(canSkip())skipStory();return;}
-  if(!SCENES[story.i].naming){if(go)storyTap({x:0,y:VH});return;}
+  if(!story.film[story.i].naming){if(go)storyTap({x:0,y:VH});return;}
   nameType(e,story);
 }
 function drawStory(){
-  const S=story,A=SCENES[S.i],[wx,wy,z]=S.view,G=game,fit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const S=story,A=S.film[S.i],[wx,wy,z]=S.view,G=game,fit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const W=wideU(),px=v=>Math.round(v*Z)/Z;cam.x=px(fit(wx-W/2,0,LW*T-W));cam.y=px(fit(wy-HIGH/2,0,LH*T-HIGH));
   S.head=null;drawBack();drawWorld(G);drawAir();
   const sw=VW/z,sh=VH/z,sx=fit((wx-cam.x)*Z-sw/2,0,VW-sw),sy=fit((wy-cam.y)*Z-sh/2,0,VH-sh);
@@ -7232,10 +7243,14 @@ function drawStory(){
   const bb=barNow+Math.round(ui.safe.b*.7);
   if(!A.naming){rect(0,0,VW,barNow,'#0c0624');rect(0,VH-bb,VW,bb,'#0c0624');}
   if(A.card)drawCard(S.t,...A.card);
+  if(A.band)bandCard(A.band[2],S.t,A.band[0],A.band[1],A.band[3],BAR+22);
+  for(const[a,b,s]of A.tip||[]){const k=Math.min(1,(S.t-a)*5,(b-S.t)*5);if(k>0){g.globalAlpha=k;text(g,s,VW/2,VH-bb+Math.max(5,(barNow-7)>>1),C.cream,.5);g.globalAlpha=1;}}
+  if(A.pad&&S.t>=A.pad[0]&&S.t<A.pad[1])drawButtons(G,S.down,A.pad.slice(2));
   if(S.said>=0&&S.sayT>0){
     const a=A.says[S.said],s=speech(a);
     if(a[1]==='n')text(g,s.slice(0,Math.floor(S.shown)),VW/2-s.length*3,VH-bb-18,C.cream);
-    else{const h=G.hero,talk=A.talk&&A.talk(S.t),p=a[1]==='v'?S.mouthV||(S.vil?[S.vil.x+(S.vil.dir>0?4:-4),S.vil.y-76]:[h.x+400,h.y]):S.head||[h.x+5,h.y-12];if(talk)drawBubble(s,a[1],talk[0],talk[1],S.shown,S.sayT,/!/.test(s),0,talk.slice(2));else drawBubble(s,a[1],...on(...p),S.shown,S.sayT,/!/.test(s),a[4]);}
+    else{const h=G.hero,talk=A.talk&&A.talk(S.t),p=a[1]==='v'?S.mouthV||(S.vil?[S.vil.x+(S.vil.dir>0?4:-4),S.vil.y-76]:[h.x+400,h.y]):S.head||[h.x+5,h.y-12];if(talk)drawBubble(s,a[1],talk[0],talk[1],S.shown,S.sayT,/!/.test(s),0,talk.slice(2));else if(a[1]==='c'||a[1]==='i')drawBubble(s,a[1],ui.safe.l-4,VH*.62,S.shown,S.sayT,true,0);      // from outside the picture
+    else drawBubble(s,a[1],...on(...p),S.shown,S.sayT,/!/.test(s),a[4]);}
   }
   if(A.naming)drawNaming();
   if(A.title){                                        // the logo drops in
@@ -7245,7 +7260,7 @@ function drawStory(){
   }
   if(S.flash>0){g.globalAlpha=Math.min(1,S.flash)*(calm?.25:.95);rect(0,0,VW,VH,'#fffdf0');g.globalAlpha=1;}
   // fades between places
-  const inn=A.fadeIn??(S.i===0||SCENES[S.i-1].at!==A.at?.5:0),out=A.fadeOut??(!SCENES[S.i+1]||SCENES[S.i+1].at!==A.at?.35:0);
+  const inn=A.fadeIn??(S.i===0||S.film[S.i-1].at!==A.at?.5:0),out=A.fadeOut??(!S.film[S.i+1]||S.film[S.i+1].at!==A.at?.35:0);
   const dark=Math.max(inn?1-S.t/inn:0,out?1-(A.dur-S.t)/out:0);if(dark>0){g.globalAlpha=Math.min(1,dark);rect(0,0,VW,VH,'#0c0624');g.globalAlpha=1;}
   if(canSkip()){const q=skipAt();g.globalAlpha=.85;panel(q.x-23,q.y-10,46,20);text(g,'SKIP',q.x,q.y-4,C.cream,.5);g.globalAlpha=1;}
   g=main;pg.drawImage(over,0,0,VW,VH,0,0,cv.width,cv.height);
@@ -7734,7 +7749,7 @@ function nextTalk(G){
 function endTalk(G){
   const b=G.boss,h=G.hero,k=G.talk.k;G.talk=null;
   if(k==='intro'){G.mode='play';G.mt=1;tune(bossSong());wakeGolem(G);return;}
-  Object.assign(b,{st:'heap',t:9,calm:true,piece:-1,clock:b.kind==='inventor'?3:-1});h.form=3;h.evoT=h.pow=0;G.mighty=Math.max(0,G.mighty);G.mode='win';G.mt=1.5;tune(PEAK_SONG);sfx('win');
+  Object.assign(b,{st:'heap',t:9,calm:true,piece:-1,clock:b.kind==='inventor'?3:-1});h.form=3;h.evoT=h.pow=0;G.mighty=Math.max(0,G.mighty);G.mode='win';G.mt=1.5;G.show=true;tune(PEAK_SONG);      // the main loop goes on with the film of section 17
 }
 const talkText=L=>L.say.replace('{V}',villain||'THIEF');
 function stepTalk(G,inp,dt){
@@ -7989,8 +8004,8 @@ const VERDI=['#ffffff','#f0fff8','#ccfce8','#94ecc8','#5cd0ac','#38a890','#2c847
 const BRASS=['#fffdf0','#fff0b8','#ffe08c','#fcc458','#f4a03c','#e8743c','#c84c3c','#541c34'];
 const ICY=['#ffffff','#e0fcff','#b8f0ff','#84dcfc','#54c0f4','#349ce0','#2478bc','#14305c'];
 /* A band with big letters slides through, like the villain's name in the story */
-function bandCard(s,t,from,to,cols){
-  const a=ease(t,from,from+.22),b=ease(t,to-.25,to),k=[5,4,3,2].find(k=>s.length*6*k<VW-ui.safe.l-ui.safe.r-40)||2,c=bigText(s,k,cols),y=VH-BAR-ui.safe.b-70;
+function bandCard(s,t,from,to,cols,top){
+  const a=ease(t,from,from+.22),b=ease(t,to-.25,to),k=[5,4,3,2].find(k=>s.length*6*k<VW-ui.safe.l-ui.safe.r-40)||2,c=bigText(s,k,cols),y=top??VH-BAR-ui.safe.b-70;
   if(a<=0||b>=1)return;const off=(1-a)*VW-b*VW*1.2;for(let j=0;j<50;j++)rect(off+(25-j)*.9-30,y+j,VW+60,1,j<2||j>47?cols[3]:'#0c0624');
   for(let i=0;i<9;i++){const X=((i*71+t*260)%(VW+60))-30;rect(VW-X+off,y+6+(i*17%38),32,1,'#2c2a6c');}
   g.drawImage(c,Math.round(VW/2-c.width/2+(1-a)*VW*1.6-b*VW*1.6-(t-from)*4+4),Math.round(y+25-c.height/2));
@@ -8627,7 +8642,168 @@ function drawInventorFront(G,b,t){
 }
 
 /* =====================================================================
-   17. MAIN LOOP
+   17. NEW POWERS   after each boss a short film in which Yeetus tries out what the cloak can do now
+   Films are lists of scenes, played by the engine of the opening story (section 12 explains the fields). Yeetus is moved by the game's own
+   physics: `keys` are real button presses, so the films show exactly what the player can do from the next level on.
+   Each plays on a small stage of its own. When it ends or is skipped, the level's results appear beside Yeetus, on that stage.
+   No line says he or she, and none uses Yeetus's name. To add one: a stage in STAGES, a list in SHOWS, and a place to stand in `rest`.
+   ===================================================================== */
+Object.assign(STAGES,{
+  // a cliff, and a ship that comes by. The masks are there for the energy balls
+  leap:{name:'',rows:30,look:'crystalBlaze',chapter:2,rest:[31,11,12.6],parts:[{name:'leap',width:84,top:7,hints:[],ships:[{w:12,move:-21.5,rate:Math.PI/12.6}],map:[
+  '',
+  '',
+  '  a   c  s     s                             m  m  m',
+  '##################',
+  '##################                               V',
+  '################',
+  '  ############'],
+  }]},
+  // the captain's ship, a Thornhead on it, and a second ship beyond a gap that is too wide for a jump
+  deck:{name:'',rows:30,look:'harborFleet',chapter:2,dash:true,rest:[58,12],parts:[{name:'deck',width:84,top:9,hints:[],ships:[{w:15}],map:[
+  '',
+  '',
+  '  a    c     s    c     s     t',
+  '@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@         V',
+  ' @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@',
+  '  @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@']}]},
+  // a roof, a treasure, and nothing below it
+  roof:{name:'',rows:64,look:'clockTowers',chapter:3,bpm:132,rest:[13,14],parts:[{name:'roof',width:70,top:10,hints:[],map:[
+  '                     I',
+  '',
+  '',
+  '   c    s     s                               a    c',
+  '##################                         ##################',
+  '##################                         ##################',
+  '##################                         ##################',
+  '##################                         ##################',
+  '##################                         ##################',
+  '##################                         ##################',
+  '##################                         ##################',
+  '##################                         ##################',
+  '##################                         ##################']}]}
+});
+const POWER_INK={glide:['#ffffff','#f4e8ff','#e4ccff','#cca4ff','#ac78f0','#8c54d8','#6c38b4','#2c1454'],orbs:ICY,dash:BRASS,clock:VERDI};
+/* The camera at the end of a film: Yeetus stands where the results will leave room */
+const aside=(y,z=1)=>{const W=wideU();return[game.hero.x+5-(W-131)/4+W/2,y,z];};
+/* Moves from one framing to another between two seconds */
+const blend=(t,a,b,A,B)=>{const k=ease(t,a,b);return A.map((v,i)=>v+(B[i]-v)*k);};
+const SHOWS={
+golem:[{                                             // the cloak piece of the golem: gliding
+  at:'leap',dur:7.6,enter(){place(11,10);},
+  shot:t=>blend(t,2.8,3.5,[11*T+14,10*T-30,wholeZoom(2)],[11*T+14,10*T-44,wholeZoom(1.7)]),
+  bar:t=>BAR+(VH/2-BAR)*(1-ease(t,.1,1)),
+  says:[[.9,'y','WHY DO I FEEL A BIT... FLOATY?',3.1],[5.5,'y','HUH. I CAME DOWN LIKE A FEATHER.',7.5]],
+  keys:[[3.4,5.3,'jump']],pad:[3.2,5.5,'jump'],
+  cast(S,t){if(Math.random()<.03)bit(game.hero.x+5+(Math.random()-.5)*26,game.hero.y+20,0,-16,.8,Math.random()<.5?C.gold:'#c98af0',1,0);}
+},{                                                  // the real thing: off the cliff and onto a ship
+  at:'leap',dur:6.6,
+  shot(t,S){const h=game.hero,far=[20.5*T,10*T-22,1],me=[h.x+34,Math.min(h.y+8,11*T-30),1];return blend(t,2.3,3.2,blend(t,0,1.1,[11*T+14,10*T-44,wholeZoom(1.7)],far),me);},
+  says:[[.9,'y','A SHIP? RIGHT ON TIME.',2.6],[4.35,'y','WHEEE!',5.3]],
+  cues:[[.5,()=>Snd.song(4)]],
+  keys:[[2.7,5.2,'r'],[3.53,5.6,'jump']],pad:[3.4,5.7,'jump'],
+  rate:t=>t>4&&t<4.5?.45:1
+},{                                                  // and the energy balls: one for every press
+  at:'leap',dur:8.6,
+  shot(t){const h=game.hero;return blend(t,7.2,8.2,blend(t,0,.8,[h.x+34,Math.min(h.y+8,11*T-30),1],[h.x+50,11*T-46,wholeZoom(1.3)]),aside(11*T-36));},
+  bar:t=>BAR*(1-ease(t,7.9,8.5)),
+  band:[.15,2.1,'GLIDE',POWER_INK.glide],tip:[[.3,2.3,'KEEP HOLDING JUMP IN THE AIR'],[4.4,7.7,'EVERY PRESS OF ABILITY THROWS ONE, AS FAST AS YOU LIKE']],
+  says:[[2.5,'y','AND MY HANDS ARE TINGLING...',4.2],[6.1,'y','HA! NO MORE CATCHING MY BREATH!',7.8]],
+  keys:[[4.3,4.4,'ability'],...[0,1,2,3,4,5,6,7].map(i=>[4.75+i*.15,4.83+i*.15,'ability'])],pad:[4.1,6.05,'ability'],
+  fadeOut:0
+}],
+captain:[{                                           // the cloak piece of the captain: the dash
+  at:'deck',dur:10.6,enter(){place(12,12);Snd.song(7);},
+  shot:t=>{const h=game.hero;return blend(t,3,3.6,[12*T+12,12*T-30,wholeZoom(2)],[13.5*T,12*T-44,wholeZoom(1.3)]);},
+  bar:t=>BAR+(VH/2-BAR)*(1-ease(t,.1,1)),
+  says:[[.9,'y','WHY DO I FEEL A BIT... DASHY?',3.1],[4.3,'y','WHOA!',5.1],[7.3,'c','STOP SCUFFING MY DECK!',8.9],[9,'y',"FINE. I'LL USE THE OTHER ONE.",10.5]],
+  keys:[...twice(3.4,'r',.15),...twice(5.3,'l'),...twice(5.85,'r'),...twice(6.4,'l'),...twice(6.95,'r')],pad:[3.2,7.3,'left','right'],
+  rate:t=>t>3.35&&t<4?.5:1,cast:hold
+},{                                                  // through a Thornhead, then over the gap: jump, and dash at the top
+  at:'deck',dur:5.4,
+  shot(t){const h=game.hero;return blend(t,0,1,[13.5*T,12*T-44,wholeZoom(1.3)],[h.x+46,Math.min(h.y+6,12*T-40),1]);},
+  says:[[.5,'y','COMING THROUGH!',1.7]],
+  keys:[[.3,1.74,'r'],[1.8,1.88,'r'],[1.95,3.36,'r'],[3.06,3.5,'jump'],[3.42,3.52,'r'],[3.6,4.75,'r']],pad:[1.5,4.9,'left','right','jump'],
+  rate:t=>t>3.35&&t<4.2?.4:1,
+  cast(S,t){if(t<2.1)hold();}
+},{
+  at:'deck',dur:6,
+  shot(t){const h=game.hero;return blend(t,4.6,5.6,[h.x+46,12*T-40,1],aside(12*T-40));},
+  bar:t=>BAR*(1-ease(t,5.3,5.9)),
+  says:[[2.4,'y','A JUMP AND A DASH. NOW THAT IS STYLE.',4.7]],
+  band:[.1,2.1,'DASH',POWER_INK.dash],tip:[[.2,4.6,'TAP AN ARROW TWICE, ON THE GROUND OR IN THE AIR']],
+  fadeOut:0
+}],
+inventor:[{                                          // the magic clock
+  at:'roof',dur:7.6,enter(){place(11,14);Snd.song(PEAK_SONG);},
+  shot:t=>blend(t,6.5,7.6,[11*T+14,14*T-30,wholeZoom(2)],[18*T,14*T-52,1]),
+  bar:t=>BAR+(VH/2-BAR)*(1-ease(t,.1,1)),
+  says:[[.9,'y','WHY DO I FEEL A BIT... TICKY?',3],[3.2,'y','OH. RIGHT. THE CLOCK.',4.7],[4.9,'i','DO NOT PRESS THAT BUTTON!',6.6]],
+  cast(S,t,d){turn(d);tickTock(S,t);},front:inHand
+},{                                                  // a treasure over a deep drop. Every step is remembered for the next scene
+  at:'roof',dur:5.5,enter(S){S.rec=[];S.beat=0;},
+  shot:overDrop,
+  says:[[.2,'y','OOH. SHINY.',1.6],[3.3,'y','GOT IT!',4.05],[4.1,'y','...OH NO.',5.3]],
+  keys:[[1.9,4.2,'r'],[2.7,3.08,'jump']],
+  rate:t=>t>3.3&&t<4.5?.35:1,
+  cues:[[4.1,()=>Snd.song(null)],[4.5,()=>sfx('fall')],[5.4,()=>sfx('bellTick')]],
+  cast(S,t,d){const r=this.rate(t);turn(d*r);S.rec.push([{...game.hero},d*r]);},front:inHand
+},{                                                  // five seconds back
+  at:'roof',dur:3.4,enter(S){S.end={...game.hero};S.flash=.8;S.jolt=5;S.at=S.rec.length-1;S.trail=0;sfx('timeBack');},
+  shot:overDrop,
+  rate:()=>0,
+  cast(S,t,d){
+    const n=S.rec.length-1,to=Math.round(n*(1-.76*ease(t,.35,2.9)));for(;S.at>to;S.at--)turn(-S.rec[S.at][1]);
+    const h=Object.assign(game.hero,S.rec[S.at][0]);h.evoT=0;h.safeT=0;
+    if(t>.35&&t<2.8&&t-S.trail>.05){S.trail=t;const[p,i]=choosePose(h,game);ghosts.push({x:Math.round((h.x+5)*Z),y:Math.round((h.y+h.h)*Z),dir:h.dir,cv:shade(figure(p,i,3).cv),at:clock});}
+  },
+  over:timeTurns,cues:[[2.95,S=>{S.flash=.5;sfx('hang');}]]
+},{                                                  // and the treasure is still there
+  at:'roof',dur:9,enter(S){Object.assign(game.hero,{vx:0,vy:0,ground:true,jbuf:0,dbuf:0});Snd.song(PEAK_SONG);},
+  shot(t){return blend(t,7.7,8.6,blend(t,0,.9,[18*T,14*T-52,1],[11*T+14,14*T-36,wholeZoom(1.7)]),aside(14*T-40));},
+  bar:t=>BAR*(1-ease(t,8.3,8.9)),
+  says:[[.9,'y','FIVE SECONDS BACK... AND I STILL HAVE IT!',3.3],[5.5,'y',"IT NEEDS A REST NOW. I'LL SAVE IT FOR AN EMERGENCY.",7.9]],
+  band:[3.4,5.3,'MAGIC CLOCK',POWER_INK.clock],tip:[[3.5,5.5,'BACK FIVE SECONDS, AND WHAT YOU FOUND STAYS YOURS']],
+  cast(S,t,d){turn(d);},
+  actor(t,c){const h=game.hero;if(t<7.6){poseHero('idleCarry',Math.floor(c*7)%10,h.x+5,h.y+h.h,1,3,c);loot(h.x+5,h.y-4,c);story.head=[h.x+5,h.y-29];}else drawHero(game,c);},
+  front(t,c){if(t>7.6)inHand(t,c);},
+  fadeOut:0
+}]};
+/* ---- helpers of the films ---- */
+function place(tx,ty){const h=game.hero;Object.assign(h,{x:tx*T,y:ty*T-h.h,vx:0,vy:0,ground:true,dir:1});}
+function twice(t,k,gap=.1){return[[t,t+gap*.7,k],[t+gap*1.5,t+gap*2.4,k]];}
+const thorn=()=>game.ents.find(e=>e.k==='thorn');
+function hold(){const e=thorn();if(e&&e.st==='walk')Object.assign(e,{x:e.hx,vx:0,dir:-1,rage:0});}      // the Thornhead waits for its scene
+/* The camera over the drop: it goes down with him, and at the end he is faster */
+function overDrop(){const y=Math.max(0,game.hero.y-13*T);return[18*T,14*T-52+(y<190?y*.9:171+(y-190)*.35),1];}
+function turn(d){game.m+=d;}                       // the machines in the background
+function tickTock(S,t){const n=Math.floor(t*2);if(n!==S.beat){S.beat=n;sfx(n&1?'tock':'ticktock');}}
+function inHand(t,c){const h=game.hero;drawMagicClock(h.x+5+h.dir*11,h.y+15,c);}
+function loot(x,y,t){const X=Math.round(x*Z),Y=Math.round(y*Z+Math.sin(t*2.4)*1.5);lit(()=>shine(X,Y-14,54,'#ffb030',.7));g.drawImage(PIC.idol,X-14,Y-27);}
+/* The picture while time runs backwards: mint light, lines that roll upwards, and the clock in the middle */
+function timeTurns(t){
+  const k=ease(t,0,.3)*(1-ease(t,2.9,3.3));if(k<=0)return;
+  g.globalAlpha=.2*k;rect(0,0,VW,VH,'#4cf0c0');g.globalAlpha=.13*k;if(!calm)for(let y=-Math.floor(t*90)%9;y<VH;y+=9)rect(0,y,VW,3,'#ffffff');
+  const x=VW/2,y=VH*.3;g.globalAlpha=k;if(!calm)for(let i=0;i<12;i++){const a=i*Math.PI/6-t*3;for(let r=42;r<66;r+=7)rect(x+Math.cos(a)*r-1,y+Math.sin(a)*r-1,3,3,i&1?C.gold:'#8ff0cc');}
+  inUnits(drawMagicClock,x/Z,y/Z,t*6,1);g.globalAlpha=1;
+}
+/* G: the game that was just won. Its results wait until the film is over */
+function startShow(G){
+  G.show=false;const film=SHOWS[BASE.arena.kind];
+  story={film,won:{G,kind:BASE.arena.kind,clear:LEVEL.clear,totals:BASE.totals},then:-1,from:levelNo,i:0,t:0,acc:0,ff:0,said:-1,shown:0,full:false,stage:'',bits:[],vil:null,cloth:null,keyT:0,skip:false,world:0,flash:0,jolt:0,view:[0,0,1]};
+  held.clear();readInput();screen='story';last=0;goScene(0);
+}
+function endShow(S){
+  const{G,clear,totals}=S.won,G2=game,h=G2.hero;story=null;levelNo=S.from;LEVEL={...LEVEL,clear};BASE.totals=totals;Snd.duck(1);
+  if(S.skip){parts.length=0;const[x,y,at]=LEVEL.rest;if(at)G2.t=at;                  // at: the moment when the ship lies there
+    Object.assign(h,{x:x*T,y:y*T-h.h,vx:0,vy:0,ground:true,dir:1,ride:-1,dash:0,glide:0,slide:0});}
+  for(const k of['time','shards','idols','yeets','coins'])G2[k]=G[k];
+  Object.assign(G2,{actor:null,behind:null,front:S.won.kind==='inventor'?inHand.bind(0,0):null,tried:true,mode:'win',mt:1.5,orbs:[]});h.pow=0;h.form=3;
+  tapped.jump=tapped.yeet=tapped.ability=tapped.talk=false;screen='play';last=0;moveCamera(G2,1,false);sfx('win');
+}
+
+/* =====================================================================
+   18. MAIN LOOP
    ===================================================================== */
 if(ownLook&&!heroName)creator.only=creator.naming=true;
 let screen=ownLook&&heroName?'title':'create',game=newGame(),newBest=false,last=0,acc=0;
@@ -8635,7 +8811,7 @@ let screen=ownLook&&heroName?'title':'create',game=newGame(),newBest=false,last=
 function dress(){paintLevel();if(BASE.arena){Snd.ready(bossSong());if(BASE.arena.kind==='golem')golemArt();if(BASE.arena.kind==='inventor')inventorArt();}Art.sky=paintSky(VW,LOOK);}
 function setScreen(s){screen=s;Snd.duck(s==='pause'?.25:1);sfx('tap');last=0;}
 function begin(n=levelNo){
-  if(n!==levelNo){loadLevel(n);dress();}
+  if(n!==levelNo||LEVEL!==LEVELS[n]){loadLevel(n);dress();}      // after a boss the results stand on the stage of the film
   Snd.song(n);
   shownHint=null;hintT=0;game=newGame(startForm(n));parts.length=0;newBest=false;tapped.jump=tapped.yeet=tapped.ability=tapped.talk=false;arrowTaps.length=0;held.clear();readInput();moveCamera(game,0,true);paintAhead(game.hero.x);setScreen('play');sfx('start');}
 
@@ -8665,6 +8841,7 @@ function frame(now){
     }
     if(BASE.beat&&game.bell<=0&&game.stop<=0&&game.mode==='play')Snd.follow(game.m);
     if(game.boss&&game.boss.pos>=0)Snd.at(game.boss.pos,game.boss.a,game.boss.z);
+    if(game.show)startShow(game);
   }else if(screen==='story')stepStory(dt);
   else if(screen==='title')stepMap(dt);
   draw();stepLater();watchSpeed(dt);

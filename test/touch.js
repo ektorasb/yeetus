@@ -15,6 +15,8 @@ for(let i=0;i<rec.length;i++){const v=rec[i];
   if(dn)await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts(v)});prev=v;}
  n++;if(i%300===150){await flush();await p.screenshot({path:`/tmp/r${String(i).padStart(5,'0')}.png`})}}
 await flush();if(prev)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+// after a boss the film of the new power runs; SKIP ends it
+await p.evaluate(()=>__f(2));if(await p.evaluate(()=>screen==='story')){await p.evaluate(()=>__f(60));const q=await p.evaluate(()=>{const m=skipAt(),X=m.x*view.scale+view.left,Y=m.y*view.scale+view.top;return view.rot?{x:innerWidth-Y,y:X}:{x:X,y:Y}});await p.touchscreen.tap(q.x,q.y);console.log('film skipped:',await p.evaluate(()=>screen))}
 await p.evaluate(()=>__f(200));await p.screenshot({path:`/tmp/end-${w}-${lv}.png`});
 const r1=await p.evaluate(()=>({mode:game.mode,time:game.time,shards:game.shards,x:game.hero.x/16,rot:view.rot,best,levelNo}));
 await tapRow(await p.evaluate(()=>levelNo+1<LEVELS.length)?'next':'levels');await p.evaluate(()=>__f(5));
