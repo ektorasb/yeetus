@@ -6039,7 +6039,7 @@ function drawSettings(){
 function drawResults(G){
   const k=Math.min(1,(G.mt-1.9)*3);if(k<=0)return;
   const w=224,h=150,x=Math.round(VW/2-w/2),y=Math.round(44+(1-k)*30);g.globalAlpha=k;panel(x,y,w,h);
-  text(g,LEVEL.clear||hero()+' MADE IT!',VW/2,y+11,C.gold,.5);
+  text(g,LEVEL.clear||(heroName?heroName+' MADE IT!':'LEVEL CLEAR!'),VW/2,y+11,C.gold,.5);
   const row=(i,a,b,c=C.cream)=>{text(g,a,x+18,y+34+i*17,C.s4);text(g,b,x+w-18,y+34+i*17,c,1);};
   row(0,'TIME',clockText(G.time));row(1,'BEST',clockText(best[levelNo]||G.time),newBest?C.gold:C.cream);
   row(2,'SUN SHARDS',G.shards+'/'+BASE.totals.shards);row(3,'THROWS',String(G.yeets));row(4,'COINS',String(G.coins));
@@ -6224,7 +6224,7 @@ function freshStart(){
     LEVELS.forEach((l,i)=>[bestKey(i),idolKey(i),formKey(i)].forEach(k=>localStorage.removeItem(k)));for(const k of[LOOK_KEY,'yeetus.villain','yeetus.name'])localStorage.removeItem(k);
   }catch(e){}
   LEVELS.forEach((l,i)=>{best[i]=idolsOf[i]=0;formOf[i]=1;});villain=heroName='';ownLook=null;
-  Object.assign(creator,{pick:[...FIRST_LOOK],row:0,sure:false,naming:false,name:HERO_NAME,typed:''});wear(FIRST_LOOK);figures.clear();litFigures.clear();
+  Object.assign(creator,{pick:[...FIRST_LOOK],row:0,sure:false,naming:false,only:false,next:false,name:'',typed:''});wear(FIRST_LOOK);figures.clear();litFigures.clear();
   loadLevel(0);dress();Snd.song(0);game=newGame();parts.length=0;moveCamera(game,0,true);openMap();settingsFrom='title';setScreen('create');
 }
 function oldGame(){let c='';try{c=localStorage.getItem('yeetus.before')||'';}catch(e){}return!!c&&loadCode(c);}
@@ -6264,8 +6264,7 @@ backupBox.querySelector('form').addEventListener('submit',e=>{
 });
 
 /* ---- Yeetus's look: chosen once, on the very first launch, and kept as "yeetus.look". The lists of choices are in section 3 ---- */
-const HERO_NAME='YEETUS';                       // the name offered on the first launch
-const creator={pick:[...(oldLook||FIRST_LOOK)],row:0,sure:false,naming:false,name:HERO_NAME,typed:'',key:'',keyT:0};     // naming: the letter keys are open
+const creator={pick:[...(oldLook||FIRST_LOOK)],row:0,sure:false,naming:false,only:false,next:false,name:'',typed:'',key:'',keyT:0};     // naming: the letter keys are open, only: just a name is missing (a save from before names), next: DONE was tapped without a name
 function keepLook(q){ownLook=q;wear(q);try{localStorage.setItem(LOOK_KEY,q.join(''));}catch(e){}figures.clear();litFigures.clear();}
 const tryLook=()=>asLook(creator.pick.join(''));
 /* The rows on screen: [label, which number of the look it sets]. A woman has no beard row */
@@ -6284,7 +6283,7 @@ function creatorSpots(){
 const creatorW=()=>Math.min(186,Math.round((VW-ui.safe.l-ui.safe.r)*.34));
 function creatorGo(k){
   sfx('tap');
-  if(k==='name'){creator.naming=true;creator.typed=creator.name===HERO_NAME?'':creator.name;creator.keyT=0;}
+  if(k==='name'||k==='done'&&!creator.name){creator.naming=true;creator.next=k==='done';creator.typed=creator.name;creator.keyT=0;}
   else if(k==='done')creator.sure=true;else if(k==='no')creator.sure=false;
   else{nameHero(creator.name);keepLook(tryLook());creator.sure=false;setScreen('title');sfx('start');}
 }
@@ -6294,7 +6293,7 @@ function creatorTap(p){
   for(const q of creatorSpots())if(Math.abs(p.x-q.x)<=q.w/2&&Math.abs(p.y-q.y)<=q.h/2){if(q.go)creatorGo(q.go);else{creator.row=q.row;creatorSet(q.set,q.v);}return;}
 }
 function creatorKey(e,go){
-  if(creator.naming){if(e.code==='Escape')creator.naming=false;else nameType(e,creator);return;}
+  if(creator.naming){if(e.code==='Escape')creator.naming=creator.only;else nameType(e,creator);return;}
   if(creator.sure){if(go)creatorGo('yes');else if(e.code==='Escape')creatorGo('no');return;}
   const rows=lookRows(),d=e.code==='ArrowRight'?1:e.code==='ArrowLeft'?-1:0;
   if(go)creatorGo('done');else if(e.code==='KeyN')creatorGo('name');else if(e.code==='ArrowDown')creator.row=(creator.row+1)%rows.length;else if(e.code==='ArrowUp')creator.row=(creator.row+rows.length-1)%rows.length;
@@ -6309,8 +6308,8 @@ function drawHeroNaming(){
   const S=creator,s=ui.safe,t=Math.max(4,s.t+3),mid=(VW+s.l-s.r)/2,bw=NAME_MAX*18+26,bx=Math.round(mid-bw/2);S.keyT=Math.max(0,S.keyT-1/60);
   rect(0,0,VW,VH,'#1a1040');text(g,'NAME YOUR HERO',mid,t+5,C.gold,.5);
   rect(bx,t+20,bw,40,C.gold);rect(bx+1,t+21,bw-2,38,'#0a0518');
-  const c=bigText(S.typed||S.name,3,S.typed?['#fffbe6','#fff0c4','#ffe49c','#ffd470','#ffc04c','#f4a43c','#dc8434','#4c2414']:['#a090a8','#a090a8','#8c7c98','#8c7c98','#786888','#786888','#645474','#241830']),nx=Math.round(bx+bw/2-c.width/2);
-  g.drawImage(c,nx,t+26);if(Math.floor(clock*2.4)%2)rect(S.typed?nx+S.typed.length*18+5:nx,t+29,2,22,C.cream);
+  const nx=Math.round(bx+bw/2-S.typed.length*9-6);if(S.typed)g.drawImage(bigText(S.typed,3,['#fffbe6','#fff0c4','#ffe49c','#ffd470','#ffc04c','#f4a43c','#dc8434','#4c2414']),nx,t+26);
+  if(Math.floor(clock*2.4)%2)rect(nx+S.typed.length*18+5,t+29,2,22,C.cream);
   drawNameKeys(S);
 }
 function drawCreator(){
@@ -6329,7 +6328,7 @@ function drawCreator(){
   if(creator.sure){const m=spots[0].x;text(g,'IS THIS '+creator.name+'?',m,84,C.gold,.5);text(g,'YOU CAN ONLY CHOOSE ONCE.',m,106,C.cream,.5);}
   for(const q of spots){
     const X=Math.round(q.x-q.w/2)+1,Y=Math.round(q.y-q.h/2)+1,W=Math.round(q.w)-2,H=Math.round(q.h)-2;
-    if(q.go==='name'){panel(X,Y,W,H);text(g,'NAME',X+8,q.y-4,C.cream);text(g,creator.name,X+(W+4)/2,q.y-4,C.gold,.5);text(g,'EDIT',X+W-8,q.y-4,C.aqua,1);continue;}
+    if(q.go==='name'){panel(X,Y,W,H);text(g,'NAME',X+8,q.y-4,C.cream);if(creator.name){text(g,creator.name,X+(W+4)/2,q.y-4,C.gold,.5);text(g,'EDIT',X+W-8,q.y-4,C.aqua,1);}else text(g,'TAP TO TYPE',X+W-8,q.y-4,C.aqua,1);continue;}
     if(q.go){panel(X,Y,W,H);text(g,q.label,q.x,q.y-4,q.go==='no'?C.cream:C.gold,.5);continue;}
     if(q.set===6){const on=!creator.pick[6];rect(X+1,Y,W-2,H,on?C.gold:C.ink);rect(X,Y+1,W,H-2,on?C.gold:C.ink);rect(X+2,Y+2,W-4,H-4,on?'#6a4ab0':'#3a2a68');text(g,on?'HAT: ON':'HAT: OFF',q.x,q.y-4,on?C.gold:C.cream,.5);continue;}
     const on=creator.pick[q.set]===q.v;if(q.v===0&&q.label)text(g,q.label,X-37,q.y-4,!ui.touch&&creator.row===q.row?C.gold:C.cream);
@@ -6388,11 +6387,10 @@ const BAR_S=240/BOSS_SONG.bpm;                        // one bar of the villain'
 /* ---- the villain's name ---- */
 const NAME_MAX=12,NAME_IDEAS=['GRIMSNATCH','LORD PILFER','VEX MORROW','THE HUSH','SKULKMORE','MISTER NIX','OLD KEVIN'];
 const cleanName=s=>String(s).toUpperCase().replace(/[^A-Z '-]/g,'').replace(/ +/g,' ').trim().slice(0,NAME_MAX).trim();
-/* The hero's name, typed on the first launch and kept as "yeetus.name"; without one it is YEETUS */
-const HERO_IDEAS=['YEETUS','JINX','MAGPIE','ROOK','SABLE','NIMBLE','VESPER','PIP QUICKLY','SLY MARLOW'];
+/* The hero's name, typed on the first launch and kept as "yeetus.name". There is no name to fall back on: the game asks until one is typed */
+const HERO_IDEAS=['JINX','MAGPIE','ROOK','SABLE','NIMBLE','VESPER','PIP QUICKLY','SLY MARLOW'];
 let heroName='';try{heroName=cleanName(localStorage.getItem('yeetus.name')||'');}catch(e){}
-const hero=()=>heroName||HERO_NAME;
-function nameHero(s){heroName=cleanName(s)||HERO_NAME;try{localStorage.setItem('yeetus.name',heroName);}catch(e){}}
+function nameHero(s){heroName=cleanName(s)||heroName;try{localStorage.setItem('yeetus.name',heroName);}catch(e){}}
 let villain='';try{villain=cleanName(localStorage.getItem('yeetus.villain')||'');}catch(e){}
 function nameVillain(s){villain=cleanName(s)||villain;try{localStorage.setItem('yeetus.villain',villain);}catch(e){}}
 
@@ -7170,7 +7168,11 @@ function nameKeys(){
 /* S: who is being named, the story (the villain) or the creator (the hero) */
 function nameKey(k,S=story){
   S.key=k;S.keyT=.13;
-  if(k==='OK'){sfx('tap');if(S===creator){S.name=cleanName(S.typed)||S.name;S.naming=false;}else{nameVillain(S.typed.trim()?S.typed:S.idea);nextScene();}return;}
+  if(k==='OK'){
+    if(S===creator){const n=cleanName(S.typed);if(!n&&(S.only||S.next)){sfx('thud');return;}sfx('tap');S.name=n;S.naming=false;
+      if(S.only){S.only=false;nameHero(n);setScreen('title');}else if(S.next)S.sure=true;S.next=false;}
+    else{sfx('tap');nameVillain(S.typed.trim()?S.typed:S.idea);nextScene();}
+    return;}
   if(k==='DEL')S.typed=S.typed.slice(0,-1);
   else if(k==='RANDOM'){const left=(S===creator?HERO_IDEAS:NAME_IDEAS).filter(n=>n!==S.typed);S.typed=left[Math.random()*left.length|0];}
   else{const c=k==='SPACE'?' ':k;if(S.typed.length>=NAME_MAX||(c===' '&&(!S.typed||S.typed.endsWith(' ')))){sfx('thud');return;}S.typed+=c;}
@@ -8627,7 +8629,8 @@ function drawInventorFront(G,b,t){
 /* =====================================================================
    17. MAIN LOOP
    ===================================================================== */
-let screen=ownLook?'title':'create',game=newGame(),newBest=false,last=0,acc=0;
+if(ownLook&&!heroName)creator.only=creator.naming=true;
+let screen=ownLook&&heroName?'title':'create',game=newGame(),newBest=false,last=0,acc=0;
 /* paints the level that was just loaded: what can be seen now at once, the rest while it is being played */
 function dress(){paintLevel();if(BASE.arena){Snd.ready(bossSong());if(BASE.arena.kind==='golem')golemArt();if(BASE.arena.kind==='inventor')inventorArt();}Art.sky=paintSky(VW,LOOK);}
 function setScreen(s){screen=s;Snd.duck(s==='pause'?.25:1);sfx('tap');last=0;}

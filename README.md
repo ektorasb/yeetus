@@ -11,7 +11,7 @@ The hero is Yeetus. An original retro pixel art platformer for iPhone Safari. Th
 | `sw.js` | Keeps a copy of the game on the phone for offline play |
 | `test/`, `runs/` | Playwright test scripts and recorded winning runs |
 
-On the very first launch the player creates and names the hero (Yeetus, if no other name is typed; `hero()` in the script): male or female, hair, hat or no hat, beard, skin and eyes. The choice is made once and kept with the progress. The lists of choices are in section 3 of the script, the screen in section 11.
+On the very first launch the player creates and names the hero (`heroName` in the script; there is no default, and a save without a name is asked for one): male or female, hair, hat or no hat, beard, skin and eyes. The choice is made once and kept with the progress. The lists of choices are in section 3 of the script, the screen in section 11.
 
 The home screen is a map: tap a level to walk there, tap PLAY (or the level again) to start. Each level has a `map` entry with its place and landmarks; section 13 of the script draws them.
 

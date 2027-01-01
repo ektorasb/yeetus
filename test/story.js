@@ -25,10 +25,10 @@ await row('story');let taps=0;while((s=await st()).screen==='story'&&taps<160){i
 ok('tapping through reaches the end ('+taps+' taps)',s.screen==='title'&&s.villain==='OLD BOB');
 // long names, and the backup code
 const code=await p.evaluate(()=>{record(0,50,7);nameVillain("o'neil-x yz abc");return[villain,makeCode()];});ok('name is cleaned: '+code,code[0]==="O'NEIL-X YZ");
-await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.look','0000100');});await p.reload();await p.evaluate(()=>__f(3));
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.look','0000100');localStorage.setItem('yeetus.name','TESTER');});await p.reload();await p.evaluate(()=>__f(3));
 ok('backup code brings the name back',await p.evaluate(c=>loadCode(c)&&villain==="O'NEIL-X YZ"&&best[0]===50,code[1]));
 ok('codes without a name still work',await p.evaluate(()=>{const s='YEET1-712J2-0-0';return loadCode(s+'-'+checkOf(s));}));
 // skipping the very first time still asks for the name
-await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.look','0000100');});await p.reload();await p.evaluate(()=>__f(3));await row('play');await p.evaluate(()=>__f(30));await skip();s=await st();
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('yeetus.look','0000100');localStorage.setItem('yeetus.name','TESTER');});await p.reload();await p.evaluate(()=>__f(3));await row('play');await p.evaluate(()=>__f(30));await skip();s=await st();
 ok('first SKIP asks for the name',s.naming);await key('OK');s=await st();ok('OK alone takes the suggestion ('+s.villain+') and starts level 1',s.screen==='play'&&s.levelNo===0&&!!s.villain);
 ok('no errors '+p.errs.join(' | '),!p.errs.length);await b.close();})();
